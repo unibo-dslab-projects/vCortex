@@ -170,7 +170,7 @@ store, the same worker, the same viewers.
 | Dots with `NaN` | Dropped (a gap in an organised cloud) |
 | Frame name | Always `camera_init`, because a `.pcd` file holds no frame name |
 | Cube size | 0.1 mm. A saved cloud need not have one dot per 5 cm cube, so this keeps every dot apart |
-| Path | An optional file `trajectory.tum` **next to** the map: one pose per line, `time x y z qx qy qz qw`. Only the yaw is kept |
+| Path | A file `trajectory.tum` **next to** the map, required: one pose per line, `time x y z qx qy qz qw`. Only the yaw is kept |
 | No path | The map loads, but the model finds **no room and so no walls**: the free floor is counted from the poses |
 | Wrong line in the path | The program stops, naming the file and the line |
 

@@ -130,9 +130,7 @@ Trajectory read_tum(const std::filesystem::path& file) {
 OfflineInput load_offline(const std::filesystem::path& pcd_file) {
     OfflineInput out;
     out.snapshot = read_pcd(pcd_file);
-    // optional: without it the model falls back to the outermost-line rule
-    const std::filesystem::path tum = pcd_file.parent_path() / "trajectory.tum";
-    if (std::filesystem::exists(tum)) out.trajectory = read_tum(tum);
+    out.trajectory = read_tum(pcd_file.parent_path() / "trajectory.tum");
     return out;
 }
 

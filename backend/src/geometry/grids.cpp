@@ -79,16 +79,16 @@ bool has_neighbour_with_value(const ObjectGrid& grid, const std::vector<std::uin
     return false;
 }
 
-std::vector<std::size_t> get_neighbour_indices(const ObjectGrid& grid, std::size_t index) {
+NeighbourIndices get_neighbour_indices(const ObjectGrid& grid, std::size_t index) {
     const int row = static_cast<int>(index) / grid.width;
     const int column = static_cast<int>(index) % grid.width;
-    std::vector<std::size_t> neighbours;
+    NeighbourIndices neighbours;
     const int steps[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     for (const auto& step : steps) {
         const int neighbour_row = row + step[0];
         const int neighbour_column = column + step[1];
         if (!is_in_grid(grid, neighbour_column, neighbour_row)) continue;
-        neighbours.push_back(at(grid, neighbour_column, neighbour_row));
+        neighbours.indices[neighbours.count++] = at(grid, neighbour_column, neighbour_row);
     }
     return neighbours;
 }

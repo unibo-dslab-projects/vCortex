@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -46,9 +47,18 @@ int num_cells_in_len(double length, double cell);
 /// Returns true if the given cell has a neighbour with the given value
 bool has_neighbour_with_value(const ObjectGrid& grid, const std::vector<std::uint8_t>& marked_cells,
                               int row, int column, int radius_cells, std::uint8_t value);
-/// Returns the indices of the neighbour cells of the given cell, it returns only
-/// horizontal/vertical neighbours
-std::vector<std::size_t> get_neighbour_indices(const ObjectGrid& grid, std::size_t index);
+/// Up to 4 cell indices; begin() to end() covers the ones found. A fixed array, not a vector:
+/// flood fills ask for the neighbours of every cell they visit, and a vector each time cost
+/// most of their run.
+struct NeighbourIndices {
+    std::array<std::size_t, 4> indices{};
+    std::size_t count = 0;
+    const std::size_t* begin() const { return indices.data(); }
+    const std::size_t* end() const { return indices.data() + count; }
+};
+/// Indices of the cells above, below, right and left of the cell at index, in that order;
+/// cells past the grid edge are left out.
+NeighbourIndices get_neighbour_indices(const ObjectGrid& grid, std::size_t index);
 /// Shoelace sum, doubled to stay in integers: positive for a counter-clockwise vertex vector
 long long doubled_signed_area(const std::vector<Eigen::Vector2i>& polygon);
 

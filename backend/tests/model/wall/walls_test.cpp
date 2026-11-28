@@ -114,5 +114,28 @@ TEST_CASE("a point diagonally past a room corner is not furniture") {
     CHECK(result.furniture_points[0].position.x() == doctest::Approx(5.0));
 }
 
+TEST_CASE("a band point near a later wall counts for that wall, not for a far one before it") {
+    // room 0..4 x 0..3; walls sort west (x = -0.05) before east (x = 4.05), and (3.95, 1.5)
+    // is 5 cm from the east wall body and 3.95 m from the west one
+    const std::vector<OutlineSide> faces = {{kEast, 4.0, 0.0, 3.0},
+                                            {kWest, 0.0, 0.0, 3.0},
+                                            {kNorth, 3.0, 0.0, 4.0},
+                                            {kSouth, 0.0, 0.0, 4.0}};
+    const std::vector<LidarPoint> aligned = {{{3.95F, 1.5F, 1.0F}}, {{2.0F, 1.5F, 1.0F}}};
+    const WallsAndFurniture result =
+        find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, WallParams{});
+
+    std::size_t east_wall_points = 0, other_walls_points = 0;
+    for (const Wall& wall : result.walls) {
+        const bool is_east_wall =
+            wall.start.x() == doctest::Approx(4.05) && wall.end.x() == doctest::Approx(4.05);
+        (is_east_wall ? east_wall_points : other_walls_points) += wall.num_points;
+    }
+    CHECK(east_wall_points == 1);
+    CHECK(other_walls_points == 0);
+    REQUIRE(result.furniture_points.size() == 1);
+    CHECK(result.furniture_points[0].position.x() == doctest::Approx(2.0));
+}
+
 }  // namespace
 }  // namespace vcortex

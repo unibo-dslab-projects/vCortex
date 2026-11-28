@@ -221,10 +221,13 @@ bool is_inside_any_outline(double x, double y,
     return false;
 }
 
-/// Distance from a point to the wall body, a box thickness wide; 0 inside it.
-double distance_from_point_to_wall(double x, double y, const Piece& w) {
+/// Distance from a point to the wall body, a box thickness wide; 0 inside it. Exact up to
+/// max_distance; past it, some value above max_distance, so a far wall skips the hypot.
+double distance_from_point_to_wall(double x, double y, const Piece& w, double max_distance) {
     const double dn =
         std::max(0.0, std::abs(normal_of(w.axis, x, y) - w.center) - w.thickness / 2.0);
+    // hypot(dn, du) >= dn
+    if (dn > max_distance) return dn;
     const double u = along_of(w.axis, x, y);
     const double du = std::max({0.0, w.from - u, u - w.to});
     return std::hypot(dn, du);
@@ -266,7 +269,7 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
         double nearest_d = p.object_clearance + kEps;
         for (std::size_t i = 0; i < walls.size(); ++i) {
             const double d =
-                distance_from_point_to_wall(pt.position.x(), pt.position.y(), walls[i]);
+                distance_from_point_to_wall(pt.position.x(), pt.position.y(), walls[i], nearest_d);
             if (d <= nearest_d) {
                 nearest = i;
                 nearest_d = d;

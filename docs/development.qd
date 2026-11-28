@@ -31,8 +31,9 @@ build/vcortex --port 9002
 | `--config <file>` | Start values for the model, for example `config/model.json` |
 | `--map <file.pcd>` | Offline mode: open a saved map, accept no robot |
 
-**Offline example.** `build/vcortex --map map.pcd --config config/model.json`. If a file
-`trajectory.tum` sits next to `map.pcd`, it is read as the robot's path.
+**Offline example.** `build/vcortex --map map.pcd --config config/model.json`. The file
+`trajectory.tum` must sit next to `map.pcd`: it is the robot's path, and without it the
+program stops with an error.
 
 The preset also writes `build/compile_commands.json`, for editors that use clangd.
 

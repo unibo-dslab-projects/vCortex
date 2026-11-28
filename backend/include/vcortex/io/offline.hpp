@@ -12,8 +12,8 @@ struct OfflineInput {
     Trajectory trajectory;
 };
 
-/// Loads the map from the given PCD file, and the trajectory from trajectory.tum beside it
-/// if present, throwing on any error.
+/// Loads the map from the given PCD file, and the trajectory from trajectory.tum beside it,
+/// throwing on any error. The trajectory is required: rooms are found along the path.
 OfflineInput load_offline(const std::filesystem::path& pcd_file);
 
 }  // namespace vcortex

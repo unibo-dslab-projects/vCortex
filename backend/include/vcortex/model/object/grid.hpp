@@ -25,15 +25,4 @@ struct ObjectGrid {
 ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, const Plane& floor,
                              double cell, int padding_cells, int cell_min_points);
 
-/// Marks every cell that has a marked cell within radius_cells, in a square around it.
-std::vector<std::uint8_t> grow_by_cell(const ObjectGrid& grid,
-                                       const std::vector<std::uint8_t>& marked_cells,
-                                       int radius_cells);
-
-/// Keeps marked only the cells whose whole square of radius_cells is marked; cells past the
-/// grid edge do not count.
-std::vector<std::uint8_t> shrink_by_cell(const ObjectGrid& grid,
-                                         const std::vector<std::uint8_t>& marked_cells,
-                                         int radius_cells);
-
 }  // namespace vcortex

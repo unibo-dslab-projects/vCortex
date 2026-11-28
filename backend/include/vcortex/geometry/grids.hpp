@@ -32,11 +32,41 @@ std::size_t at(const AnyGrid& grid, int x, int y) {
 bool cell_of(const Grid& g, double x, double y, int& ix, int& iy);
 /// Returns the coordinates covered by a disk of the given radius, centered at the origin
 std::vector<Eigen::Vector2i> disk(double radius_cells);
-/// Grow the marked cells by the given offsets, returning the new marked cells
-std::vector<std::uint32_t> grow(const std::vector<std::uint32_t>& marked_cells, const Grid& grid,
-                                const std::vector<Eigen::Vector2i>& offsets);
-/// Invert the marked cells
-std::vector<std::uint32_t> invert(std::vector<std::uint32_t> marked_cells);
+/// Returns the coordinates of a square of side 2 radius_cells + 1, centered at the origin
+std::vector<Eigen::Vector2i> square(int radius_cells);
+/// Marks every cell an offset reaches from a marked (non-zero) cell; reaches past the grid edge
+/// are dropped. Works for Grid and ObjectGrid and any cell type.
+template <typename AnyGrid, typename Cell>
+std::vector<Cell> grow(const std::vector<Cell>& marked_cells, const AnyGrid& grid,
+                       const std::vector<Eigen::Vector2i>& offsets) {
+    std::vector<Cell> grown_cells(marked_cells.size(), 0);
+    for (int y = 0; y < grid.height; ++y) {
+        for (int x = 0; x < grid.width; ++x) {
+            if (marked_cells[at(grid, x, y)] == 0) continue;
+            for (const Eigen::Vector2i& offset : offsets) {
+                const int neighbour_x = x + offset.x(), neighbour_y = y + offset.y();
+                if (is_in_grid(grid, neighbour_x, neighbour_y)) {
+                    grown_cells[at(grid, neighbour_x, neighbour_y)] = 1;
+                }
+            }
+        }
+    }
+    return grown_cells;
+}
+/// Marks the unmarked cells and unmarks the marked ones
+template <typename Cell>
+std::vector<Cell> invert(std::vector<Cell> marked_cells) {
+    for (Cell& cell : marked_cells) cell = static_cast<Cell>(cell == 0);
+    return marked_cells;
+}
+/// Keeps marked only the cells whose offsets all land on marked cells or past the grid edge:
+/// grow undone, as the grow of the unmarked cells. Offsets must be symmetric, as disk and
+/// square are.
+template <typename AnyGrid, typename Cell>
+std::vector<Cell> shrink(const std::vector<Cell>& marked_cells, const AnyGrid& grid,
+                         const std::vector<Eigen::Vector2i>& offsets) {
+    return invert(grow(invert(marked_cells), grid, offsets));
+}
 /// Close holes in the grid by a growing and shrinking process
 std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_cells,
                                        const Grid& grid);
@@ -44,9 +74,6 @@ std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_
 int cell_index(double v, double origin, double cell, int size);
 /// Returns the number of cells in a given length
 int num_cells_in_len(double length, double cell);
-/// Returns true if the given cell has a neighbour with the given value
-bool has_neighbour_with_value(const ObjectGrid& grid, const std::vector<std::uint8_t>& marked_cells,
-                              int row, int column, int radius_cells, std::uint8_t value);
 /// Up to 4 cell indices; begin() to end() covers the ones found. A fixed array, not a vector:
 /// flood fills ask for the neighbours of every cell they visit, and a vector each time cost
 /// most of their run.

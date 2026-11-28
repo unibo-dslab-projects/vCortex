@@ -29,32 +29,18 @@ std::vector<Eigen::Vector2i> disk(double radius_cells) {
     return out;
 }
 
-std::vector<std::uint32_t> grow(const std::vector<std::uint32_t>& marked_cells, const Grid& grid,
-                                const std::vector<Eigen::Vector2i>& offsets) {
-    std::vector<std::uint32_t> grown_cells(marked_cells.size(), 0);
-    for (int y = 0; y < grid.height; ++y) {
-        for (int x = 0; x < grid.width; ++x) {
-            if (marked_cells[at(grid, x, y)] == 0) continue;
-            for (const Eigen::Vector2i& offset : offsets) {
-                const int neighbour_x = x + offset.x(), neighbour_y = y + offset.y();
-                if (is_in_grid(grid, neighbour_x, neighbour_y)) {
-                    grown_cells[at(grid, neighbour_x, neighbour_y)] = 1;
-                }
-            }
-        }
+std::vector<Eigen::Vector2i> square(int radius_cells) {
+    std::vector<Eigen::Vector2i> out;
+    for (int dy = -radius_cells; dy <= radius_cells; ++dy) {
+        for (int dx = -radius_cells; dx <= radius_cells; ++dx) out.push_back({dx, dy});
     }
-    return grown_cells;
-}
-
-std::vector<std::uint32_t> invert(std::vector<std::uint32_t> marked_cells) {
-    for (std::uint32_t& cell : marked_cells) cell = static_cast<std::uint32_t>(cell == 0);
-    return marked_cells;
+    return out;
 }
 
 std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_cells,
                                        const Grid& grid) {
     const std::vector<Eigen::Vector2i> one_cell_disk = disk(1.0);
-    return invert(grow(invert(grow(marked_cells, grid, one_cell_disk)), grid, one_cell_disk));
+    return shrink(grow(marked_cells, grid, one_cell_disk), grid, one_cell_disk);
 }
 
 int cell_index(double v, double origin, double cell, int size) {
@@ -64,19 +50,6 @@ int cell_index(double v, double origin, double cell, int size) {
 
 int num_cells_in_len(double length, double cell) {
     return std::max(1, static_cast<int>(std::lround(length / cell)));
-}
-
-bool has_neighbour_with_value(const ObjectGrid& grid, const std::vector<std::uint8_t>& marked_cells,
-                              int row, int column, int radius_cells, std::uint8_t value) {
-    for (int row_offset = -radius_cells; row_offset <= radius_cells; ++row_offset) {
-        for (int column_offset = -radius_cells; column_offset <= radius_cells; ++column_offset) {
-            const int neighbour_row = row + row_offset;
-            const int neighbour_column = column + column_offset;
-            if (!is_in_grid(grid, neighbour_column, neighbour_row)) continue;
-            if (marked_cells[at(grid, neighbour_column, neighbour_row)] == value) return true;
-        }
-    }
-    return false;
 }
 
 NeighbourIndices get_neighbour_indices(const ObjectGrid& grid, std::size_t index) {

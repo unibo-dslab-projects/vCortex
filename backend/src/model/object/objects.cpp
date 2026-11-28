@@ -10,6 +10,7 @@
 
 #include <Eigen/Geometry>
 
+#include "vcortex/geometry/grids.hpp"
 #include "vcortex/geometry/points.hpp"
 #include "vcortex/model/object/boxes.hpp"
 #include "vcortex/model/object/grid.hpp"
@@ -35,10 +36,12 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
 
     // closing fills the gaps inside an object, opening cuts the thin bridges between two;
     // the cut cells then go back to the nearest piece
-    const std::vector<std::uint8_t> closed = shrink_by_cell(
-        grid, grow_by_cell(grid, grid.is_occupied, close_radius_cells), close_radius_cells);
+    const std::vector<Eigen::Vector2i> close_square = square(close_radius_cells);
+    const std::vector<Eigen::Vector2i> split_square = square(split_radius_cells);
+    const std::vector<std::uint8_t> closed =
+        shrink(grow(grid.is_occupied, grid, close_square), grid, close_square);
     const std::vector<std::uint8_t> cores =
-        grow_by_cell(grid, shrink_by_cell(grid, closed, split_radius_cells), split_radius_cells);
+        grow(shrink(closed, grid, split_square), grid, split_square);
     std::vector<std::uint32_t> labels = assign_non_labelled_objects(
         grid, label_objects(grid, cores), std::vector<std::uint32_t>(closed.begin(), closed.end()));
     if (parameters.height_step > 0) {

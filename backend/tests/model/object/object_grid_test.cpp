@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <stdexcept>
 #include <vector>
 
@@ -38,6 +40,32 @@ TEST_CASE("a corner cell has 2 neighbours and a middle cell 4, up and down befor
     CHECK(std::vector<std::size_t>(corner.begin(), corner.end()) == std::vector<std::size_t>{4, 1});
     CHECK(std::vector<std::size_t>(middle.begin(), middle.end()) ==
           std::vector<std::size_t>{9, 1, 6, 4});
+}
+
+TEST_CASE(
+    "a dot grown by a one-cell square is a 3 x 3 block, and shrinking it gives the dot back") {
+    ObjectGrid grid;
+    grid.width = 5;
+    grid.height = 5;
+    std::vector<std::uint8_t> dot(25, 0);
+    dot[at(grid, 2, 2)] = 1;
+
+    const std::vector<std::uint8_t> block = grow(dot, grid, square(1));
+
+    CHECK(std::count(block.begin(), block.end(), 1) == 9);
+    CHECK(block[at(grid, 1, 1)] == 1);
+    CHECK(block[at(grid, 3, 3)] == 1);
+    CHECK(block[at(grid, 0, 2)] == 0);
+    CHECK(shrink(block, grid, square(1)) == dot);
+}
+
+TEST_CASE("a full grid keeps its edge cells when shrunk: past the edge is not empty") {
+    ObjectGrid grid;
+    grid.width = 3;
+    grid.height = 3;
+    const std::vector<std::uint8_t> full(9, 1);
+
+    CHECK(shrink(full, grid, square(1)) == full);
 }
 
 }  // namespace

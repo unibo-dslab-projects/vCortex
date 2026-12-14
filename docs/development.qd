@@ -203,7 +203,7 @@ cmake --preset dev -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
 cmake --build --preset dev
 cd ..
 git ls-files 'backend/src/*.cpp' |
-  xargs pipx run --spec clang-tidy==22.1.8 clang-tidy --quiet -p backend/build
+  xargs pipx run --spec clang-tidy==22.1.8 clang-tidy --quiet -p backend/build --extra-arg=-fno-openmp
 
 # frontend
 npm --prefix frontend run check:lint

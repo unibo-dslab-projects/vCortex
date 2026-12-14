@@ -34,10 +34,12 @@ jobs:
           cmake -S backend -B backend/build -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           cmake --build backend/build
 
+      # ubuntu's pcl builds with openmp, and the pipx clang-tidy ships no omp.h
       - name: clang-tidy
         run: >
           git ls-files 'backend/src/*.cpp' |
           xargs pipx run --spec clang-tidy==22.1.8 clang-tidy --quiet -p backend/build
+          --extra-arg=-fno-openmp
 
   frontend:
     runs-on: ubuntu-24.04

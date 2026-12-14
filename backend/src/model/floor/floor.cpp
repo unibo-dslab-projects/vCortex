@@ -109,14 +109,14 @@ Plane fit_plane_from_coordinates(const std::vector<Eigen::Vector3d>& input_coord
 
 /// Returns the peak shift between the given points and the given plane.
 double find_peak_shift_between(const std::vector<LidarPoint>& input_points, const Plane& plane) {
-    constexpr std::size_t kBins = static_cast<std::size_t>(2.0 * kPeakRange / kPeakBin + 0.5);
-    std::vector<std::size_t> hist(kBins, 0);
+    const auto bins = static_cast<std::size_t>(std::lround(2.0 * kPeakRange / kPeakBin));
+    std::vector<std::size_t> hist(bins, 0);
 
     for (const LidarPoint& p : input_points) {
         const double r = height_above(plane, p);
         if (r < -kPeakRange || r >= kPeakRange) continue;
         const auto bin = static_cast<std::size_t>((r + kPeakRange) / kPeakBin);
-        ++hist[std::min(bin, kBins - 1)];
+        ++hist[std::min(bin, bins - 1)];
     }
 
     const auto best_bin = std::max_element(hist.begin(), hist.end());

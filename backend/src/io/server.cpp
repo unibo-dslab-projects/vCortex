@@ -18,9 +18,9 @@ namespace {
 using Json = nlohmann::ordered_json;
 
 // over this many delta bytes in one second a viewer counts as slow: crow exposes no send queue
-constexpr std::size_t kRawBudget = 8 * 1024 * 1024;
+constexpr std::size_t kRawBudget = std::size_t{8} * 1024 * 1024;
 // a map of 10 million voxels; without a limit one bad frame could fill the memory
-constexpr std::uint64_t kMaxIngestFrame = 256 * 1024 * 1024;
+constexpr std::uint64_t kMaxIngestFrame = std::uint64_t{256} * 1024 * 1024;
 // rfc 6455 leaves 1013 to the iana registry, so crow has no name for it
 constexpr std::uint16_t kCloseTryLater = 1013;
 

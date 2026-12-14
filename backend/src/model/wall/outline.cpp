@@ -189,6 +189,7 @@ void merge_close_segments(std::vector<Segment>& segments, double merge_distance)
 // a short segment lying a little inward of a neighbour is furniture against the wall: the neighbour
 // grows over it and the strips of the dent do not vote
 // repeated until nothing changes, because removing one dent can expose the next
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 void bridge_dents(std::vector<Segment>& segments, int outward, const OutlineParams& parameters) {
     bool bridged_one = true;
     while (bridged_one) {

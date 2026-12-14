@@ -1,0 +1,81 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Format
+        run: >
+          git ls-files 'backend/*.cpp' 'backend/*.hpp' |
+          xargs pipx run --spec clang-format==22.1.8 clang-format --dry-run --Werror
+
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpcl-dev libeigen3-dev libflann-dev liblz4-dev nlohmann-json3-dev libasio-dev ninja-build
+
+      - name: Build with warnings as errors
+        run: |
+          cmake -S backend -B backend/build -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          cmake --build backend/build
+
+      - name: clang-tidy
+        run: >
+          git ls-files 'backend/src/*.cpp' |
+          xargs pipx run --spec clang-tidy==22.1.8 clang-tidy --quiet -p backend/build
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run check:lint
+
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Format of JSON, YAML and Markdown
+        run: git ls-files '*.json' '*.yml' '*.yaml' '*.md' | xargs npx --yes prettier@3.9.6 --check
+
+      - name: Workflows
+        run: >
+          docker run --rm -v "$PWD:/repo:ro,z" -w /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Dockerfiles
+        run: >
+          docker run --rm -v "$PWD:/repo:ro,z" -w /repo
+          hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
+          hadolint backend/Dockerfile frontend/Dockerfile

@@ -15,7 +15,11 @@
       "required": ["id", "up", "unit"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "minLength": 1, "description": "Map frame named by the source, e.g. camera_init." },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Map frame named by the source, e.g. camera_init."
+        },
         "up": { "const": "z" },
         "unit": { "const": "m" }
       }
@@ -42,7 +46,15 @@
     "id": { "type": "string", "minLength": 1 },
     "level": {
       "type": "object",
-      "required": ["id", "floor_z", "wall_height", "wall_height_source", "walls", "rooms", "objects"],
+      "required": [
+        "id",
+        "floor_z",
+        "wall_height",
+        "wall_height_source",
+        "walls",
+        "rooms",
+        "objects"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
@@ -73,24 +85,43 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "type": ["string", "null"] },
-        "closed": { "type": "boolean", "description": "false: the free space leaked out through a missing wall." },
+        "closed": {
+          "type": "boolean",
+          "description": "false: the free space leaked out through a missing wall."
+        },
         "outline": { "type": "array", "items": { "$ref": "#/$defs/xy" }, "minItems": 3 },
         "wall_ids": { "type": "array", "items": { "$ref": "#/$defs/id" } }
       }
     },
     "object": {
       "type": "object",
-      "required": ["id", "kind", "room_id", "center", "size", "yaw", "bottom_z", "top_z_seen", "points"],
+      "required": [
+        "id",
+        "kind",
+        "room_id",
+        "center",
+        "size",
+        "yaw",
+        "bottom_z",
+        "top_z_seen",
+        "points"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "kind": { "enum": ["unknown"] },
         "room_id": { "type": ["string", "null"] },
         "center": { "$ref": "#/$defs/xy" },
-        "size": { "$ref": "#/$defs/xy", "description": "Box sides, metres, along the object's own axes after turning by yaw." },
+        "size": {
+          "$ref": "#/$defs/xy",
+          "description": "Box sides, metres, along the object's own axes after turning by yaw."
+        },
         "yaw": { "type": "number", "description": "Radians, counter-clockwise from x." },
         "bottom_z": { "type": "number" },
-        "top_z_seen": { "type": "number", "description": "Highest point seen. A sensor may not see the top, so the real top may be higher." },
+        "top_z_seen": {
+          "type": "number",
+          "description": "Highest point seen. A sensor may not see the top, so the real top may be higher."
+        },
         "points": { "type": "integer", "minimum": 0 }
       }
     }

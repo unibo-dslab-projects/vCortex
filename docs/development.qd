@@ -180,6 +180,45 @@ The `tests` workflow runs on every pull request and on every push to `main`.
 
 The 88% is a floor, not a goal: raise it when tests are added, never lower it.
 
+The `lint` workflow runs at the same times.
+
+| Job | Fails when |
+|---|---|
+| `cpp` | A C++ file is not formatted, the compiler gives a warning, or `clang-tidy` finds a problem |
+| `frontend` | `oxlint` or `eslint` finds an error, or a file in `src/` is not formatted |
+| `files` | A JSON, YAML or Markdown file is not formatted, or a workflow or Dockerfile has a mistake |
+
+### Run the checks on your laptop
+
+From the repository root. You need `pipx`, Node and Docker or Podman.
+
+```sh
+# C++ format
+git ls-files 'backend/*.cpp' 'backend/*.hpp' |
+  xargs pipx run --spec clang-format==22.1.8 clang-format --dry-run --Werror
+
+# C++ warnings and clang-tidy. Without the preset's PCL, leave out --preset dev and add -G Ninja
+cd backend
+cmake --preset dev -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+cmake --build --preset dev
+cd ..
+git ls-files 'backend/src/*.cpp' |
+  xargs pipx run --spec clang-tidy==22.1.8 clang-tidy --quiet -p backend/build
+
+# frontend
+npm --prefix frontend run check:lint
+
+# other files
+git ls-files '*.json' '*.yml' '*.yaml' '*.md' | xargs npx --yes prettier@3.9.6 --check
+docker run --rm -v "$PWD:/repo:ro,z" -w /repo rhysd/actionlint:1.7.12
+docker run --rm -v "$PWD:/repo:ro,z" -w /repo hadolint/hadolint:v2.16.1 \
+  hadolint backend/Dockerfile frontend/Dockerfile
+```
+
+- `uvx clang-format@22.1.8` and `uvx clang-tidy@22.1.8` work too, if you use `uv`.
+- Use these versions: another `clang-format` version formats differently.
+- `clang-tidy` checks `src/` and the headers it includes, not the tests.
+
 ## The documentation
 
 ```sh

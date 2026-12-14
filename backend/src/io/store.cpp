@@ -90,6 +90,7 @@ std::optional<MapCopy> MapStore::peek() const {
 
 MapCopy MapStore::copy_locked() const {
     MapCopy copy;
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): both callers check it
     copy.snapshot.run_id = *run_id_;
     copy.snapshot.seq = seq_;
     copy.snapshot.frame_id = frame_id_;

@@ -61,10 +61,10 @@ Snapshot read_pcd(const std::filesystem::path& file) {
         throw std::runtime_error("load_offline: cannot read " + file.string());
     }
     const FieldReader x(cloud, "x"), y(cloud, "y"), z(cloud, "z");
-    if (!x.present() || !y.present() || !z.present()) {
-        throw std::runtime_error("load_offline: " + file.string() + " lacks x, y or z");
-    }
     const FieldReader intensity(cloud, "intensity");
+    if (!x.present() || !y.present() || !z.present() || !intensity.present()) {
+        throw std::runtime_error("load_offline: " + file.string() + " lacks x, y, z or intensity");
+    }
     const FieldReader num_scan_seen(cloud, "num_scan_seen");
 
     Snapshot snap;
@@ -79,7 +79,7 @@ Snapshot read_pcd(const std::filesystem::path& file) {
         p.position.z() = static_cast<float>(z.at(i));
         // organised clouds mark missing returns with nan
         if (!p.position.allFinite()) continue;
-        if (intensity.present()) p.intensity = static_cast<float>(intensity.at(i));
+        p.intensity = static_cast<float>(intensity.at(i));
         if (num_scan_seen.present()) p.num_scan_seen = static_cast<std::uint32_t>(num_scan_seen.at(i));
         snap.points.push_back(p);
     }

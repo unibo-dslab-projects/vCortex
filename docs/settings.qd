@@ -101,6 +101,7 @@ From each room the model walks outward, strip by strip, until it hits wall dots.
 | `dent_length` | 2.0 m | more than 0 | …and at most this long is furniture against the wall |
 | `corner_max_extension` | 8.0 m | at least 0 | How far a side may be stretched to meet a corner. Desks along a wall hide metres of it |
 | `corner_overshoot` | 0.5 m | at least 0 | A side may poke this far past a corner; it is trimmed back |
+| `min_intensity` | 0 (90 in `model.json`) | 0 to 255 | A dot with a weaker return does not count as wall here. Glass sends weak returns from past the pane (26 to 65); walls, frames and furniture send 110 to 170. 0 = every dot counts |
 
 ## `walls`: from faces to walls
 

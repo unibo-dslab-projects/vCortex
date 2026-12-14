@@ -12,7 +12,7 @@
 namespace vcortex {
 
 Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, double band_lo,
-                double band_hi, double cell) {
+                double band_hi, double cell, double min_intensity) {
     if (!(cell > 0.0)) {
         throw std::invalid_argument("build_grid: cell must be > 0");
     }
@@ -24,7 +24,7 @@ Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, doub
     Eigen::AlignedBox2d bounds;
     for (const LidarPoint& p : aligned) {
         const double h = height_above(floor, p);
-        if (h >= band_lo && h < band_hi) {
+        if (h >= band_lo && h < band_hi && p.intensity >= min_intensity) {
             band.push_back(p.position.head<2>().cast<double>());
             bounds.extend(band.back());
         }

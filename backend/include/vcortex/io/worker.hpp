@@ -43,12 +43,14 @@ public:
     /// Stops the worker thread and waits for it to end.
     void stop();
 
-    /// Replaces the settings, already checked by apply_settings, and runs the model again on the same map.
+    /// Replaces the settings, already checked by apply_settings, and runs the model again on the
+    /// same map.
     void set_settings(const ModelSettings& settings);
     /// Returns a copy of the current settings.
     ModelSettings settings() const;
 
-    /// Returns the last output, shared and not copied, so a download and a broadcast read the same bytes.
+    /// Returns the last output, shared and not copied, so a download and a broadcast read the same
+    /// bytes.
     std::shared_ptr<const ModelOutput> latest() const;
 
     /// Forgets the last output and drops the run that may still be working on the old map.

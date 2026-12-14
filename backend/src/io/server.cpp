@@ -35,9 +35,9 @@ crow::response error_response(int code, const std::string& message) {
 }
 
 Json settings_json(const ModelSettings& s) {
-    return {{"wall_height", s.wall_height},
-            {"wall_height_source",
-             s.wall_height_source == HeightSource::User ? "user" : "default"}};
+    return {
+        {"wall_height", s.wall_height},
+        {"wall_height_source", s.wall_height_source == HeightSource::User ? "user" : "default"}};
 }
 
 Json report_json(const ModelReport& r) {
@@ -107,10 +107,9 @@ void WebServer::run(std::uint16_t port) {
         return json_response(200, out);
     });
 
-    CROW_ROUTE(app, "/api/settings")
-        .methods(crow::HTTPMethod::Get)([this] {
-            return json_response(200, settings_json(worker_.settings()));
-        });
+    CROW_ROUTE(app, "/api/settings").methods(crow::HTTPMethod::Get)([this] {
+        return json_response(200, settings_json(worker_.settings()));
+    });
 
     CROW_ROUTE(app, "/api/settings")
         .methods(crow::HTTPMethod::Put)([this](const crow::request& req) {
@@ -137,15 +136,14 @@ void WebServer::run(std::uint16_t port) {
             for (const auto& [id, conns] : twin_) subscribers += conns.size();
             twin = subscribers;
         }
-        return json_response(
-            200, {{"mode", offline_source_ ? "offline" : "live"},
-                  {"source", source},
-                  {"connected", connected},
-                  {"run_id", st.run_id ? Json(*st.run_id) : Json(nullptr)},
-                  {"seq", st.seq},
-                  {"points", st.points},
-                  {"model", latest ? report_json(latest->report) : Json(nullptr)},
-                  {"clients", {{"raw", raw}, {"twin", twin}}}});
+        return json_response(200, {{"mode", offline_source_ ? "offline" : "live"},
+                                   {"source", source},
+                                   {"connected", connected},
+                                   {"run_id", st.run_id ? Json(*st.run_id) : Json(nullptr)},
+                                   {"seq", st.seq},
+                                   {"points", st.points},
+                                   {"model", latest ? report_json(latest->report) : Json(nullptr)},
+                                   {"clients", {{"raw", raw}, {"twin", twin}}}});
     });
 
     CROW_ROUTE(app, "/api/twin/<string>")([this](const std::string& id) {

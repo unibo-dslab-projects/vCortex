@@ -28,14 +28,22 @@ public:
     double at(std::size_t i) const {
         const std::uint8_t* p = cloud_.data.data() + i * cloud_.point_step + field_->offset;
         switch (field_->datatype) {
-            case pcl::PCLPointField::INT8: return read<std::int8_t>(p);
-            case pcl::PCLPointField::UINT8: return read<std::uint8_t>(p);
-            case pcl::PCLPointField::INT16: return read<std::int16_t>(p);
-            case pcl::PCLPointField::UINT16: return read<std::uint16_t>(p);
-            case pcl::PCLPointField::INT32: return read<std::int32_t>(p);
-            case pcl::PCLPointField::UINT32: return read<std::uint32_t>(p);
-            case pcl::PCLPointField::FLOAT32: return read<float>(p);
-            case pcl::PCLPointField::FLOAT64: return read<double>(p);
+            case pcl::PCLPointField::INT8:
+                return read<std::int8_t>(p);
+            case pcl::PCLPointField::UINT8:
+                return read<std::uint8_t>(p);
+            case pcl::PCLPointField::INT16:
+                return read<std::int16_t>(p);
+            case pcl::PCLPointField::UINT16:
+                return read<std::uint16_t>(p);
+            case pcl::PCLPointField::INT32:
+                return read<std::int32_t>(p);
+            case pcl::PCLPointField::UINT32:
+                return read<std::uint32_t>(p);
+            case pcl::PCLPointField::FLOAT32:
+                return read<float>(p);
+            case pcl::PCLPointField::FLOAT64:
+                return read<double>(p);
             default:
                 throw std::runtime_error("load_offline: field '" + field_->name +
                                          "' has an unsupported type");
@@ -80,7 +88,8 @@ Snapshot read_pcd(const std::filesystem::path& file) {
         // organised clouds mark missing returns with nan
         if (!p.position.allFinite()) continue;
         p.intensity = static_cast<float>(intensity.at(i));
-        if (num_scan_seen.present()) p.num_scan_seen = static_cast<std::uint32_t>(num_scan_seen.at(i));
+        if (num_scan_seen.present())
+            p.num_scan_seen = static_cast<std::uint32_t>(num_scan_seen.at(i));
         snap.points.push_back(p);
     }
     return snap;
@@ -113,8 +122,8 @@ Trajectory read_tum(const std::filesystem::path& file) {
         std::string stamp;
         double qx = 0.0, qy = 0.0, qz = 0.0, qw = 0.0;
         Pose p;
-        if (!(ls >> stamp >> p.position.x() >> p.position.y() >> p.position.z() >> qx >> qy >>
-              qz >> qw)) {
+        if (!(ls >> stamp >> p.position.x() >> p.position.y() >> p.position.z() >> qx >> qy >> qz >>
+              qw)) {
             throw std::runtime_error("load_offline: " + file.string() + " line " +
                                      std::to_string(line_no) + " is not a tum pose");
         }

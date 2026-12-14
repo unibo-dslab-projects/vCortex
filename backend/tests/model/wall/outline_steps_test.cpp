@@ -69,6 +69,15 @@ TEST_CASE("a short thing against the wall is covered by the wall and does not mo
     check_side(sides[0], 4.0, 0.0, 2.75);
 }
 
+TEST_CASE("two parts of a wall 11 cm apart, split by a stray strip, are one wall") {
+    const auto sides = detail::find_outline_sides(
+        samples_along(joined({repeated(3.0, 20), repeated(3.30, 1), repeated(3.114, 3)})), kEast,
+        OutlineParams{});
+
+    REQUIRE(sides.size() == 1);
+    check_side(sides[0], 3.0, 0.0, 6.0);
+}
+
 TEST_CASE("a thing longer than dent_length against the wall stays a wall of its own") {
     // 2.5 m long, over the 2.0 m dent_length
     const auto sides = detail::find_outline_sides(

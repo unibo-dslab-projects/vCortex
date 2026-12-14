@@ -59,7 +59,7 @@ struct OutlineParams {
     double face_depth = 0.10;    // band points this deep up to the last occupied cell give the face
     double segment_jump = 0.15;  // a face this far from its segment starts a new segment
     int min_strips_per_segment = 2;  // shorter segments are a leg or a bag, not a wall
-    double merge_distance = 0.10;    // neighbour segments this close are one line
+    double merge_distance = 0.14;    // neighbour segments this close are one line
     double dent_depth = 0.50;        // segments at most this far in, and at most dent_length long,
     double dent_length = 2.0;        //   are furniture against the wall
     // desks along the walls hide metres of wall: a 1.5 m reach left a furnished office open

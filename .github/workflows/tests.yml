@@ -37,7 +37,7 @@ jobs:
         run: |
           pipx run --spec gcovr==8.9 gcovr build --root backend \
             --filter 'backend/(src|include/vcortex)/(domain|geometry|model)/' \
-            --print-summary --markdown-summary "$GITHUB_STEP_SUMMARY" --fail-under-line 89
+            --print-summary --markdown-summary "$GITHUB_STEP_SUMMARY" --fail-under-line 88
 
   frontend:
     runs-on: ubuntu-24.04

@@ -182,5 +182,4 @@ The model runs again only when a setting changes, because the map never does.
 
 | What | Where |
 |---|---|
-| `compose.yaml` has a TODO saying `--map` does not exist yet. It does exist. Offline mode in Docker needs the `command` line to be edited by hand | `compose.yaml` |
 | A comment in `io/offline.cpp` says that without a path the model uses an "outermost-line rule". In fact `find_floor_rooms` returns nothing when the path is empty | `io/offline.cpp`, `model/floor/free_space.cpp` |

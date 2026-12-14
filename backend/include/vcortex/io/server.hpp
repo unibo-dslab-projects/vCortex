@@ -43,7 +43,8 @@ private:
         std::chrono::steady_clock::time_point next_full_allowed;
     };
 
-    /// Sends a new model output to the twin viewers of each format, unless a new source made it stale.
+    /// Sends a new model output to the twin viewers of each format, unless a new source made it
+    /// stale.
     void publish(const std::shared_ptr<const ModelOutput>& output);
 
     /// Adds a new point cloud viewer and sends it the full map.
@@ -52,7 +53,8 @@ private:
     void raw_close(Connection& conn);
     /// Sends a full map to every point cloud viewer, which also catches up the slow ones.
     void raw_send_map(const std::string& map_frame);
-    /// Sends a delta to every point cloud viewer; a viewer over its byte budget gets a full map later instead.
+    /// Sends a delta to every point cloud viewer; a viewer over its byte budget gets a full map
+    /// later instead.
     void raw_send_delta(const std::string& delta_frame);
 
     /// Adds a twin viewer for the connection's format and sends it the last output.

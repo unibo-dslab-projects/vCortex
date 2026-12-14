@@ -39,7 +39,8 @@ void MapStore::reset(std::string frame_id, double voxel_size) {
     dirty_ = false;
 }
 
-void MapStore::put_map(std::uint32_t run_id, std::uint32_t seq, const std::vector<LidarPoint>& points) {
+void MapStore::put_map(std::uint32_t run_id, std::uint32_t seq,
+                       const std::vector<LidarPoint>& points) {
     const std::lock_guard<std::mutex> lock(mutex_);
     if (run_id_ != run_id) {
         points_.clear();
@@ -54,9 +55,8 @@ void MapStore::put_map(std::uint32_t run_id, std::uint32_t seq, const std::vecto
     dirty_ = true;
 }
 
-std::optional<std::vector<std::uint32_t>> MapStore::put_delta(std::uint32_t run_id,
-                                                              std::uint32_t seq,
-                                                              const std::vector<LidarPoint>& points) {
+std::optional<std::vector<std::uint32_t>> MapStore::put_delta(
+    std::uint32_t run_id, std::uint32_t seq, const std::vector<LidarPoint>& points) {
     const std::lock_guard<std::mutex> lock(mutex_);
     if (run_id_ != run_id || seq != seq_ + 1) return std::nullopt;
     std::vector<std::uint32_t> indices;

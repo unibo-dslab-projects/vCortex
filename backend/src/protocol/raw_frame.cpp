@@ -8,8 +8,8 @@ namespace vcortex {
 
 namespace {
 
-std::string with_header(FrameKind kind, std::uint32_t run_id, std::uint32_t seq,
-                        std::size_t count, std::size_t record_size) {
+std::string with_header(FrameKind kind, std::uint32_t run_id, std::uint32_t seq, std::size_t count,
+                        std::size_t record_size) {
     std::string out(kFrameHeaderSize + count * record_size, '\0');
     const auto count32 = static_cast<std::uint32_t>(count);
     out[0] = static_cast<char>(kind);

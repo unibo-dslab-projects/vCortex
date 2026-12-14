@@ -28,8 +28,12 @@ std::string to_ply(const ModelResult& result) {
     std::string out =
         "ply\n"
         "format binary_little_endian 1.0\n"
-        "comment frame_id " + result.building.frame_id + "\n"
-        "element vertex " + std::to_string(pts.size()) + "\n"
+        "comment frame_id " +
+        result.building.frame_id +
+        "\n"
+        "element vertex " +
+        std::to_string(pts.size()) +
+        "\n"
         "property float x\n"
         "property float y\n"
         "property float z\n"

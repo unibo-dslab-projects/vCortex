@@ -1,11 +1,11 @@
 #include "vcortex/model/floor/floor.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <stdexcept>
-#include <algorithm>
 #include <iterator>
 #include <map>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -15,21 +15,21 @@ namespace vcortex {
 
 namespace {
 
-    // lowest dense layer per tile, so desks and chairs never vote; 0.5 m keeps 30+ points per tile
-    constexpr double kTile = 0.5;
-    constexpr std::size_t kTileMinPoints = 30;
-    constexpr double kSeedPercentile = 0.05;
-    // seeds farther than this from the fit are tiles with no floor seen (under a desk, a box)
-    constexpr double kSeedResidual = 0.05;
-    constexpr int kFitRounds = 10;
-    // the 5th percentile sits under the noisy floor layer; the layer peak is the floor
-    constexpr double kPeakRange = 0.20;
-    constexpr double kPeakBin = 0.01;
+// lowest dense layer per tile, so desks and chairs never vote; 0.5 m keeps 30+ points per tile
+constexpr double kTile = 0.5;
+constexpr std::size_t kTileMinPoints = 30;
+constexpr double kSeedPercentile = 0.05;
+// seeds farther than this from the fit are tiles with no floor seen (under a desk, a box)
+constexpr double kSeedResidual = 0.05;
+constexpr int kFitRounds = 10;
+// the 5th percentile sits under the noisy floor layer; the layer peak is the floor
+constexpr double kPeakRange = 0.20;
+constexpr double kPeakBin = 0.01;
 
-    struct Tile {
-        Eigen::Vector2d total = Eigen::Vector2d::Zero();
-        std::vector<float> z;
-    };
+struct Tile {
+    Eigen::Vector2d total = Eigen::Vector2d::Zero();
+    std::vector<float> z;
+};
 
 }  // namespace
 
@@ -52,9 +52,11 @@ std::vector<Eigen::Vector3d> find_tiles_centroids(const std::vector<LidarPoint>&
         size_t len = t.z.size();
         if (len < kTileMinPoints) continue;
         const Eigen::Vector2d average = t.total / static_cast<double>(len);
-        const auto z_index_percentile = static_cast<size_t>(static_cast<double>(len - 1) * kSeedPercentile);
+        const auto z_index_percentile =
+            static_cast<size_t>(static_cast<double>(len - 1) * kSeedPercentile);
         // z is in arrival order; a percentile needs it partly sorted
-        std::nth_element(t.z.begin(), t.z.begin() + static_cast<std::ptrdiff_t>(z_index_percentile), t.z.end());
+        std::nth_element(t.z.begin(), t.z.begin() + static_cast<std::ptrdiff_t>(z_index_percentile),
+                         t.z.end());
         coordinates.emplace_back(average.x(), average.y(), t.z[z_index_percentile]);
     }
 
@@ -82,17 +84,18 @@ Plane fit_plane_from_coordinates(const std::vector<Eigen::Vector3d>& input_coord
         const double dx = s.x() - mx;
         const double dy = s.y() - my;
         const double dz = s.z() - mz;
-        sxy += dx * dy; // how much x and y are correlated
-        sxx += dx * dx; // how many seeds are sparse in x
-        syy += dy * dy; // how many seeds are sparse in y
-        sxz += dx * dz; // how much the quota change with the x
-        syz += dy * dz; // how much the quota change with the y
+        sxy += dx * dy;  // how much x and y are correlated
+        sxx += dx * dx;  // how many seeds are sparse in x
+        syy += dy * dy;  // how many seeds are sparse in y
+        sxz += dx * dz;  // how much the quota change with the x
+        syz += dy * dz;  // how much the quota change with the y
     }
 
     // det = sxx·syy − sxy²
     const double det = sxx * syy - sxy * sxy;
     if (!(det > 1e-9 * sxx * syy)) {
-        throw std::runtime_error("fit_plane_from_seeds: seeds lie on a line, the plane is undefined");
+        throw std::runtime_error(
+            "fit_plane_from_seeds: seeds lie on a line, the plane is undefined");
     }
 
     // a = (sxz·syy − syz·sxy) / det
@@ -137,9 +140,9 @@ Plane find_floor(const std::vector<LidarPoint>& in) {
         };
 
         const auto last = std::remove_if(centroids.begin(), centroids.end(), is_too_far);
-        if (last == centroids.end()) break;      // nothing dropped -> converged
+        if (last == centroids.end()) break;  // nothing dropped -> converged
         centroids.erase(last, centroids.end());
-        floor = fit_plane_from_coordinates(centroids); // throws if too few centroids are left
+        floor = fit_plane_from_coordinates(centroids);  // throws if too few centroids are left
     }
 
     floor.c += find_peak_shift_between(in, floor);

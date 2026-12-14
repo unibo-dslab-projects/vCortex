@@ -31,15 +31,16 @@ struct StoreStatus {
 // waits for it
 class MapStore {
 public:
-    /// Forgets the old map and trajectory, ready for a new source with the given frame and voxel size.
+    /// Forgets the old map and trajectory, ready for a new source with the given frame and voxel
+    /// size.
     void reset(std::string frame_id, double voxel_size);
 
     /// Stores a full map. A new run_id drops the old points and poses; the same run_id
     /// replaces each point in its voxel.
     void put_map(std::uint32_t run_id, std::uint32_t seq, const std::vector<LidarPoint>& points);
 
-    /// Stores a delta and returns where each point landed in the point list (new voxels go at the end).
-    /// Returns nothing, and stores nothing, if seq does not follow the last one of this run.
+    /// Stores a delta and returns where each point landed in the point list (new voxels go at the
+    /// end). Returns nothing, and stores nothing, if seq does not follow the last one of this run.
     std::optional<std::vector<std::uint32_t>> put_delta(std::uint32_t run_id, std::uint32_t seq,
                                                         const std::vector<LidarPoint>& points);
 

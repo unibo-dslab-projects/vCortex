@@ -113,7 +113,8 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
 
 /// Grows all rooms together, cell by cell, over the rest of the floor, so two rooms meet
 /// halfway through the door between them.
-void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell, const std::vector<std::uint32_t>& floor_areas,
+void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell,
+                         const std::vector<std::uint32_t>& floor_areas,
                          const std::vector<std::uint32_t>& blocked, const Grid& grid) {
     std::queue<std::pair<int, int>> room_cells;
     for (int y = 0; y < grid.height; ++y) {
@@ -127,7 +128,8 @@ void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell, const std::ve
 }  // namespace
 
 FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& floor,
-                           const Grid& grid, const Trajectory& trajectory, const FreeSpaceParams& params) {
+                           const Grid& grid, const Trajectory& trajectory,
+                           const FreeSpaceParams& params) {
     FreeSpace space;
     if (grid.width <= 0 || grid.height <= 0) return space;
     space.room_of_cell.assign(grid.column.size(), 0);

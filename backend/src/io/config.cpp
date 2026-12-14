@@ -132,6 +132,7 @@ void read_settings(Fields& f, ModelSettings& s) {
     });
     f.object("outline", [&](Fields& o) {
         OutlineParams& l = s.outline;
+        o.number("min_intensity", l.min_intensity);
         o.number("band_lo", l.band_lo);
         o.number("max_reach", l.max_reach);
         o.number("max_gap", l.max_gap);

@@ -107,6 +107,7 @@ std::optional<std::string> validate(const ModelSettings& s) {
         {"outline.dent_length", o.dent_length, kSmallestStep, 20},
         {"outline.corner_max_extension", o.corner_max_extension, 0, 20},
         {"outline.corner_overshoot", o.corner_overshoot, 0, 2},
+        {"outline.min_intensity", o.min_intensity, 0, 255},
     });
 }
 

@@ -189,5 +189,4 @@ A tag can be moved; a hash cannot.
 | What | Where |
 |---|---|
 | The only workflow builds the docs. Nothing builds or tests the backend or the frontend on a push | `.github/workflows/` |
-| `compose.yaml` has a stale TODO about `--map`. To use offline mode in a container, edit its `command` line by hand | `compose.yaml` |
 | No tests for `io/`, `connectors/`, `protocol/` and the frontend | `backend/tests/`, `frontend/` |

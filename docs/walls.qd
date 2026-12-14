@@ -132,8 +132,8 @@ the wall, becomes sides in five steps:
 |---|---|---|
 | 1 | **Split** | A new piece starts when a face is more than `segment_jump` = 15 cm from the median of the piece so far. A strip with **no face** (a door) neither splits nor joins |
 | 2 | **Drop short pieces** | Fewer than `min_strips_per_segment` = 2 strips: a chair leg, a bag |
-| 3 | **Merge** | Neighbour pieces with faces within `merge_distance` = 10 cm become one |
-| 4 | **Bridge dents** | A piece at most `dent_length` = 2.0 m long, lying 10 cm to `dent_depth` = 50 cm **inward** of a neighbour, is furniture against the wall. The neighbour grows over it. Repeated until nothing changes |
+| 3 | **Merge** | Neighbour pieces with faces within `merge_distance` = 14 cm become one |
+| 4 | **Bridge dents** | A piece at most `dent_length` = 2.0 m long, lying 14 cm to `dent_depth` = 50 cm **inward** of a neighbour, is furniture against the wall. The neighbour grows over it. Repeated until nothing changes |
 | 5 | **Merge again** | A bridge can bring two outer pieces next to each other |
 
 A side is then: the **median face** of its strips, and its start and end along the wall.
@@ -147,7 +147,7 @@ strips, 3.7 for 3 strips, 4.0 for 4 strips. A cupboard 0.75 m long, 30 cm in fro
 | 1 Split | [0.00–1.00 at 4.0], [1.00–1.75 at 3.7], [1.75–2.75 at 4.0] |
 | 2 Drop | all three have at least 2 strips: no change |
 | 3 Merge | 4.0 and 3.7 are 0.30 apart: no change |
-| 4 Bridge | The middle piece is 0.75 m ≤ 2.0 m long, and 4.0 − 3.7 = 0.30 is between 0.10 and 0.50: it is a dent. The left neighbour grows over it: [0.00–1.75 at 4.0] |
+| 4 Bridge | The middle piece is 0.75 m ≤ 2.0 m long, and 4.0 − 3.7 = 0.30 is between 0.14 and 0.50: it is a dent. The left neighbour grows over it: [0.00–1.75 at 4.0] |
 | 5 Merge | 4.0 and 4.0: one piece [0.00–2.75] |
 
 Result: **one side**, face 4.0, from 0.00 to 2.75. The cupboard did not move the wall.

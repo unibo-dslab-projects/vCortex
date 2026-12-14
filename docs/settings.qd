@@ -96,7 +96,7 @@ From each room the model walks outward, strip by strip, until it hits wall dots.
 | `face_depth` | 0.10 m | at least `candidates.cell` | Dots this deep up to the last filled cell give the wall face |
 | `segment_jump` | 0.15 m | more than 0 | A face this far from its line starts a new piece |
 | `min_strips_per_segment` | 2 | at least 1 | Shorter pieces are a chair leg or a bag, not a wall |
-| `merge_distance` | 0.10 m | at least 0, below `segment_jump` | Neighbour pieces this close are one line |
+| `merge_distance` | 0.14 m | at least 0, below `segment_jump` | Neighbour pieces this close are one line |
 | `dent_depth` | 0.50 m | more than `merge_distance` | A piece at most this far in… |
 | `dent_length` | 2.0 m | more than 0 | …and at most this long is furniture against the wall |
 | `corner_max_extension` | 8.0 m | at least 0 | How far a side may be stretched to meet a corner. Desks along a wall hide metres of it |

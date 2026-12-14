@@ -65,7 +65,7 @@ struct OutlineParams {
     // desks along the walls hide metres of wall: a 1.5 m reach left a furnished office open
     double corner_max_extension = 8.0;
     double corner_overshoot = 0.5;  // a side may poke this far past the corner; trimmed back
-    double min_intensity = 0.0;
+    double min_intensity = 0.0;     // weaker returns do not bound a room
 };
 
 struct ModelSettings {

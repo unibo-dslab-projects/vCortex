@@ -12,7 +12,7 @@
 namespace vcortex {
 
 Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, double band_lo,
-                double band_hi, double cell, const double min_intensity) {
+                double band_hi, double cell, double min_intensity) {
     if (!(cell > 0.0)) {
         throw std::invalid_argument("build_grid: cell must be > 0");
     }

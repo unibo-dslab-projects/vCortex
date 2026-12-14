@@ -169,6 +169,17 @@ cp .env.example .env
 docker compose up --build       # or: podman compose up --build
 ```
 
+## Checks on GitHub
+
+The `tests` workflow runs on every pull request and on every push to `main`.
+
+| Job | Fails when |
+|---|---|
+| `backend` | The build or a test fails, or the tests run less than **89%** of the lines in `domain/`, `geometry/` and `model/` |
+| `frontend` | The type check or the build fails, or `src/types/twin.ts` no longer matches the schema |
+
+The 89% is a floor, not a goal: raise it when tests are added, never lower it.
+
 ## The documentation
 
 ```sh
@@ -181,12 +192,11 @@ quarkdown c main.qd -o output   # the output folder is not in git
 | `build` | A push to `main`, or a pull request, that touches `docs/` | Builds the HTML |
 | `deploy` | A push to `main` only | Publishes it on GitHub Pages |
 
-Every action in the workflow is pinned to a **full commit hash**, with the version in a comment.
+Every action in the workflows is pinned to a **full commit hash**, with the version in a comment.
 A tag can be moved; a hash cannot.
 
 ## Gaps found
 
 | What | Where |
 |---|---|
-| The only workflow builds the docs. Nothing builds or tests the backend or the frontend on a push | `.github/workflows/` |
 | No tests for `io/`, `connectors/`, `protocol/` and the frontend | `backend/tests/`, `frontend/` |

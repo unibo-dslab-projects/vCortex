@@ -188,11 +188,24 @@ The `lint` workflow runs at the same times.
 | `frontend` | `oxlint` or `eslint` finds an error, or a file in `src/` is not formatted |
 | `files` | A JSON, YAML or Markdown file is not formatted, or a workflow or Dockerfile has a mistake |
 
+The `architecture` workflow runs at the same times.
+
+| Job | Fails when |
+|---|---|
+| `layers` | A backend folder includes a folder or a library it must not know about (see [Clean Architecture](how-it-runs.qd)) |
+
+For example, `#include <crow.h>` in a file of `model/` fails: only `io/` knows about the web
+server. The two tables at the top of `tools/check_layers.py` say who may include what. A new
+folder has to be added there.
+
 ### Run the checks on your laptop
 
 From the repository root. You need `pipx`, Node and Docker or Podman.
 
 ```sh
+# layers
+python3 tools/check_layers.py
+
 # C++ format
 git ls-files 'backend/*.cpp' 'backend/*.hpp' |
   xargs pipx run --spec clang-format==22.1.8 clang-format --dry-run --Werror

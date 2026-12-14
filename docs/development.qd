@@ -203,8 +203,9 @@ folder has to be added there.
 From the repository root. You need `pipx`, Node and Docker or Podman.
 
 ```sh
-# layers
+# layers, and the tests of the check itself
 python3 tools/check_layers.py
+pipx run --spec pytest==9.2.0 pytest -p no:cacheprovider tools
 
 # C++ format
 git ls-files 'backend/*.cpp' 'backend/*.hpp' |

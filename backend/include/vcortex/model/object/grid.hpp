@@ -5,14 +5,12 @@
 #include <vector>
 
 #include "vcortex/domain/lidar_point.hpp"
+#include "vcortex/geometry/grids.hpp"
 #include "vcortex/model/floor/floor.hpp"
 
 namespace vcortex {
 
-struct ObjectGrid {
-    double cell = 0.0;
-    Eigen::Vector2d origin = Eigen::Vector2d::Zero();
-    int width = 0, height = 0;
+struct ObjectGrid : GridShape {
     std::vector<std::uint8_t> is_occupied;
     std::vector<std::uint32_t> point_count;
     std::vector<float> top_metres;

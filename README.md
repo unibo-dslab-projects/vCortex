@@ -23,9 +23,9 @@ frontend/               Vue 3 + TypeScript + Vite, PWA, TresJS (three.js)
 data/                   saved maps for offline mode (not in git)
 ```
 
-The backend follows Clean Architecture: `domain` depends on the standard library only, `model`
-adds PCL algorithms, `connectors` and `protocol` add nlohmann/json, and only `io` knows about
-Crow, files and threads.
+The backend follows Clean Architecture: `domain` depends on the standard library and Eigen only,
+`model` adds PCL algorithms, `connectors` and `protocol` add nlohmann/json, and only `io` knows
+about Crow, files and threads.
 
 ## Run
 

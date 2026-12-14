@@ -9,7 +9,7 @@ namespace {
 constexpr double kSlack = 1e-9;
 }  // namespace
 
-bool cell_of(const Grid& g, double x, double y, int& ix, int& iy) {
+bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy) {
     ix = static_cast<int>(std::floor((x - g.origin.x()) / g.cell));
     iy = static_cast<int>(std::floor((y - g.origin.y()) / g.cell));
     return is_in_grid(g, ix, iy);
@@ -38,7 +38,7 @@ std::vector<Eigen::Vector2i> square(int radius_cells) {
 }
 
 std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_cells,
-                                       const Grid& grid) {
+                                       const GridShape& grid) {
     const std::vector<Eigen::Vector2i> one_cell_disk = disk(1.0);
     return shrink(grow(marked_cells, grid, one_cell_disk), grid, one_cell_disk);
 }
@@ -52,7 +52,7 @@ int num_cells_in_len(double length, double cell) {
     return std::max(1, static_cast<int>(std::lround(length / cell)));
 }
 
-NeighbourIndices get_neighbour_indices(const ObjectGrid& grid, std::size_t index) {
+NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index) {
     const int row = static_cast<int>(index) / grid.width;
     const int column = static_cast<int>(index) % grid.width;
     NeighbourIndices neighbours;

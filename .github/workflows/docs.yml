@@ -26,7 +26,7 @@ jobs:
 
       - uses: quarkdown-labs/setup-quarkdown@7f1c7a66fd944e1717778356590e57469a525ca4 # v1.4.0
         with:
-          quarkdown-version: '2.7.0'
+          quarkdown-version: "2.7.0"
 
       - name: Build HTML
         run: quarkdown c main.qd -o output

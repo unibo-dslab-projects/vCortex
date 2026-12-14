@@ -156,6 +156,7 @@ std::vector<Piece> join_collinear(std::vector<Piece> pieces, const WallParams& p
 /// Closes corners of wall pieces by snapping their ends to the centerline of a perpendicular wall
 /// within corner_gap, extending or trimming them as needed. Each end snaps only to walls on its
 /// own half of the piece, so a short piece never has both ends on one wall and no length left.
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 void close_corners(std::vector<Piece>& walls, const WallParams& p) {
     const std::vector<Piece> before = walls;
     for (Piece& w : walls) {

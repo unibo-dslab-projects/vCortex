@@ -15,7 +15,7 @@
 #include "vcortex/io/worker.hpp"
 
 namespace crow::websocket {
-struct connection;
+struct connection;  // NOLINT(readability-identifier-naming): crow's name
 }
 
 namespace vcortex {

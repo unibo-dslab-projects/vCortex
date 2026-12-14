@@ -11,10 +11,7 @@ namespace vcortex {
 
 ModelWorker::ModelWorker(MapStore& store, ModelSettings settings, double period_s,
                          Listener on_output)
-    : store_(store),
-      period_(period_s),
-      on_output_(std::move(on_output)),
-      settings_(std::move(settings)) {}
+    : store_(store), period_(period_s), on_output_(std::move(on_output)), settings_(settings) {}
 
 ModelWorker::~ModelWorker() { stop(); }
 

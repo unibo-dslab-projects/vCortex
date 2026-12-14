@@ -71,10 +71,10 @@ After a change to `backend/schema/twin.schema.json`, run `npm run generate-types
 
 ## Images
 
-| Image | Base | Contents |
-|---|---|---|
-| `vcortex-backend` | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
-| `vcortex-frontend` | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app |
+| Image              | Base                                        | Contents                                                          |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------------- |
+| `vcortex-backend`  | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
+| `vcortex-frontend` | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app                                  |
 
 Both run as a non-root user, with no shell, a read-only root file system and every Linux
 capability dropped (see `compose.yaml`).

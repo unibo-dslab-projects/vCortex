@@ -1,0 +1,3 @@
+ignored:
+  - DL3008 # apt packages follow the pinned debian release
+  - DL3066 # "nonroot" is the user of the distroless image

@@ -98,6 +98,16 @@ From that cell, step outward one cell at a time, up to `max_reach` = 1.5 m. At e
 - The **wall cell** is the last step that had a dot. If there was none, or the reach ran out first:
   no wall in this strip.
 
+**Weak dots do not count.** Each dot has an **intensity**: how strong the laser's return was, from
+0 to 255. A dot weaker than `min_intensity` = 90 is not a dot of the band, for the walk and for the
+face in A4.
+
+- Why: glass sends weak returns (26 to 65) that land up to 12 cm past the pane. With them, a room
+  that a tape measures at 6.00 m came out 6.25 m wide.
+- Walls, the frame of the glass and furniture return 110 to 170, so they stay.
+- The free floor and the closed rooms read the same cells, so they skip weak dots too. Counting
+  wall dots and finding furniture (B5) still use every dot.
+
 **Example,** one strip, one way out. (Made-up numbers.)
 
 ![One strip walked out cell by cell, and the face found at the end](images/walls-walk-out.svg "A made-up strip: walk, stop, face.")
@@ -276,7 +286,7 @@ the **squared** map, worked back from the twin file (centre lines, in metres).
 
 | Group | Settings | See |
 |---|---|---|
-| `outline` | `band_lo`, `strip`, `max_reach`, `max_gap`, `face_depth`, `segment_jump`, `min_strips_per_segment`, `merge_distance`, `dent_depth`, `dent_length`, `corner_max_extension`, `corner_overshoot` | A1 to A6 |
+| `outline` | `band_lo`, `strip`, `max_reach`, `max_gap`, `face_depth`, `segment_jump`, `min_strips_per_segment`, `merge_distance`, `dent_depth`, `dent_length`, `corner_max_extension`, `corner_overshoot`, `min_intensity` | A1 to A6 |
 | `walls` | `collinear_tolerance`, `min_gap`, `door_max`, `corner_gap`, `thickness`, `object_clearance` | B1 to B5 |
 | `candidates` | `band_lo`, `band_top_margin` | B5 and the band of stage A |
 

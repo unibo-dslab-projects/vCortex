@@ -24,7 +24,7 @@ struct Grid {
 /// that covers those points only: floor, ceiling and stray points outside the band neither
 /// fill it nor grow it. Throws when the band would be too large for one level.
 Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, double band_lo,
-                double band_hi, double cell);
+                double band_hi, double cell, double min_intensity = 0.0);
 
 /// Returns the mean point of every cell holding at least min_column points.
 // min_column keeps one-voxel specks from voting in dominant_yaw

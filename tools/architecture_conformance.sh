@@ -1,5 +1,6 @@
 #!/bin/sh
-# fail when a backend layer includes something it must not know about
+# fail when the backend breaks Clean Architecture: a layer includes
+# something it must not know about
 cd "$(dirname "$0")/../backend" || exit 1
 status=0
 

@@ -144,6 +144,9 @@ if(BUILD_TESTING)
   add_test(NAME vcortex_refuses_port_70000 COMMAND vcortex --port 70000)
   set_tests_properties(vcortex_refuses_port_0 vcortex_refuses_port_70000 PROPERTIES
     PASS_REGULAR_EXPRESSION "usage" TIMEOUT 5)
+  # each folder includes only what Clean Architecture lets it; a script, so no build needed
+  add_test(NAME vcortex_architecture
+    COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_conformance.sh)
 endif()
 
 install(TARGETS vcortex RUNTIME DESTINATION bin)

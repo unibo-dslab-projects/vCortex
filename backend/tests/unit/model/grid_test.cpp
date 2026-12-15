@@ -30,6 +30,21 @@ FloorDrawing small_room() {
     });
 }
 
+LidarPoint band_point_at(float x, float y) {
+    LidarPoint point;
+    point.position = {x, y, 1.0F};
+    return point;
+}
+
+constexpr double kCellMetres = 0.05;
+
+Grid grid_of(const std::vector<LidarPoint>& points) {
+    return build_grid(points, test::kFlatFloor, test::detail::kBandLowMetres,
+                      test::detail::kBandHighMetres, kCellMetres);
+}
+
+}  // namespace
+
 TEST_CASE("the grid covers the wall band of the room") {
     const Grid grid = small_room().grid;
 
@@ -72,19 +87,6 @@ TEST_CASE("weak returns past the glass do not grow the grid") {
                    test::detail::kBandHighMetres, test::detail::kGridCellMetres, kMinIntensity);
 
     CHECK(grid.width == 40);
-}
-
-LidarPoint band_point_at(float x, float y) {
-    LidarPoint point;
-    point.position = {x, y, 1.0F};
-    return point;
-}
-
-constexpr double kCellMetres = 0.05;
-
-Grid grid_of(const std::vector<LidarPoint>& points) {
-    return build_grid(points, test::kFlatFloor, test::detail::kBandLowMetres,
-                      test::detail::kBandHighMetres, kCellMetres);
 }
 
 TEST_CASE("a cell size of zero is refused") {
@@ -133,5 +135,4 @@ TEST_CASE("band cells are the means of the cells holding at least min_column poi
     CHECK(dense_cells[0].y() == doctest::Approx(0.02));
 }
 
-}  // namespace
 }  // namespace vcortex

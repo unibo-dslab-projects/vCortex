@@ -39,6 +39,8 @@ void check_side(const OutlineSide& side, double face, double from, double to) {
     CHECK(side.to == doctest::Approx(to));
 }
 
+}  // namespace
+
 TEST_CASE("an L-shaped room has two walls facing the same way") {
     const auto sides = detail::find_outline_sides(
         samples_along(joined({repeated(4.0, 6), repeated(2.0, 6)})), kEast, OutlineParams{});
@@ -122,5 +124,4 @@ TEST_CASE("a perpendicular wall that runs on far past the side is not its corner
     CHECK(sides[0].to == doctest::Approx(1.7));
 }
 
-}  // namespace
 }  // namespace vcortex

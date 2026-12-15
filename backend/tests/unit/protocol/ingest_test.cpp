@@ -22,6 +22,8 @@ std::string one_pose_frame(float x, float yaw) {
     return bytes;
 }
 
+}  // namespace
+
 TEST_CASE("a pose frame gives its pose") {
     const IngestFrame frame = decode_frame(one_pose_frame(1.5F, 0.25F));
 
@@ -56,5 +58,4 @@ TEST_CASE("a frame id is refused when empty or holding a control character") {
     CHECK_FALSE(is_valid_frame_id("map\x7F"));
 }
 
-}  // namespace
 }  // namespace vcortex

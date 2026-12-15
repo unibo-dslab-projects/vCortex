@@ -57,6 +57,18 @@ TEST_CASE("a face seen from one room only makes a wall of default thickness behi
     CHECK(result.walls[0].thickness == doctest::Approx(0.10));
 }
 
+TEST_CASE("two pieces on one line with a gap wider than min_gap stay two walls") {
+    // a 1 m door between y = 2 and y = 3
+    const std::vector<std::vector<OutlineSide>> room_outlines = {
+        {{kEast, 1.70, 0.0, 2.0}, {kEast, 1.70, 3.0, 5.0}}};
+    const WallsAndFurniture result =
+        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
+
+    REQUIRE(result.walls.size() == 2);
+    CHECK(result.walls[0].end.y() == doctest::Approx(2.0));
+    CHECK(result.walls[1].start.y() == doctest::Approx(3.0));
+}
+
 // one room's faces, 0.10 m thick walls: each centerline is 5 cm behind its face
 WallsAndFurniture walls_behind(const std::vector<OutlineSide>& faces) {
     WallParams parameters;

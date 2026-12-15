@@ -130,6 +130,11 @@ if(BUILD_TESTING)
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
     tests/unit/protocol/ingest_test.cpp
+    tests/unit/protocol/raw_frame_test.cpp
+    tests/unit/connectors/json_test.cpp
+    tests/unit/connectors/dxf_test.cpp
+    tests/unit/connectors/ply_test.cpp
+    tests/unit/io/store_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp
     tests/unit/model/object/object_grid_test.cpp
@@ -138,7 +143,8 @@ if(BUILD_TESTING)
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_compile_definitions(vcortex_tests PRIVATE
     VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes")
-  target_link_libraries(vcortex_tests PRIVATE vcortex_core doctest::doctest vcortex_warnings)
+  # vcortex_io for the map store test; it brings vcortex_core along
+  target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)
   # a port outside 1..65535 gets the usage message, not a wrapped port; the timeout catches a
   # server that starts instead

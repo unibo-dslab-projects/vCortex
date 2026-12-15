@@ -234,8 +234,11 @@ quarkdown c main.qd -o output   # the output folder is not in git
 
 | Job | When | Does |
 |---|---|---|
-| `build` | A push to `main`, or a pull request, that touches `docs/` | Builds the HTML |
-| `deploy` | A push to `main` only | Publishes it on GitHub Pages |
+| `build` | A push to `main` that touches `docs/` | Builds the HTML |
+| `deploy` | After `build`, on the same push | Publishes it on GitHub Pages |
+
+A pull request starts no documentation job, so a broken page shows up only after the merge. Build
+it by hand first, as above.
 
 Every action in the workflows is pinned to a **full commit hash**, with the version in a comment.
 A tag can be moved; a hash cannot.

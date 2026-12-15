@@ -135,6 +135,7 @@ if(BUILD_TESTING)
     tests/unit/geometry/grids_test.cpp
     tests/unit/domain/snapshot_test.cpp
     tests/unit/model/median_test.cpp
+    tests/unit/model/clean_test.cpp
     tests/unit/model/wall/outline_test.cpp
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp

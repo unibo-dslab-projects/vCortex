@@ -127,6 +127,8 @@ bool is_updating_expected() {
     return value != nullptr && std::string(value) == "1";
 }
 
+}  // namespace
+
 TEST_CASE("each drawn scene still gives its saved twin") {
     const std::vector<std::filesystem::path> scenes = scene_files();
     REQUIRE_FALSE(scenes.empty());
@@ -151,5 +153,4 @@ TEST_CASE("each drawn scene still gives its saved twin") {
     }
 }
 
-}  // namespace
 }  // namespace vcortex

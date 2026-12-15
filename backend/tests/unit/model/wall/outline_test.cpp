@@ -23,6 +23,24 @@ std::optional<OutlineSide> side_facing(const std::vector<OutlineSide>& outline, 
     return std::nullopt;
 }
 
+// a 1.9 m wide room with walls on three sides and its floor seen up to the top of the map:
+// no wall up there, so no corner moves the east wall's end, and it stops where the strips stop
+std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
+    std::vector<std::string> rows(static_cast<std::size_t>(floor_rows),
+                                  "#" + std::string(18, '.') + "#");
+    rows[static_cast<std::size_t>(floor_rows / 2)][9] = 'P';
+    rows.push_back(std::string(20, '#'));
+    const FloorDrawing drawing = read_floor_drawing(rows);
+    const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
+                                             drawing.poses, FreeSpaceParams{});
+    const std::vector<std::vector<OutlineSide>> outlines =
+        find_room_outlines(space, drawing.grid, OutlineParams{});
+    REQUIRE(outlines.size() == 1);
+    return side_facing(outlines[0], Axis::X, 1);
+}
+
+}  // namespace
+
 TEST_CASE("each room gets its own outline, and the wall between them is in both") {
     // 1.6 x 1.8 m rooms, 0.9 m door in the wall between them, whose middle is at x = 1.75 m
     const FloorDrawing drawing = read_floor_drawing({
@@ -56,22 +74,6 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
     CHECK(std::abs(right_west->face - 1.75) < 0.05);
 }
 
-// a 1.9 m wide room with walls on three sides and its floor seen up to the top of the map:
-// no wall up there, so no corner moves the east wall's end, and it stops where the strips stop
-std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
-    std::vector<std::string> rows(static_cast<std::size_t>(floor_rows),
-                                  "#" + std::string(18, '.') + "#");
-    rows[static_cast<std::size_t>(floor_rows / 2)][9] = 'P';
-    rows.push_back(std::string(20, '#'));
-    const FloorDrawing drawing = read_floor_drawing(rows);
-    const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
-                                             drawing.poses, FreeSpaceParams{});
-    const std::vector<std::vector<OutlineSide>> outlines =
-        find_room_outlines(space, drawing.grid, OutlineParams{});
-    REQUIRE(outlines.size() == 1);
-    return side_facing(outlines[0], Axis::X, 1);
-}
-
 TEST_CASE("a wall runs to the end of the map when the map is a whole number of strips long") {
     // 19 floor rows and the south wall, 10 cm each: 40 cells of 5 cm, 8 strips of 0.25 m
     const std::optional<OutlineSide> east = east_side_of_open_top_room(19);
@@ -89,5 +91,4 @@ TEST_CASE("a wall runs to the end of the map when the map is not a whole number 
     CHECK(east->to == doctest::Approx(2.2).epsilon(0.01));
 }
 
-}  // namespace
 }  // namespace vcortex

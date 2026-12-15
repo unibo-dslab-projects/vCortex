@@ -6,10 +6,13 @@
 #include "vcortex/io/store.hpp"
 
 namespace vcortex {
+namespace {
 
 // two points 1 m apart, so they fall in different voxels
 const std::vector<LidarPoint> kTwoPoints = {{{0.0F, 0.0F, 0.0F}}, {{1.0F, 0.0F, 0.0F}}};
 const std::vector<Pose> kOnePose = {Pose{}};
+
+}  // namespace
 
 TEST_CASE("a new run clears the old map and trajectory") {
     MapStore store;

@@ -6,7 +6,6 @@
 #include "vcortex/domain/settings.hpp"
 
 namespace vcortex {
-namespace {
 
 TEST_CASE("the default settings pass validation") {
     CHECK_FALSE(validate(ModelSettings{}).has_value());
@@ -46,5 +45,4 @@ TEST_CASE("nan, inf and a huge neighbour count are refused") {
     CHECK(validate(many_neighbours).has_value());
 }
 
-}  // namespace
 }  // namespace vcortex

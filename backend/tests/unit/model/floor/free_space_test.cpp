@@ -33,6 +33,8 @@ const std::vector<std::string> kTwoRoomsWalkedBoth = {
     "#................#................#", "###################################",
 };
 
+}  // namespace
+
 TEST_CASE("a door between walls splits two rooms") {
     const FloorDrawing drawing = read_floor_drawing(kTwoRoomsWalkedBoth);
     const FreeSpace space = find_rooms(drawing);
@@ -111,5 +113,4 @@ TEST_CASE("a room seen through a door but never walked joins the walked room") {
     CHECK(room_under(space, drawing, 10, 26) == room_under(space, drawing, 10, 9));
 }
 
-}  // namespace
 }  // namespace vcortex

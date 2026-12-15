@@ -14,6 +14,15 @@ constexpr Direction kSouth{Axis::Y, -1};
 
 const Plane kFlatFloor{0.0, 0.0, 0.0};
 
+// one room's faces, 0.10 m thick walls: each centerline is 5 cm behind its face
+WallsAndFurniture walls_behind(const std::vector<OutlineSide>& faces) {
+    WallParams parameters;
+    parameters.thickness = 0.10;
+    return find_walls({faces}, {}, kFlatFloor, 0.3, 2.6, parameters);
+}
+
+}  // namespace
+
 TEST_CASE("the faces of a wall seen from two rooms make one wall as thick as their distance") {
     // left room's east face at x = 1.70, right room's west face at x = 1.82
     const std::vector<std::vector<OutlineSide>> room_outlines = {
@@ -57,11 +66,16 @@ TEST_CASE("a face seen from one room only makes a wall of default thickness behi
     CHECK(result.walls[0].thickness == doctest::Approx(0.10));
 }
 
-// one room's faces, 0.10 m thick walls: each centerline is 5 cm behind its face
-WallsAndFurniture walls_behind(const std::vector<OutlineSide>& faces) {
-    WallParams parameters;
-    parameters.thickness = 0.10;
-    return find_walls({faces}, {}, kFlatFloor, 0.3, 2.6, parameters);
+TEST_CASE("two pieces on one line with a gap wider than min_gap stay two walls") {
+    // a 1 m door between y = 2 and y = 3
+    const std::vector<std::vector<OutlineSide>> room_outlines = {
+        {{kEast, 1.70, 0.0, 2.0}, {kEast, 1.70, 3.0, 5.0}}};
+    const WallsAndFurniture result =
+        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
+
+    REQUIRE(result.walls.size() == 2);
+    CHECK(result.walls[0].end.y() == doctest::Approx(2.0));
+    CHECK(result.walls[1].start.y() == doctest::Approx(3.0));
 }
 
 TEST_CASE("pieces each near the next do not chain into one wall") {
@@ -137,5 +151,4 @@ TEST_CASE("a band point near a later wall counts for that wall, not for a far on
     CHECK(result.furniture_points[0].position.x() == doctest::Approx(2.0));
 }
 
-}  // namespace
 }  // namespace vcortex

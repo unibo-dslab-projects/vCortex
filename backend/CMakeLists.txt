@@ -125,6 +125,19 @@ if(BUILD_TESTING)
   add_executable(vcortex_tests
     tests/main.cpp
     tests/unit/model/floor/free_space_test.cpp
+    tests/unit/model/floor/floor_test.cpp
+    tests/unit/model/align_test.cpp
+    tests/unit/model/rooms_test.cpp
+    tests/unit/model/object/labels_test.cpp
+    tests/unit/io/config_test.cpp
+    tests/unit/geometry/vectors_test.cpp
+    tests/unit/geometry/points_test.cpp
+    tests/unit/geometry/grids_test.cpp
+    tests/unit/domain/snapshot_test.cpp
+    tests/unit/model/median_test.cpp
+    tests/unit/model/clean_test.cpp
+    tests/unit/model/object/objects_test.cpp
+    tests/unit/model/model_test.cpp
     tests/unit/model/wall/outline_test.cpp
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp
@@ -142,7 +155,8 @@ if(BUILD_TESTING)
   )
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_compile_definitions(vcortex_tests PRIVATE
-    VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes")
+    VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes"
+    VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.json")
   # vcortex_io for the map store test; it brings vcortex_core along
   target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)

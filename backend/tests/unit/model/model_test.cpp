@@ -1,0 +1,119 @@
+#include <doctest/doctest.h>
+
+#include <cmath>
+#include <string>
+#include <vector>
+
+#include <Eigen/Geometry>
+
+#include "floor_drawing.hpp"
+#include "vcortex/model/model.hpp"
+
+namespace vcortex {
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+
+// 3.0 x 2.0 m room with a 0.8 x 0.6 m desk
+const std::vector<std::string> kRoomWithDesk = {
+    "##############################", "#............................#",
+    "#............................#", "#....dddddddd................#",
+    "#....dddddddd................#", "#....dddddddd................#",
+    "#....dddddddd................#", "#....dddddddd................#",
+    "#....dddddddd................#", "#............................#",
+    "#............................#", "#............................#",
+    "#...................P........#", "#............................#",
+    "#............................#", "#............................#",
+    "#............................#", "#............................#",
+    "#............................#", "##############################",
+};
+
+Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
+    Snapshot snapshot;
+    snapshot.run_id = 7;
+    snapshot.seq = 3;
+    snapshot.frame_id = "map";
+    snapshot.points = points;
+    return snapshot;
+}
+
+/// The angle of a wall in degrees, folded into [0, 90).
+double wall_angle_degrees(const Wall& wall) {
+    const Eigen::Vector2d direction = wall.end - wall.start;
+    const double degrees = std::atan2(direction.y(), direction.x()) * 180.0 / kPi;
+    return std::fmod(std::fmod(degrees, 90.0) + 90.0, 90.0);
+}
+
+}  // namespace
+
+TEST_CASE("a run finds the room, its walls and the desk in it, and reports each step") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(kRoomWithDesk);
+
+    const ModelResult result =
+        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+
+    REQUIRE(result.building.levels.size() == 1);
+    const Level& level = result.building.levels[0];
+    CHECK(result.building.run_id == 7);
+    CHECK(result.building.seq == 3);
+    CHECK(result.building.frame_id == "map");
+    CHECK(level.id == "level-1");
+    CHECK(level.wall_height == doctest::Approx(ModelSettings{}.wall_height));
+    CHECK(level.walls.size() == 4);
+    REQUIRE(level.rooms.size() == 1);
+    CHECK(level.rooms[0].closed);
+    REQUIRE(level.objects.size() == 1);
+    CHECK(level.objects[0].room_id == level.rooms[0].id);
+
+    const ModelReport& report = result.report;
+    CHECK(report.points_in == drawing.points.size());
+    CHECK(report.after_outliers == result.cleaned.size());
+    CHECK(report.poses == drawing.poses.size());
+    CHECK(report.walls == level.walls.size());
+    CHECK(report.rooms == level.rooms.size());
+    CHECK(report.objects == level.objects.size());
+    CHECK(report.free_space_rooms == 1);
+    CHECK(report.outline_sides == 4);
+    CHECK(report.duration_ms >= 0.0);
+}
+
+TEST_CASE("a turned map gives its building back turned the same way") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(kRoomWithDesk);
+    const Eigen::Rotation2Dd turn(30.0 * kPi / 180.0);
+    std::vector<LidarPoint> points = drawing.points;
+    for (LidarPoint& point : points) {
+        point.position.head<2>() = (turn * point.position.head<2>().cast<double>()).cast<float>();
+    }
+    Trajectory poses = drawing.poses;
+    for (Pose& pose : poses) pose.position.head<2>() = turn * pose.position.head<2>();
+
+    const ModelResult result = run_model(snapshot_of(points), poses, ModelSettings{});
+
+    CHECK(std::abs(result.report.yaw_deg - 30.0) <= 0.5);
+    const Level& level = result.building.levels.at(0);
+    REQUIRE(level.walls.size() == 4);
+    for (const Wall& wall : level.walls) CHECK(std::abs(wall_angle_degrees(wall) - 30.0) <= 0.5);
+    REQUIRE(level.objects.size() == 1);
+    CHECK(std::abs(level.objects[0].yaw - result.report.yaw_deg * kPi / 180.0) <= 1e-9);
+}
+
+TEST_CASE("the floor height is read under the walls, not at the map origin") {
+    // the room 50 m east of the origin, on a floor rising 1 cm per metre eastwards
+    const test::FloorDrawing drawing = test::read_floor_drawing(kRoomWithDesk);
+    const Plane tilted{0.01, 0.0, 0.0};
+    std::vector<LidarPoint> points = drawing.points;
+    for (LidarPoint& point : points) {
+        point.position.x() += 50.0F;
+        point.position.z() += static_cast<float>(tilted.a * point.position.x());
+    }
+    Trajectory poses = drawing.poses;
+    for (Pose& pose : poses) pose.position.x() += 50.0;
+
+    const ModelResult result = run_model(snapshot_of(points), poses, ModelSettings{});
+
+    CHECK(result.report.tilt_deg == doctest::Approx(std::atan(0.01) * 180.0 / kPi).epsilon(0.05));
+    // the room middle lies near x = 51.5 m, so about 0.515 m up; c alone would say 0
+    CHECK(std::abs(result.building.levels.at(0).floor_z - 0.515) <= 0.02);
+}
+
+}  // namespace vcortex

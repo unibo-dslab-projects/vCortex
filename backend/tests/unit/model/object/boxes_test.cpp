@@ -52,6 +52,8 @@ std::uint32_t label_at(const DrawnPiece& drawn, const BoxPieces& pieces, int col
     return pieces.labels[static_cast<std::size_t>(row * drawn.grid.width + column)];
 }
 
+}  // namespace
+
 TEST_CASE("a rectangle with a one-cell step stays one box and the step joins it") {
     const DrawnPiece drawn = draw_piece({
         "..........",
@@ -138,5 +140,4 @@ TEST_CASE("a ring gives four boxes and its hole stays empty") {
     CHECK(label_at(drawn, pieces, 5, 5) == 0);
 }
 
-}  // namespace
 }  // namespace vcortex

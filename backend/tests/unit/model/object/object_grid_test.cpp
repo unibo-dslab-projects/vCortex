@@ -17,6 +17,8 @@ LidarPoint point_at(float x, float y) {
     return point;
 }
 
+}  // namespace
+
 TEST_CASE("points 50 m apart fit in the object grid") {
     const ObjectGrid grid =
         build_object_grid({point_at(0, 0), point_at(50, 50)}, Plane{}, 0.05, 3, 1);
@@ -68,5 +70,4 @@ TEST_CASE("a full grid keeps its edge cells when shrunk: past the edge is not em
     CHECK(shrink(full, grid, square(1)) == full);
 }
 
-}  // namespace
 }  // namespace vcortex

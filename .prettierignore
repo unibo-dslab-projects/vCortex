@@ -1,0 +1,2 @@
+# written by the integration test, see backend/tests/integration/twin_test.cpp
+backend/tests/integration/scenes/*.json

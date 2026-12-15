@@ -45,5 +45,29 @@ TEST_CASE("a stray floor point far away does not grow the grid") {
     CHECK(grid.height == 20);
 }
 
+TEST_CASE("weak returns past the glass do not grow the grid") {
+    constexpr float kWallIntensity = 140.0F;
+    constexpr float kWeakIntensity = 40.0F;
+    constexpr double kMinIntensity = 90.0;
+    constexpr float kEastWallInnerFaceMetres = 1.9F;
+    constexpr float kPastGlassMetres = 0.10F;
+    std::vector<LidarPoint> points;
+    for (LidarPoint point : small_room().points) {
+        point.intensity = kWallIntensity;
+        points.push_back(point);
+        if (point.position.x() > kEastWallInnerFaceMetres) {
+            point.position.x() += kPastGlassMetres;
+            point.intensity = kWeakIntensity;
+            points.push_back(point);
+        }
+    }
+
+    const Grid grid =
+        build_grid(points, test::kFlatFloor, test::detail::kBandLowMetres,
+                   test::detail::kBandHighMetres, test::detail::kGridCellMetres, kMinIntensity);
+
+    CHECK(grid.width == 40);
+}
+
 }  // namespace
 }  // namespace vcortex

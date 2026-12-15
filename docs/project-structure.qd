@@ -11,7 +11,7 @@ vCortex/
 │   ├── include/vcortex/ what each part offers (headers)
 │   ├── src/            how each part does it (same folders as include/)
 │   ├── schema/         the shape of the twin file
-│   └── tests/          checks for the hardest steps
+│   └── tests/          unit tests per step, integration tests on drawn scenes
 ├── frontend/           the web page with the two views
 │   ├── public/         the logo
 │   └── src/            the page itself
@@ -87,7 +87,7 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 |---|---|
 | `config/model.json` | The start values of the model: wall height, grid size, distances. You can change them while it runs. |
 | `schema/twin.schema.json` | The exact shape of the twin JSON file. The frontend builds its types from it. |
-| `tests/` | Checks for the hardest model steps: free floor, wall outlines, walls, object boxes. Rooms are drawn as text, so a test reads like a small map. |
+| `tests/` | `unit/` checks one model step at a time: free floor, wall outlines, walls, object boxes. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
 | `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (domain to protocol), `vcortex_io` (the outside world) and `vcortex`. |
 | `Dockerfile` | Builds the backend image: one program, no shell, run as a normal user. |
 

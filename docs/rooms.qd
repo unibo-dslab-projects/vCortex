@@ -117,7 +117,7 @@ cell.
 
 ![A stamp of 1.0 m in a door, an aisle and a closet](images/rooms-door-disk.svg "The stamp needs 1.0 m of floor with no tall cell.")
 
-**Examples from the tests** (real drawings in `backend/tests/model/floor/free_space_test.cpp`;
+**Examples from the tests** (real drawings in `backend/tests/unit/model/floor/free_space_test.cpp`;
 one character is 10 cm):
 
 | Test | Drawing | Result |

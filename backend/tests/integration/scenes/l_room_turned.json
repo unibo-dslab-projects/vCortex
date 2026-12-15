@@ -1,0 +1,139 @@
+{
+  "schema_version": "0.2.0",
+  "run_id": 0,
+  "seq": 0,
+  "frame": {
+    "id": "map",
+    "up": "z",
+    "unit": "m"
+  },
+  "report": {
+    "points_in": 62720,
+    "after_outliers": 54049,
+    "floor_tilt_deg": 0.0,
+    "free_space_area_m2": 27.0,
+    "free_space_rooms": 1,
+    "outline_sides": 6,
+    "yaw_deg": 29.9
+  },
+  "levels": [
+    {
+      "id": "level-1",
+      "floor_z": 0.005,
+      "wall_height": 2.7,
+      "wall_height_source": "default",
+      "walls": [
+        {
+          "id": "wall-1",
+          "start": [
+            -0.003,
+            0.019
+          ],
+          "end": [
+            -3.092,
+            5.391
+          ],
+          "thickness": 0.1,
+          "points": 990
+        },
+        {
+          "id": "wall-2",
+          "start": [
+            1.172,
+            4.389
+          ],
+          "end": [
+            -0.32,
+            6.985
+          ],
+          "thickness": 0.1,
+          "points": 484
+        },
+        {
+          "id": "wall-3",
+          "start": [
+            5.374,
+            3.111
+          ],
+          "end": [
+            3.777,
+            5.887
+          ],
+          "thickness": 0.1,
+          "points": 500
+        },
+        {
+          "id": "wall-4",
+          "start": [
+            -0.003,
+            0.019
+          ],
+          "end": [
+            5.374,
+            3.111
+          ],
+          "thickness": 0.1,
+          "points": 994
+        },
+        {
+          "id": "wall-5",
+          "start": [
+            1.172,
+            4.389
+          ],
+          "end": [
+            3.777,
+            5.887
+          ],
+          "thickness": 0.1,
+          "points": 496
+        },
+        {
+          "id": "wall-6",
+          "start": [
+            -3.092,
+            5.391
+          ],
+          "end": [
+            -0.32,
+            6.985
+          ],
+          "thickness": 0.1,
+          "points": 500
+        }
+      ],
+      "rooms": [
+        {
+          "id": "room-1",
+          "name": null,
+          "closed": true,
+          "outline": [
+            [
+              0.037,
+              0.137
+            ],
+            [
+              5.282,
+              3.152
+            ],
+            [
+              2.266,
+              8.397
+            ],
+            [
+              -2.979,
+              5.381
+            ]
+          ],
+          "wall_ids": [
+            "wall-1",
+            "wall-3",
+            "wall-4",
+            "wall-6"
+          ]
+        }
+      ],
+      "objects": []
+    }
+  ]
+}

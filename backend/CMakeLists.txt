@@ -124,18 +124,20 @@ if(BUILD_TESTING)
 
   add_executable(vcortex_tests
     tests/main.cpp
-    tests/model/floor/free_space_test.cpp
-    tests/model/wall/outline_test.cpp
-    tests/model/wall/outline_steps_test.cpp
-    tests/model/grid_test.cpp
-    tests/model/model_test.cpp
-    tests/model/settings_test.cpp
-    tests/protocol/ingest_test.cpp
-    tests/model/wall/walls_test.cpp
-    tests/model/object/boxes_test.cpp
-    tests/model/object/object_grid_test.cpp
+    tests/unit/model/floor/free_space_test.cpp
+    tests/unit/model/wall/outline_test.cpp
+    tests/unit/model/wall/outline_steps_test.cpp
+    tests/unit/model/grid_test.cpp
+    tests/unit/model/settings_test.cpp
+    tests/unit/protocol/ingest_test.cpp
+    tests/unit/model/wall/walls_test.cpp
+    tests/unit/model/object/boxes_test.cpp
+    tests/unit/model/object/object_grid_test.cpp
+    tests/integration/twin_test.cpp
   )
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  target_compile_definitions(vcortex_tests PRIVATE
+    VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes")
   target_link_libraries(vcortex_tests PRIVATE vcortex_core doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)
   # a port outside 1..65535 gets the usage message, not a wrapped port; the timeout catches a

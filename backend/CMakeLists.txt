@@ -125,6 +125,7 @@ if(BUILD_TESTING)
   add_executable(vcortex_tests
     tests/main.cpp
     tests/unit/model/floor/free_space_test.cpp
+    tests/unit/model/floor/floor_test.cpp
     tests/unit/model/wall/outline_test.cpp
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp

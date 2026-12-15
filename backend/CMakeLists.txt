@@ -130,6 +130,9 @@ if(BUILD_TESTING)
     tests/unit/model/rooms_test.cpp
     tests/unit/model/object/labels_test.cpp
     tests/unit/io/config_test.cpp
+    tests/unit/geometry/vectors_test.cpp
+    tests/unit/geometry/points_test.cpp
+    tests/unit/geometry/grids_test.cpp
     tests/unit/model/wall/outline_test.cpp
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp

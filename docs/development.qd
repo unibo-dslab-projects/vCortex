@@ -180,6 +180,12 @@ The `tests` workflow runs on every pull request and on every push to `main`.
 
 The 88% is a floor, not a goal: raise it when tests are added, never lower it.
 
+One of the tests, `vcortex_architecture`, checks [Clean Architecture](how-it-runs.qd): a folder
+that includes a folder or a library it must not know about fails the `backend` job. For example,
+`#include <crow.h>` in a file of `model/` fails, because only `io/` knows about the web server.
+`backend/tests/architecture_conformance.sh` lists what each folder must not include. A new folder
+has to be added there. Run it with `ctest --test-dir backend/build`.
+
 The `lint` workflow runs at the same times.
 
 | Job | Fails when |

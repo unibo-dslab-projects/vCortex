@@ -80,7 +80,40 @@ TEST_CASE("an aisle between desks does not split a room") {
 }
 
 TEST_CASE("a small room behind a door is still a room") {
-    // 2.0 x 2.0 m room, 1.2 x 1.2 m closet (1.44 m2) behind a 0.8 m door
+    // 2.0 x 2.0 m room, 1.5 x 1.5 m closet (2.25 m2) behind a 0.8 m door
+    const FloorDrawing drawing = read_floor_drawing({
+        "######################################",
+        "#....................#...............#",
+        "#....................#...............#",
+        "#....................#...............#",
+        "#....................#...............#",
+        "#....................................#",
+        "#....................................#",
+        "#....................................#",
+        "#............................P.......#",
+        "#....................................#",
+        "#....................................#",
+        "#..........P.........................#",
+        "#....................................#",
+        "#....................#...............#",
+        "#....................#...............#",
+        "#....................#...............#",
+        "#....................#################",
+        "#....................#",
+        "#....................#",
+        "#....................#",
+        "#....................#",
+        "######################",
+    });
+    const FreeSpace space = find_rooms(drawing);
+
+    CHECK(space.room_count == 2);
+    CHECK(room_under(space, drawing, 11, 11) != room_under(space, drawing, 8, 29));
+}
+
+TEST_CASE("a closet narrower than the widest door joins the room next to it") {
+    // 1.2 x 1.2 m closet, narrower than walls.door_max: like a corridor, the door disk never
+    // fits in it, so the room next to it grows in
     const FloorDrawing drawing = read_floor_drawing({
         "###################################",
         "#....................#............#",
@@ -107,8 +140,8 @@ TEST_CASE("a small room behind a door is still a room") {
     });
     const FreeSpace space = find_rooms(drawing);
 
-    CHECK(space.room_count == 2);
-    CHECK(room_under(space, drawing, 11, 11) != room_under(space, drawing, 7, 29));
+    CHECK(space.room_count == 1);
+    CHECK(room_under(space, drawing, 11, 11) == room_under(space, drawing, 7, 29));
 }
 
 TEST_CASE("a room seen through a door but never walked joins the walked room") {

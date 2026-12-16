@@ -28,6 +28,16 @@ const std::vector<std::string> kRoomWithDesk = {
     "#............................#", "##############################",
 };
 
+// 4.0 x 0.9 m corridor: the door disk fits nowhere in it
+const std::vector<std::string> kNarrowCorridor = {
+    "##########################################", "#........................................#",
+    "#........................................#", "#........................................#",
+    "#........................................#", "#...................P....................#",
+    "#........................................#", "#........................................#",
+    "#........................................#", "#........................................#",
+    "##########################################",
+};
+
 Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
     Snapshot snapshot;
     snapshot.run_id = 7;
@@ -75,6 +85,19 @@ TEST_CASE("a run finds the room, its walls and the desk in it, and reports each 
     CHECK(report.free_space_rooms == 1);
     CHECK(report.outline_sides == 4);
     CHECK(report.duration_ms >= 0.0);
+}
+
+TEST_CASE("a narrow corridor gets its four walls and is a closed room") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(kNarrowCorridor);
+
+    const ModelResult result =
+        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+
+    REQUIRE(result.building.levels.size() == 1);
+    const Level& level = result.building.levels[0];
+    CHECK(level.walls.size() == 4);
+    REQUIRE(level.rooms.size() == 1);
+    CHECK(level.rooms[0].closed);
 }
 
 TEST_CASE("a turned map gives its building back turned the same way") {

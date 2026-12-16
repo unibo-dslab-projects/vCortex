@@ -33,6 +33,16 @@ const std::vector<std::string> kTwoRoomsWalkedBoth = {
     "#................#................#", "###################################",
 };
 
+// 4.0 x 0.9 m corridor: the door disk fits nowhere in it
+const std::vector<std::string> kNarrowCorridor = {
+    "##########################################", "#........................................#",
+    "#........................................#", "#........................................#",
+    "#........................................#", "#...................P....................#",
+    "#........................................#", "#........................................#",
+    "#........................................#", "#........................................#",
+    "##########################################",
+};
+
 }  // namespace
 
 TEST_CASE("a door between walls splits two rooms") {
@@ -111,6 +121,17 @@ TEST_CASE("a room seen through a door but never walked joins the walked room") {
     CHECK(space.room_count == 1);
     CHECK(room_under(space, drawing, 10, 9) != 0);
     CHECK(room_under(space, drawing, 10, 26) == room_under(space, drawing, 10, 9));
+}
+
+TEST_CASE("a corridor too narrow for the door disk is still a room") {
+    const FloorDrawing drawing = read_floor_drawing(kNarrowCorridor);
+    const FreeSpace space = find_rooms(drawing);
+
+    CHECK(space.room_count == 1);
+    const std::uint32_t corridor = room_under(space, drawing, 5, 20);
+    CHECK(corridor != 0);
+    CHECK(room_under(space, drawing, 1, 1) == corridor);
+    CHECK(room_under(space, drawing, 9, 40) == corridor);
 }
 
 }  // namespace vcortex

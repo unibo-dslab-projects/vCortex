@@ -21,10 +21,11 @@ sits in some rough room, so its walls are looked for. The walls then cut the fin
    stands there (a wall, a wardrobe).
 2. **Free floor.** Start where the robot stood and spread over the floor it could walk on, like
    water poured on the floor. This is the rough room.
-3. **Cut at doors.** Spread again, but with a 1 m wide coin that must fit between the tall things.
-   Most doors are narrower than the coin, so it cannot pass: the two sides become two rooms.
-4. **No coin fits?** Floor where the coin never fits, like a corridor narrower than 1 m walked on
-   its own, becomes a rough room of its own. Without it, nobody would look for its walls.
+3. **Cut at doors.** Spread again, but with a coin a little wider than the widest door
+   (`door_max`) that must fit between the tall things. A door is never wider than `door_max`, so
+   the coin cannot pass: the two sides become two rooms.
+4. **No coin fits?** Floor where the coin never fits, like a corridor narrower than the coin walked
+   on its own, becomes a rough room of its own. Without it, nobody would look for its walls.
 5. **Walls next.** The [Walls](walls.qd) step walks out from these rough rooms and finds the walls.
 6. **Final rooms.** Draw the walls on the grid, close the doors, and pour the water again. Where it
    stops is the room. If it runs off the edge of the map, a wall is missing: the room is **open**.
@@ -111,25 +112,30 @@ The result is `floor_areas`.
 
 **Code:** [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `door disk` · [`free_space.cpp:160`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L160) `call`
 
-Flood again from each pose, but now with a **disk** (a round stamp) of radius `door_radius` =
-0.5 m = 10 cells. A cell is allowed only when the whole disk, centred on it, covers no `tall`
-cell.
+Flood again from each pose, but now with a **disk** (a round stamp) one cell wider than
+`door_max`: radius = `door_max` / 2 + 1 cell = 0.6 + 0.05 = 0.65 m = 13 cells. A cell is allowed
+only when the whole disk, centred on it, covers no `tall` cell.
 
-- The disk is 317 cells; it needs a clear space **1.0 m wide**.
-- A door narrower than 1.0 m cannot hold the disk: the flood cannot pass, so the two sides get
-  **two numbers**.
+- The disk is 529 cells; it needs a clear space **1.35 m wide**.
+- A door is at most `door_max` = 1.2 m wide, so it cannot hold the disk: the flood cannot pass,
+  and the two sides get **two numbers**. Step B closes the same doors, so both steps agree.
+- Why one cell more: step A measures a gap between `tall` cells, step B between wall lines, and
+  the two can differ by a cell. If step A joined two rooms that step B splits, the wall between
+  them would never be searched.
 - A desk is not `tall`, so an aisle between desks never cuts a room.
+- A space narrower than `door_max`, such as a 1.2 m closet, never holds the disk either: it is a
+  passage of the room next to it, like a corridor, not a room of its own.
 
-![A stamp of 1.0 m in a door, an aisle and a closet](images/rooms-door-disk.svg "The stamp needs 1.0 m of floor with no tall cell.")
+![A stamp of 1.35 m in a door, an aisle and a closet](images/rooms-door-disk.svg "The stamp needs 1.35 m of floor with no tall cell.")
 
 **Examples from the tests** (real drawings in `backend/tests/unit/model/floor/free_space_test.cpp`;
 one character is 10 cm):
 
 | Test | Drawing | Result |
 |---|---|---|
-| Two rooms of 1.6 × 1.8 m, door of **0.9 m** | wall with a gap, a pose in each room | **2 rooms**: 0.9 < 1.0 |
+| Two rooms of 1.6 × 1.8 m, door of **0.9 m** | wall with a gap, a pose in each room | **2 rooms**: 0.9 < 1.35 |
 | A room of 3.6 × 2.0 m, two desks leave an aisle of **0.8 m** | desks are not `tall` | **1 room** |
-| A closet of 1.2 × 1.2 m behind a 0.8 m door | 1.2 m is wide enough for the disk | **2 rooms** |
+| A closet of 1.5 × 1.5 m behind a 0.8 m door | 1.5 m is wide enough for the disk | **2 rooms** |
 | The same two rooms, but the robot never entered the right one | no pose there | **1 room**: it opens only from a pose |
 
 The last row matters: a room seen through a door but never walked belongs to the room next to it,
@@ -149,8 +155,8 @@ cores grow together, one cell at a time, over `floor_areas` that are not `blocke
 
 **Code:** [`free_space.cpp:132`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L132) `number_floor_areas_without_room` · [`free_space.cpp:163`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L163) `call`
 
-The disk never fits in a corridor narrower than 1.0 m. When the robot walks such a corridor on its
-own, its piece of `floor_areas` gets no core, and A5 has nothing to grow there. With no room, the
+The disk never fits in a corridor narrower than the disk (1.35 m). When the robot walks such a
+corridor on its own, its piece of `floor_areas` gets no core, and A5 has nothing to grow there. With no room, the
 [Walls](walls.qd) step would never look for its walls.
 
 So every piece of `floor_areas` that A5 left without a room gets the next room number.
@@ -185,7 +191,7 @@ Area = (cells with a room number) × 0.05 × 0.05.
         D[Dots] --> S[A1 sort cells:<br/>floor_hit, blocked, tall]
         S --> H[A2 fill one-cell holes<br/>seen]
         H --> F[A3 flood from poses over<br/>seen and not blocked<br/>floor_areas]
-        F --> C[A4 flood with a 1.0 m disk<br/>avoiding tall cells<br/>room cores]
+        F --> C[A4 flood with a disk wider than door_max<br/>avoiding tall cells<br/>room cores]
         C --> G[A5 grow cores<br/>over floor_areas]
         G --> N[A6 floor with no core<br/>becomes its own room]
         N --> O[Room per cell, area]
@@ -284,8 +290,7 @@ Back in the model, an object gets a `room_id` when its centre lies inside the ou
 | `free_space.low_lo`, `low_hi` | 0.10 m, 0.30 m | A1 |
 | `free_space.min_points` | 2 | A1 |
 | `free_space.tall_from` | 0.90 m | A1 |
-| `free_space.door_radius` | 0.50 m | A4 |
-| `walls.door_max` | 1.2 m | B2 |
+| `walls.door_max` | 1.2 m | A4, B2 |
 | `rooms.min_area` | 1.0 m² | B3 |
 | `rooms.wall_touch_distance` | 0.15 m | B4 |
 
@@ -323,12 +328,14 @@ and the walls in between:
 | A room of 3 × 3 m, a corridor of 2.5 × 0.9 m into its west wall | 2 closed rooms, 8 walls: the way in stays open |
 | The same room, a corridor on each side | 3 closed rooms, 12 walls |
 | Two corridors of 2.5 × 0.9 m in line, a 0.8 m door between them | 1 closed room |
+| Two rooms of 4.0 × 4.0 m, a 1.1 m door between them, `door_max` 1.2 m | 2 rooms, 5 walls, no objects |
+| The same, with a door of exactly `door_max` | 2 rooms, 5 walls, no objects |
 
 ## Gaps found
 
 | What | Where |
 |---|---|
-| **Two door sizes.** Step A cuts a room at a gap narrower than 1.0 m (twice `door_radius`). Step B closes a gap up to 1.2 m (`door_max`). The two settings are not linked: a door of 1.1 m is not a cut in step A, but is closed in step B | `free_space.cpp`, `rooms.cpp` |
+| **A small room narrower than `door_max` is not a room.** A 1.2 m closet never holds the step A disk, so it joins the room next to it | `free_space.cpp` |
 | The [Domain](domain.qd) says a doorway can leave a room open. In the code a gap up to `door_max` is **closed**, so a door never makes a room open | `rooms.cpp` |
 | The room outline is the **box** around the flood, so an L-shaped room gets an outline that is too big (a TODO) | `rooms.cpp` |
 | Step A has a TODO: it cannot tell a closed room from one still open toward floor not seen yet | `free_space.cpp` |

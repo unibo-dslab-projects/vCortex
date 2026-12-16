@@ -81,7 +81,6 @@ above it is ceiling.
 | `low_hi` | 0.30 m | more than `low_lo` | Top of the low layer |
 | `min_points` | 2 | at least 1 | Dots needed to trust a square. One alone is noise |
 | `tall_from` | 0.90 m | at least `low_hi` | From this height up, a cell is "tall": desks stay below it, walls and wardrobes reach it |
-| `door_radius` | 0.50 m | more than 0 | A gap between tall cells narrower than twice this is a door, and splits two rooms |
 
 ## `outline`: walking out from a room to its walls
 
@@ -109,7 +108,7 @@ From each room the model walks outward, strip by strip, until it hits wall dots.
 |---|---|---|---|
 | `collinear_tolerance` | 0.10 m | at least 0 | Pieces whose lines are this close are on one line |
 | `min_gap` | 0.30 m | at least 0 | Gaps shorter than this between pieces on one line are closed |
-| `door_max` | 1.2 m | at least `min_gap` | Gaps up to this stay as openings: doors. Longer ones are not doors |
+| `door_max` | 1.2 m | at least `min_gap`, at most 1.9 m | The widest door. Gaps up to this are doors: they split two rooms, on the free floor and in the final rooms. Longer ones are not doors. A space narrower than this is a passage, not a room |
 | `corner_gap` | 0.5 m | at least 0 | A wall end this close to a perpendicular wall is joined to it |
 | `thickness` | 0.10 m | more than 0 | Thickness used when only **one** face was seen |
 | `object_clearance` | 0.10 m | at least 0 | Band dots closer than this to a wall face are wall, not furniture |
@@ -152,6 +151,7 @@ Some rules compare two settings, so the checks are about the **pair**, not one n
 | `merge_distance` below `segment_jump` | Else merging undoes every split |
 | `dent_depth` more than `merge_distance` | A dent must be deeper than a merge, or it is already one line |
 | `walls.door_max` at least `min_gap` | Else no gap could be a door |
+| `walls.door_max` at most 38 × `candidates.cell` (1.9 m) | The free floor's door disk grows with `door_max`; past a radius of 20 cells it costs too much |
 | `free_space.low_lo` ≥ `floor_band`, `low_hi` > `low_lo`, `tall_from` ≥ `low_hi` | The layers must stack from floor to tall |
 
 **Example.** `wall_height` 2.1 gives a band top of 2.1 − 0.10 = 2.0 m. A `PUT` with

@@ -13,8 +13,9 @@
 namespace vcortex {
 
 /// Floor reached from the poses cell by cell, over seen floor that holds no low point, so the
-/// floor under a desk counts. It is cut into rooms where a disk of door_radius no longer fits
-/// between tall cells: a door between walls splits two rooms, an aisle between desks does not.
+/// floor under a desk counts. It is cut into rooms where a disk a little wider than door_max no
+/// longer fits between tall cells: a door between walls splits two rooms, an aisle between desks
+/// does not. So a space narrower than door_max is a passage of the room next to it, not a room.
 /// A room opens only from a pose; a room seen through a door belongs to the walked room next
 /// to it until the robot walks in. Reached floor where the disk fits nowhere, such as a lone
 /// narrow corridor, is a room of its own, so every reached cell has a room.
@@ -26,8 +27,10 @@ struct FreeSpace {
 
 /// Aligned frame; same cells as grid, so later steps read both with one index. Recomputed from
 /// scratch on each call, so room numbers can change between two calls on a growing map.
+/// door_max is WallParams::door_max, the widest door, in metres: the final rooms close the same
+/// gaps, so both steps agree on what a door is.
 FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& floor,
                            const Grid& grid, const Trajectory& trajectory,
-                           const FreeSpaceParams& params);
+                           const FreeSpaceParams& params, double door_max);
 
 }  // namespace vcortex

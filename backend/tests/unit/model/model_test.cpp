@@ -142,6 +142,30 @@ bool is_three_by_three(const Room& room) {
     return std::abs(first_side_metres - 3.0) < 0.15 && std::abs(second_side_metres - 3.0) < 0.15;
 }
 
+/// Two 4.0 x 4.0 m rooms side by side, a pose in each, and a door door_rows cells high (0.1 m
+/// each) in the middle of the wall between them: the two_rooms scene with a door to choose.
+std::vector<std::string> two_rooms_with_door(int door_rows) {
+    constexpr int kColumns = 83;
+    constexpr int kRows = 42;
+    constexpr int kMiddleWallColumn = 41;
+    constexpr int kPoseRow = 21;
+    constexpr int kLeftPoseColumn = 21;
+    constexpr int kRightPoseColumn = 62;
+    const int door_first_row = (kRows - door_rows) / 2;
+    const std::string outer_wall(kColumns, '#');
+
+    std::vector<std::string> rows{outer_wall};
+    for (int row = 1; row < kRows - 1; ++row) {
+        std::string line = "#" + std::string(kColumns - 2, '.') + "#";
+        const bool is_door_row = row >= door_first_row && row < door_first_row + door_rows;
+        if (!is_door_row) line[kMiddleWallColumn] = '#';
+        if (row == kPoseRow) line[kLeftPoseColumn] = line[kRightPoseColumn] = 'P';
+        rows.push_back(line);
+    }
+    rows.push_back(outer_wall);
+    return rows;
+}
+
 /// The angle of a wall in degrees, folded into [0, 90).
 double wall_angle_degrees(const Wall& wall) {
     const Eigen::Vector2d direction = wall.end - wall.start;
@@ -237,6 +261,32 @@ TEST_CASE("two corridors joined by a door are one room") {
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 1);
     CHECK(rooms[0].closed);
+}
+
+TEST_CASE("two rooms with a 1.1 m door give 2 rooms, 5 walls and no objects") {
+    ModelSettings settings;
+    settings.walls.door_max = 1.2;
+    const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(11));
+
+    const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);
+
+    const Level& level = result.building.levels.at(0);
+    CHECK(level.rooms.size() == 2);
+    CHECK(level.walls.size() == 5);
+    CHECK(level.objects.empty());
+}
+
+TEST_CASE("a door exactly walls.door_max wide still splits the rooms") {
+    ModelSettings settings;
+    settings.walls.door_max = 1.2;
+    const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(12));
+
+    const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);
+
+    const Level& level = result.building.levels.at(0);
+    CHECK(level.rooms.size() == 2);
+    CHECK(level.walls.size() == 5);
+    CHECK(level.objects.empty());
 }
 
 TEST_CASE("a turned map gives its building back turned the same way") {

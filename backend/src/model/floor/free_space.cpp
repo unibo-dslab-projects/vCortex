@@ -125,6 +125,23 @@ void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell,
     spread_labels(room_cells, room_of_cell, disk(0.0), blocked, floor_areas, grid);
 }
 
+/// Gives a new room number to each reached floor area that no room grew into: an area too
+/// narrow for the door disk anywhere, such as a lone corridor, is still a room, so its walls
+/// are searched. Growth follows the same floor as floor_areas, so an area is either all room or
+/// none of it.
+void number_floor_areas_without_room(FreeSpace& space,
+                                     const std::vector<std::uint32_t>& floor_areas) {
+    const std::uint32_t floor_area_count =
+        *std::max_element(floor_areas.begin(), floor_areas.end());
+    std::vector<std::uint32_t> room_of_floor_area(floor_area_count + 1, 0);
+    for (std::size_t cell = 0; cell < floor_areas.size(); ++cell) {
+        if (floor_areas[cell] == 0 || space.room_of_cell[cell] != 0) continue;
+        std::uint32_t& room = room_of_floor_area[floor_areas[cell]];
+        if (room == 0) room = static_cast<std::uint32_t>(++space.room_count);
+        space.room_of_cell[cell] = room;
+    }
+}
+
 }  // namespace
 
 FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& floor,
@@ -143,6 +160,7 @@ FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& 
     space.room_of_cell = label_area_reached(trajectory, door_disk, cells.tall, floor_areas, grid);
     space.room_count = *std::max_element(space.room_of_cell.begin(), space.room_of_cell.end());
     expand_rooms_labels(space.room_of_cell, floor_areas, cells.blocked, grid);
+    number_floor_areas_without_room(space, floor_areas);
     // TODO: tell a closed room from one still open toward floor not seen yet
 
     const auto room_cell_count = std::count_if(space.room_of_cell.begin(), space.room_of_cell.end(),

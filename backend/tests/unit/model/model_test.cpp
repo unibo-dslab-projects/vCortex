@@ -309,7 +309,8 @@ TEST_CASE("a turned map gives its building back turned the same way") {
     CHECK(std::abs(level.objects[0].yaw - result.report.yaw_deg * kPi / 180.0) <= 1e-9);
 }
 
-TEST_CASE("the floor height is read under the walls, not at the map origin") {
+TEST_CASE(
+    "on a tilted floor far from the origin, heights are read from the floor under each thing") {
     // the room 50 m east of the origin, on a floor rising 1 cm per metre eastwards
     const test::FloorDrawing drawing = test::read_floor_drawing(kRoomWithDesk);
     const Plane tilted{0.01, 0.0, 0.0};
@@ -324,8 +325,13 @@ TEST_CASE("the floor height is read under the walls, not at the map origin") {
     const ModelResult result = run_model(snapshot_of(points), poses, ModelSettings{});
 
     CHECK(result.report.tilt_deg == doctest::Approx(std::atan(0.01) * 180.0 / kPi).epsilon(0.05));
+    const Level& level = result.building.levels.at(0);
     // the room middle lies near x = 51.5 m, so about 0.515 m up; c alone would say 0
-    CHECK(std::abs(result.building.levels.at(0).floor_z - 0.515) <= 0.02);
+    CHECK(std::abs(level.floor_z - 0.515) <= 0.02);
+    // the desk top is 0.75 m above the floor under it, about 1.26 m up in the map
+    REQUIRE(level.objects.size() == 1);
+    CHECK(std::abs(level.objects[0].bottom_height - 0.75) <= 0.02);
+    CHECK(std::abs(level.objects[0].top_height_seen - 0.75) <= 0.02);
 }
 
 }  // namespace vcortex

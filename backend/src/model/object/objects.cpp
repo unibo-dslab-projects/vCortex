@@ -11,7 +11,6 @@
 #include <Eigen/Geometry>
 
 #include "vcortex/geometry/grids.hpp"
-#include "vcortex/geometry/points.hpp"
 #include "vcortex/model/object/boxes.hpp"
 #include "vcortex/model/object/grid.hpp"
 #include "vcortex/model/object/labels.hpp"
@@ -73,7 +72,6 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
             continue;
         }
 
-        const Eigen::AlignedBox3f bounds = get_points_bounding_box(points);
         // a box spans its cells whole, so the far corner is one cell past its last cell
         const Eigen::AlignedBox2i& cells = boxes.boxes[box_label - 1];
         const Eigen::Vector2d near_corner = grid.origin + cells.min().cast<double>() * grid.cell;
@@ -83,8 +81,12 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
         Object object;
         object.center = (near_corner + far_corner) / 2.0;
         object.size = far_corner - near_corner;
-        object.bottom_z = bounds.min().z();
-        object.top_z_seen = bounds.max().z();
+        const auto is_lower = [&floor](const LidarPoint& point, const LidarPoint& other_point) {
+            return height_above(floor, point) < height_above(floor, other_point);
+        };
+        const auto [lowest, highest] = std::minmax_element(points.begin(), points.end(), is_lower);
+        object.bottom_height = height_above(floor, *lowest);
+        object.top_height_seen = height_above(floor, *highest);
         object.num_points = points.size();
         objects.push_back(object);
     }

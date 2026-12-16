@@ -40,8 +40,9 @@ struct Object {
     Eigen::Vector2d center = Eigen::Vector2d::Zero();
     Eigen::Vector2d size = Eigen::Vector2d::Zero();
     double yaw = 0.0;
-    double bottom_z = 0.0;
-    double top_z_seen = 0.0;
+    // metres above the floor under the object
+    double bottom_height = 0.0;
+    double top_height_seen = 0.0;
     std::size_t num_points = 0;
 };
 

@@ -95,10 +95,13 @@ export interface Object {
    * Radians, counter-clockwise from x.
    */
   yaw: number
-  bottom_z: number
   /**
-   * Highest point seen. A sensor may not see the top, so the real top may be higher.
+   * Lowest point seen, metres above the floor under the object.
    */
-  top_z_seen: number
+  bottom_height: number
+  /**
+   * Highest point seen, metres above the floor under the object. A sensor may not see the top, so the real top may be higher.
+   */
+  top_height_seen: number
   points: number
 }

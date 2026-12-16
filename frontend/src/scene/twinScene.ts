@@ -143,23 +143,24 @@ function addRooms(level: Level, out: BuiltTwin) {
 
 function addObjects(level: Level, out: BuiltTwin) {
   for (const object of level.objects) {
-    const height = Math.max(object.top_z_seen - object.bottom_z, 0.02)
+    const bottom = level.floor_z + object.bottom_height
+    const height = Math.max(object.top_height_seen - object.bottom_height, 0.02)
     const box = outlined(
       new BoxGeometry(object.size[0], object.size[1], height),
       OBJECT,
       OBJECT,
       0.1,
     )
-    box.position.set(object.center[0], object.center[1], object.bottom_z + height / 2)
+    box.position.set(object.center[0], object.center[1], bottom + height / 2)
     box.rotation.z = object.yaw
     out.group.add(box)
     out.labels.push({
       key: object.id,
-      at: [object.center[0], object.center[1], object.top_z_seen + 0.05],
+      at: [object.center[0], object.center[1], bottom + height + 0.05],
       text: `${object.id} [${fmt(object.size[0])}×${fmt(object.size[1])}×${fmt(height)} m]`,
       kind: 'object',
     })
-    grow(out, object.center[0], object.center[1], object.bottom_z)
+    grow(out, object.center[0], object.center[1], bottom)
   }
 }
 

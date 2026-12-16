@@ -174,14 +174,17 @@ Result: **one side**, face 4.0, from 0.00 to 2.75. The cupboard did not move the
 
 ### A6. Join the corners
 
-**Code:** [`outline.cpp:290`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L290) `join_outline_corners` · [`outline.cpp:248`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L248) `find_corner`
+**Code:** [`outline.cpp:292`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L292) `join_outline_corners` · [`outline.cpp:252`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L252) `find_corner`
 
 The seen part of a wall often stops short of its corners, because the view was blocked there. Each
-end of a side is moved to the **face of the nearest perpendicular side** that faces out the way the
-end heads, when **both** reach the other's face:
+end of a side is moved to the **face of the first perpendicular side it meets**, whichever way that
+side faces, when **both** reach the other's face:
 
 - short of it by up to `corner_max_extension` = 8 m (stretch), or
 - past it by up to `corner_overshoot` = 0.5 m (trim back).
+
+Either end of the perpendicular side may be the one that reaches. A face that crosses it in the
+middle, far from both ends, makes a T, not a corner.
 
 Otherwise the end stays where it was seen.
 
@@ -197,6 +200,20 @@ y = 3.0, seen from x = 0.2 to 3.6.
 The result does not depend on the order of the sides.
 
 ![Three corner cases](images/walls-corners.svg "Stretch, trim, and a T that is not a corner.")
+
+**Why the first wall, whichever way it faces.** A room with a corridor is one rough room shaped
+like a T. The end of a corridor side runs into the room's wall, which faces the other way. If only
+walls facing the way the end heads counted, the end would run on across the room to its far wall,
+and cut the room in two.
+
+**Example, a real test case.** A corridor comes in from the west through the room's west wall.
+
+| Side | Seen | Joined |
+|---|---|---|
+| Corridor floor edge, face y = 1.2 | x from 0 to 2.5 | ends at the room's west wall, x = **2.7**, not at the east wall (5.8) |
+| Room west wall below the corridor, face x = 2.7 | y from 0 to 1.0 | ends at the corridor edge, y = **1.2**: the way in stays open |
+
+![The corner rule on a corridor into a room](images/walls-corner-first-wall.svg "Left: the corridor edge ran to the far wall. Right: it stops at the first wall.")
 
 ## Stage B: from sides to walls
 
@@ -304,7 +321,7 @@ Every link goes to the line in the repository.
 | A3 walk out | [`outline.cpp:73`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L73) `find_wall_cell` · [`outline.cpp:61`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L61) `has_band_point` |
 | A4 face | [`outline.cpp:94`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L94) `find_face` |
 | A5 sides | [`outline.cpp:273`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L273) `find_outline_sides` · [`outline.cpp:154`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L154) `split_into_segments` · [`outline.cpp:230`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L230) `drop_short_segments` · [`outline.cpp:172`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L172) `merge_close_segments` · [`outline.cpp:191`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L191) `bridge_dents` |
-| A6 corners | [`outline.cpp:290`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L290) `join_outline_corners` · [`outline.cpp:248`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L248) `find_corner` |
+| A6 corners | [`outline.cpp:292`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L292) `join_outline_corners` · [`outline.cpp:252`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L252) `find_corner` |
 | A all | [`outline.cpp:318`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L318) `find_room_outlines` · [`outline.cpp:303`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L303) `find_room_outline` |
 | B1 pair faces | [`walls.cpp:35`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L35) `find_other_face` · [`walls.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L58) `make_pieces` · [`walls.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L17) `kPairMin` · [`walls.cpp:18`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L18) `kPairMax` |
 | B2 join on a line | [`walls.cpp:89`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L89) `join_collinear` |
@@ -324,6 +341,7 @@ Every link goes to the line in the repository.
 | | Two walls that stop short are stretched to meet | A6 |
 | | A wall that pokes past is trimmed back | A6 |
 | | A perpendicular wall that runs on far is not a corner | A6 |
+| | Where a corridor opens into a room, each side stops at the first wall it meets | A6 |
 | `walls_test` | Faces from two rooms make one wall as thick as their distance | B1 |
 | | A face from one room makes a wall of default thickness | B1 |
 
@@ -338,6 +356,7 @@ B2 to B5 have no test of their own.
 | If the wall was not seen, the walk ends on the furniture in front of it, and the furniture becomes the "wall". Only the dent rules (short and shallow) undo this | `outline.cpp` |
 | Furniture longer than `dent_length` = 2.0 m within 50 cm of the wall counts as a wall | `outline.cpp` |
 | A wall farther than `max_reach` = 1.5 m from the free floor is not found | `outline.cpp` |
+| The walk starts only from the **outermost** room cell of each strip. A wall hidden behind another part of the same rough room (a corridor wrapped round a room) is not found | `outline.cpp` |
 | The wall step uses **two bands**: `outline.band_lo` = 10 cm for the walk, `candidates.band_lo` = 30 cm for counting dots and picking out furniture | `model.cpp`, `walls.cpp` |
 | The pairing limits 5 and 35 cm are fixed numbers, not settings | `walls.cpp` |
 | B2 to B5 have no test | `backend/tests/` |

@@ -81,7 +81,7 @@ What `twin-json` shows, from the twin's own fields:
 |---|---|
 | Wall | A box: length from `start` to `end`, depth `thickness`, height `wall_height`, standing on `floor_z`. A label shows its length |
 | Room | A faint floor and its outline, in cyan if `closed`, in **orange** if not |
-| Object | A box from `bottom_z` to `top_z_seen`, turned by `yaw`. An optional label |
+| Object | A box from `floor_z + bottom_height` to `floor_z + top_height_seen`, turned by `yaw`. An optional label. Like the walls, it stands on the flat `floor_z`, so far from the middle of a tilted map it sits a few cm off the raw dots |
 | Wall height | One marker, on the longest wall: all walls share it |
 
 - Each message is the **whole twin**, so each one replaces the shapes of the last. The old shapes

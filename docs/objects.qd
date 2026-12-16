@@ -15,10 +15,10 @@ object is a box seen from above, with a bottom and a top.
 4. **Make boxes.** A piece is not always a rectangle. Cut it into rectangles, the biggest first:
    an L-shaped desk gives two boxes.
 5. **Measure.** Each box gets its size from the squares, and its bottom and top from its lowest and
-   highest dot.
+   highest dot, measured above the floor right under each dot.
 
-**Example, real:** the room of the [Overview](introduction.qd) gives 71,262 furniture dots, and
-from them **19 boxes**. The biggest is 4.10 × 0.95 m, with its top seen 1.79 m above the floor.
+**Example, real:** the room of the [Overview](introduction.qd) gives **21 boxes**. The biggest is
+2.55 × 1.55 m, with its top seen 1.10 m above the floor.
 
 The rest of this page gives each step in detail, with its numbers.
 
@@ -162,7 +162,7 @@ So one **L-shaped** desk gives **two objects**.
 
 ## O8. Make the objects
 
-**Code:** [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:69`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L69) `drop rule` · [`objects.cpp:83`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L83) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw`
+**Code:** [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L68) `drop rule` · [`objects.cpp:84`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L84) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw`
 
 For each box:
 
@@ -170,8 +170,8 @@ For each box:
 2. **Drop it** when its piece holds fewer than `cluster_min_points` = 20 dots (noise), or when the
    box holds no dot at all (closing filled it).
 3. **Size:** from the cells, so a multiple of 5 cm. The far corner is one cell past the last cell.
-4. **Bottom and top:** `bottom_z` and `top_z_seen` are the **z of the lowest and the highest dot**
-   in the box. Raw z in the map, not above the floor.
+4. **Bottom and top:** `bottom_height` and `top_height_seen` are the heights of the **lowest and
+   the highest dot** in the box, each measured above the floor plane right under that dot.
 5. `num_points` is the number of dots.
 
 Then all objects are sorted by centre (x first, then y) and numbered `object-1`, `object-2`, …
@@ -182,32 +182,32 @@ closed room.
 
 ## Real numbers
 
-The room of the [Overview](introduction.qd): 19 objects, from 71,262 dots. Sizes in metres:
+The room of the [Overview](introduction.qd): 21 objects. Sizes in metres:
 
-| Object | Size | Dots | Top seen, above `floor_z` |
+| Object | Size | Dots | Top seen |
 |---|---|---|---|
-| `object-15` (most dots) | 4.10 × 0.95 | 11,909 | 1.79 m |
-| `object-2` | 1.25 × 2.45 | 10,561 | 1.83 m |
-| `object-3` | 3.70 × 1.05 | 9,205 | 1.39 m |
-| `object-13` (fewest dots) | 1.05 × 0.30 | 394 | 0.83 m |
-| `object-10` (thinnest) | 0.20 × 1.35 | 700 | 0.93 m |
+| `object-2` (most dots) | 1.25 × 2.35 | 10,298 | 2.00 m |
+| `object-16` (biggest) | 2.55 × 1.55 | 7,772 | 1.10 m |
+| `object-3` | 3.70 × 1.00 | 8,446 | 1.53 m |
+| `object-8` (fewest dots) | 0.55 × 0.20 | 211 | 0.69 m |
+| `object-11` (thinnest) | 0.20 × 1.50 | 648 | 0.77 m |
 
 - Every size is a multiple of 0.05 m: cells.
 - The thinnest side is 0.20 m: `min_box_side`.
-- All 19 objects have the **same `yaw`**, 0.2932 rad = 16.8°: the angle of the map. A box is
+- All 21 objects have the **same `yaw`**, 0.2932 rad = 16.8°: the angle of the map. A box is
   never turned against the walls.
-- All 19 are in `room-1`.
+- All 21 are in `room-1`.
+- Every bottom is 0.30 m: the band starts there, so the lowest dot of a box sits on it.
 
-![The 19 objects of the real room](images/objects-real-room.svg "Real data: boxes in the squared map.")
+![The 21 objects of the real room](images/objects-real-room.svg "Real data: boxes in the squared map.")
 
-**Why the bottom looks too high.** `object-1`: `bottom_z` = −0.305, `floor_z` = −0.455, so the
-bottom seems 0.15 m above the floor. But no dot of the band lies lower than **0.30 m** above the
-floor, so the true bottom is at least that. The gap is the **tilt**: the floor leans by 2.4°, which
-is 4.1 cm per metre, and `object-1` stands 3.6 m from the middle of the walls, where `floor_z` is
-measured: 3.6 × 0.041 = 0.15 m. Read `bottom_z` and `top_z_seen` as heights in the map, and do not
-subtract `floor_z` blindly.
+**Why heights come from the floor under each dot.** The floor in this map leans by 2.4°, which is
+4.1 cm per metre. The room is level: the lean is a fault of the map. `floor_z` is the floor under
+the middle of the walls, and `object-1` stands 3.6 m away from it, where the floor lies
+3.6 × 0.041 = **0.15 m** lower. Taking map z minus `floor_z` would put its bottom at 0.15 m. Measured
+from the floor right under it, the bottom is **0.30 m**, the start of the band, as it must be.
 
-![Floor tilt and the bottom of object-1](images/objects-tilt.svg "Why bottom_z − floor_z is not the height above the floor.")
+![Floor tilt and the bottom of object-1](images/objects-tilt.svg "Heights are taken above the floor right under each dot, not above floor_z.")
 
 ## The settings of this chapter
 
@@ -239,7 +239,7 @@ Every link goes to the line in the repository.
 | O5 give back | [`labels.cpp:37`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L37) `assign_non_labelled_objects` |
 | O6 split by height | [`labels.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L219) `split_by_height` · [`labels.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L131) `grow_height_regions` · [`labels.cpp:197`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L197) `merge_small_regions` · [`objects.cpp:44`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L44) `only if > 0` |
 | O7 boxes | [`boxes.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L63) `split_into_boxes` · [`boxes.cpp:22`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L22) `find_largest_full_rectangle` · [`boxes.cpp:57`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L57) `is_too_thin` |
-| O8 objects | [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:69`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L69) `drop rule` · [`objects.cpp:83`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L83) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw` |
+| O8 objects | [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L68) `drop rule` · [`objects.cpp:84`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L84) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw` |
 
 ## What the tests check
 
@@ -249,7 +249,6 @@ Six cases in `boxes_test`, listed in O7. The other steps (O1 to O6, O8) have **n
 
 | What | Where |
 |---|---|
-| `bottom_z` and `top_z_seen` are raw map heights, not heights above the floor. On a tilted floor they are off by about 4 cm per metre away from the middle of the walls (15 cm at 3.6 m in the real run) | `objects.cpp` |
 | **Nothing under 30 cm is an object.** The dots start at `candidates.band_lo` above the floor, so a box on the floor or a low shelf is never seen | `walls.cpp` |
 | Every box is aligned with the walls, so a desk turned 30° gets a box that is too big. All objects share the map's `yaw` | `objects.cpp` |
 | An L or a U gives several objects, not one | `boxes.cpp` |

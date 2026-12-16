@@ -38,6 +38,57 @@ const std::vector<std::string> kNarrowCorridor = {
     "##########################################",
 };
 
+// 3.0 x 3.0 m room with a 2.5 x 0.9 m corridor entering each side wall
+const std::vector<std::string> kCorridorRoomCorridor = {
+    "                          ################################",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "###########################..............................###########################",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#...........P............................P............................P............#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "###########################..............................###########################",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          #..............................#",
+    "                          ################################",
+};
+
+// two 2.5 x 0.9 m corridors in line, a 0.8 m door between them
+const std::vector<std::string> kCorridorDoorCorridor = {
+    "#####################################################",
+    "#...................................................#",
+    "#...................................................#",
+    "#...................................................#",
+    "#...................................................#",
+    "#...........P.........................P.............#",
+    "#...................................................#",
+    "#...................................................#",
+    "#...................................................#",
+    "#.........................#.........................#",
+    "#####################################################",
+};
+
 Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
     Snapshot snapshot;
     snapshot.run_id = 7;
@@ -98,6 +149,33 @@ TEST_CASE("a narrow corridor gets its four walls and is a closed room") {
     CHECK(level.walls.size() == 4);
     REQUIRE(level.rooms.size() == 1);
     CHECK(level.rooms[0].closed);
+}
+
+TEST_CASE("two corridors on either side of a room stay apart from it") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(kCorridorRoomCorridor);
+
+    const ModelResult result =
+        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+
+    REQUIRE(result.building.levels.size() == 1);
+    const std::vector<Room>& rooms = result.building.levels[0].rooms;
+    REQUIRE(rooms.size() == 3);
+    for (const Room& room : rooms) CHECK(room.closed);
+    // ids go by lower-left corner, so the room is the middle one; no wall may cut through it
+    const std::vector<Eigen::Vector2d>& room_outline = rooms[1].outline;
+    CHECK(room_outline[2].y() - room_outline[0].y() == doctest::Approx(3.0).epsilon(0.05));
+}
+
+TEST_CASE("two corridors joined by a door are one room") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(kCorridorDoorCorridor);
+
+    const ModelResult result =
+        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+
+    REQUIRE(result.building.levels.size() == 1);
+    const std::vector<Room>& rooms = result.building.levels[0].rooms;
+    REQUIRE(rooms.size() == 1);
+    CHECK(rooms[0].closed);
 }
 
 TEST_CASE("a turned map gives its building back turned the same way") {

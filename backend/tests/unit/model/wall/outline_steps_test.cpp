@@ -11,6 +11,8 @@ namespace {
 constexpr double kStripMetres = 0.25;
 constexpr Direction kEast{Axis::X, 1};
 constexpr Direction kNorth{Axis::Y, 1};
+constexpr Direction kWest{Axis::X, -1};
+constexpr Direction kSouth{Axis::Y, -1};
 
 // one sample per face, strips of kStripMetres from 0 along the wall; nullopt = no wall seen
 std::vector<detail::WallFaceSample> samples_along(const std::vector<std::optional<double>>& faces) {
@@ -122,6 +124,23 @@ TEST_CASE("a perpendicular wall that runs on far past the side is not its corner
     detail::join_outline_corners(sides, OutlineParams{});
 
     CHECK(sides[0].to == doctest::Approx(1.7));
+}
+
+TEST_CASE("where a corridor opens into a room, each side stops at the first wall it meets") {
+    // a corridor 0 to 2.7 m comes in from the west through the room's west wall; the room runs
+    // on to its east wall at 5.8 m, and further south than the corridor
+    std::vector<OutlineSide> sides = {
+        {kSouth, 1.2, 0.0, 2.5},  // corridor floor edge
+        {kSouth, 0.1, 2.5, 6.0},  // room floor edge
+        {kWest, 2.7, 0.0, 1.0},   // room west wall, south of the corridor
+        {kEast, 5.8, 0.0, 1.0},   // room east wall
+    };
+    detail::join_outline_corners(sides, OutlineParams{});
+
+    CHECK(sides[0].to == doctest::Approx(2.7));  // not on to the far east wall
+    CHECK(sides[2].to == doctest::Approx(1.2));  // the way into the corridor stays open
+    CHECK(sides[1].from == doctest::Approx(2.7));
+    CHECK(sides[1].to == doctest::Approx(5.8));
 }
 
 }  // namespace vcortex

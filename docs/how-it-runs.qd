@@ -216,7 +216,7 @@ One run follows the same steps every time. Each step takes what the one before i
 | After cleaning | 186,427 (97%) |
 | Floor tilt | 2.4° |
 | Turn to square the map | 16.8° |
-| Found | 4 walls, 1 room, 19 objects |
+| Found | 5 walls, 1 room, 21 objects |
 | Time | about 1.5 s |
 
 The [Algorithm](algorithm.qd) section explains each step in detail.

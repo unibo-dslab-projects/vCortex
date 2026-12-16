@@ -243,7 +243,12 @@ Every link goes to the line in the repository.
 
 ## What the tests check
 
-Six cases in `boxes_test`, listed in O7. The other steps (O1 to O6, O8) have **no test**.
+| Test file | Steps | Cases |
+|---|---|---|
+| `object_grid_test` | O1 grid, and the neighbour reads behind O2 and O3 | 5 |
+| `labels_test` | O4 label, O5 give back, O6 split by height | 6 |
+| `boxes_test` | O7 boxes, listed in O7 | 6 |
+| `objects_test` | O2 and O3 end to end (a gap filled, a bridge cut), O6 on and off, O8 (ids, drop rule, heights above a tilted floor) | 7 |
 
 ## Gaps found
 
@@ -254,6 +259,5 @@ Six cases in `boxes_test`, listed in O7. The other steps (O1 to O6, O8) have **n
 | An L or a U gives several objects, not one | `boxes.cpp` |
 | The object has no kind: it is always `"unknown"` | `objects.cpp` |
 | The scan count of a dot (`num_scan_seen`) is not used here, so a person who walked past the robot can leave a small object | `objects.cpp` |
-| O6 (split by height) is off by default and has no test | `labels.cpp` |
+| O6 (split by height) is off by default | `labels.cpp` |
 | The comment in `boxes.cpp` notes that the search for the largest rectangle scans the whole grid for every box; it may slow down when there are many pieces | `boxes.cpp` |
-| O1 to O6 and O8 have no test | `backend/tests/` |

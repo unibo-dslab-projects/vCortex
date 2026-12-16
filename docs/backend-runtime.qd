@@ -175,7 +175,7 @@ store, the same worker, the same viewers.
 | Wrong line in the path | The program stops, naming the file and the line |
 
 **Example, real.** Opening a real map with 192,149 dots and 260 poses: the model ran once, in
-1.57 s, and `/api/status` showed `"mode":"offline"`, `"points":192149`, `"poses":260`.
+1.54 s, and `/api/status` showed `"mode":"offline"`, `"points":192149`, `"poses":260`.
 The model runs again only when a setting changes, because the map never does.
 
 ## Gaps found

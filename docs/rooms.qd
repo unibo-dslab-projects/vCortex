@@ -203,7 +203,7 @@ The room of the [Overview](introduction.qd), 260 poses:
 | | Value |
 |---|---|
 | Rooms found | 1 |
-| Free floor | 24.03 m² (9,610 cells) |
+| Free floor | 24.06 m² (9,623 cells) |
 | The room, walls to walls | about 8.4 × 6.4 m = 53 m² |
 
 The free floor is **less than half** of the room: furniture is left out, and so is floor the lidar
@@ -278,9 +278,9 @@ Back in the model, an object gets a `room_id` when its centre lies inside the ou
 |---|---|
 | Poses | 260 |
 | Rooms | 1 (`room-1`), closed |
-| Outline, squared map | x from −6.60 to 1.75, y from −3.35 to 3.05: **8.35 × 6.40 m** |
-| Walls around it | all 4: `wall-1` to `wall-4` |
-| Objects in it | 19 of 19 |
+| Outline, squared map | x from −6.65 to 1.70, y from −3.25 to 3.00: **8.35 × 6.25 m** |
+| Walls around it | 4 of 5: `wall-1`, `wall-2`, `wall-4`, `wall-5`. `wall-3` doubles `wall-4` from outside |
+| Objects in it | 21 of 21 |
 
 ## The settings of this chapter
 

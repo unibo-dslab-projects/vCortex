@@ -63,9 +63,9 @@ LINE       <- it is a line
 8          <- "layer"
 WALLS      <- this layer
 10         <- "start x"
--5.450
+-5.505
 20         <- "start y"
--5.223
+-5.161
 ...
 ```
 

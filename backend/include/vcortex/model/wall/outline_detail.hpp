@@ -29,8 +29,8 @@ std::vector<OutlineSide> find_outline_sides(const std::vector<WallFaceSample>& s
 
 /// Stretches or trims both ends of every side to the corner it makes with a perpendicular side.
 /// The seen part of a wall often stops short of its corners, where the view was blocked.
-/// An end moves to the face of the nearest perpendicular side that faces out the way the end
-/// heads, when each of the two reaches the other's face: short of it by up to
+/// An end moves to the face of the nearest perpendicular side, facing either way, when each of
+/// the two reaches the other's face: short of it by up to
 /// corner_max_extension, or past it by up to corner_overshoot. Otherwise the end stays.
 /// The result does not depend on the order of sides.
 void join_outline_corners(std::vector<OutlineSide>& sides, const OutlineParams& parameters);

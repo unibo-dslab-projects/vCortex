@@ -244,9 +244,11 @@ double end_towards(const OutlineSide& side, int heading) {
 }
 
 /// Where the end of side heading towards end_heading meets a perpendicular wall: the face of the
-/// nearest wall that faces out that way, when each of the two reaches the other's face (short of
-/// it by up to corner_max_extension, past it by up to corner_overshoot). The end itself when no
-/// wall fits, so the end stays where it was seen.
+/// nearest wall, facing either way, when each of the two reaches the other's face (short of it
+/// by up to corner_max_extension, past it by up to corner_overshoot). Either end of the wall may
+/// reach the side, so a wall that the side's face crosses in its middle is a T, not a corner.
+/// The nearest wins, so a corridor side stops at the room wall it runs into, not at the far
+/// wall of the room. The end itself when no wall fits, so the end stays where it was seen.
 double find_corner(const OutlineSide& side, int end_heading, const std::vector<OutlineSide>& sides,
                    const OutlineParams& parameters) {
     // signed gap along the way an end heads: positive = stretch, negative = trim back
@@ -257,13 +259,10 @@ double find_corner(const OutlineSide& side, int end_heading, const std::vector<O
     const double end = end_towards(side, end_heading);
     double corner = end, nearest_gap = std::numeric_limits<double>::max();
     for (const OutlineSide& other : sides) {
-        if (other.direction.axis == side.direction.axis || other.direction.outward != end_heading) {
-            continue;
-        }
-        const double other_gap =
-            (side.face - end_towards(other, side.direction.outward)) * side.direction.outward;
+        if (other.direction.axis == side.direction.axis) continue;
+        const bool other_reaches = fits(side.face - other.to) || fits(other.from - side.face);
         const double gap = (other.face - end) * end_heading;
-        if (!fits(other_gap) || !fits(gap) || std::abs(gap) >= nearest_gap) continue;
+        if (!other_reaches || !fits(gap) || std::abs(gap) >= nearest_gap) continue;
         nearest_gap = std::abs(gap);
         corner = other.face;
     }

@@ -1,0 +1,113 @@
+{
+  "schema_version": "0.2.0",
+  "run_id": 0,
+  "seq": 0,
+  "frame": {
+    "id": "map",
+    "up": "z",
+    "unit": "m"
+  },
+  "report": {
+    "points_in": 13920,
+    "after_outliers": 13860,
+    "floor_tilt_deg": 0.0,
+    "free_space_area_m2": 3.6,
+    "free_space_rooms": 1,
+    "outline_sides": 4,
+    "yaw_deg": 0.0
+  },
+  "levels": [
+    {
+      "id": "level-1",
+      "floor_z": 0.005,
+      "wall_height": 2.7,
+      "wall_height_source": "default",
+      "walls": [
+        {
+          "id": "wall-1",
+          "start": [
+            0.025,
+            0.025
+          ],
+          "end": [
+            0.025,
+            1.125
+          ],
+          "thickness": 0.1,
+          "points": 318
+        },
+        {
+          "id": "wall-2",
+          "start": [
+            4.225,
+            0.025
+          ],
+          "end": [
+            4.225,
+            1.125
+          ],
+          "thickness": 0.1,
+          "points": 298
+        },
+        {
+          "id": "wall-3",
+          "start": [
+            0.025,
+            0.025
+          ],
+          "end": [
+            4.225,
+            0.025
+          ],
+          "thickness": 0.1,
+          "points": 1326
+        },
+        {
+          "id": "wall-4",
+          "start": [
+            0.025,
+            1.125
+          ],
+          "end": [
+            4.225,
+            1.125
+          ],
+          "thickness": 0.1,
+          "points": 1298
+        }
+      ],
+      "rooms": [
+        {
+          "id": "room-1",
+          "name": null,
+          "closed": true,
+          "outline": [
+            [
+              0.1,
+              0.1
+            ],
+            [
+              4.15,
+              0.1
+            ],
+            [
+              4.15,
+              1.05
+            ],
+            [
+              0.1,
+              1.05
+            ]
+          ],
+          "wall_ids": [
+            "wall-1",
+            "wall-2",
+            "wall-3",
+            "wall-4"
+          ]
+        }
+      ],
+      "objects": []
+    }
+  ]
+}

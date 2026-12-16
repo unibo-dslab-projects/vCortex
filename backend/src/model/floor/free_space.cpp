@@ -146,7 +146,7 @@ void number_floor_areas_without_room(FreeSpace& space,
 
 FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& floor,
                            const Grid& grid, const Trajectory& trajectory,
-                           const FreeSpaceParams& params) {
+                           const FreeSpaceParams& params, double door_max) {
     FreeSpace space;
     if (grid.width <= 0 || grid.height <= 0) return space;
     space.room_of_cell.assign(grid.column.size(), 0);
@@ -154,7 +154,9 @@ FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& 
 
     const ClassifiedCells cells = classify_cells(aligned, floor, grid, params);
     const std::vector<std::uint32_t> seen = close_holes(cells.floor_hit, grid);
-    const std::vector<Eigen::Vector2i> door_disk = disk(params.door_radius / grid.cell);
+    // a cell wider than door_max: tall cells and wall lines can measure a gap one cell apart,
+    // and a floor step that joins rooms the final rooms split loses the wall between them
+    const std::vector<Eigen::Vector2i> door_disk = disk(door_max / grid.cell / 2.0 + 1.0);
     const std::vector<std::uint32_t> floor_areas =
         label_area_reached(trajectory, disk(0.0), cells.blocked, seen, grid);
     space.room_of_cell = label_area_reached(trajectory, door_disk, cells.tall, floor_areas, grid);

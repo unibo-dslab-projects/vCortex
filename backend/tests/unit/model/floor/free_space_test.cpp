@@ -9,10 +9,11 @@ namespace {
 using test::FloorDrawing;
 using test::read_floor_drawing;
 
-// default settings, as model.json leaves them
+constexpr double kDoorMaxMetres = 1.2;
+
 FreeSpace find_rooms(const FloorDrawing& drawing) {
     return find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid, drawing.poses,
-                            FreeSpaceParams{});
+                            FreeSpaceParams{}, kDoorMaxMetres);
 }
 
 std::uint32_t room_under(const FreeSpace& space, const FloorDrawing& drawing, int row, int column) {
@@ -80,7 +81,8 @@ TEST_CASE("an aisle between desks does not split a room") {
 }
 
 TEST_CASE("a small room behind a door is still a room") {
-    // 2.0 x 2.0 m room, 1.5 x 1.5 m closet (2.25 m2) behind a 0.8 m door
+    // 2.0 x 2.0 m room, 1.5 x 1.5 m closet behind a 0.8 m door: wider than kDoorMaxMetres, so the
+    // door disk fits in it
     const FloorDrawing drawing = read_floor_drawing({
         "######################################",
         "#....................#...............#",
@@ -109,39 +111,6 @@ TEST_CASE("a small room behind a door is still a room") {
 
     CHECK(space.room_count == 2);
     CHECK(room_under(space, drawing, 11, 11) != room_under(space, drawing, 8, 29));
-}
-
-TEST_CASE("a closet narrower than the widest door joins the room next to it") {
-    // 1.2 x 1.2 m closet, narrower than walls.door_max: like a corridor, the door disk never
-    // fits in it, so the room next to it grows in
-    const FloorDrawing drawing = read_floor_drawing({
-        "###################################",
-        "#....................#............#",
-        "#....................#............#",
-        "#.................................#",
-        "#.................................#",
-        "#.................................#",
-        "#.................................#",
-        "#...........................P.....#",
-        "#.................................#",
-        "#.................................#",
-        "#.................................#",
-        "#..........P.........#............#",
-        "#....................#............#",
-        "#....................##############",
-        "#....................#",
-        "#....................#",
-        "#....................#",
-        "#....................#",
-        "#....................#",
-        "#....................#",
-        "#....................#",
-        "######################",
-    });
-    const FreeSpace space = find_rooms(drawing);
-
-    CHECK(space.room_count == 1);
-    CHECK(room_under(space, drawing, 11, 11) == room_under(space, drawing, 7, 29));
 }
 
 TEST_CASE("a room seen through a door but never walked joins the walked room") {

@@ -15,6 +15,8 @@ namespace {
 using test::FloorDrawing;
 using test::read_floor_drawing;
 
+constexpr double kDoorMaxMetres = 1.2;
+
 std::optional<OutlineSide> side_facing(const std::vector<OutlineSide>& outline, Axis axis,
                                        int outward) {
     for (const OutlineSide& side : outline) {
@@ -32,7 +34,7 @@ std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
     rows.push_back(std::string(20, '#'));
     const FloorDrawing drawing = read_floor_drawing(rows);
     const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
-                                             drawing.poses, FreeSpaceParams{});
+                                             drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
         find_room_outlines(space, drawing.grid, OutlineParams{});
     REQUIRE(outlines.size() == 1);
@@ -56,7 +58,7 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
         "#................#................#", "###################################",
     });
     const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
-                                             drawing.poses, FreeSpaceParams{});
+                                             drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
         find_room_outlines(space, drawing.grid, OutlineParams{});
 

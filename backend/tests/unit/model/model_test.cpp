@@ -264,10 +264,11 @@ TEST_CASE("two corridors joined by a door are one room") {
 }
 
 TEST_CASE("two rooms with a 1.1 m door give 2 rooms, 5 walls and no objects") {
+    ModelSettings settings;
+    settings.walls.door_max = 1.2;
     const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(11));
 
-    const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+    const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);
 
     const Level& level = result.building.levels.at(0);
     CHECK(level.rooms.size() == 2);
@@ -276,8 +277,8 @@ TEST_CASE("two rooms with a 1.1 m door give 2 rooms, 5 walls and no objects") {
 }
 
 TEST_CASE("a door exactly walls.door_max wide still splits the rooms") {
-    const ModelSettings settings;
-    REQUIRE(settings.walls.door_max == doctest::Approx(1.2));  // 12 drawn cells
+    ModelSettings settings;
+    settings.walls.door_max = 1.2;
     const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(12));
 
     const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);

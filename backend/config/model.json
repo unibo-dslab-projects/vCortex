@@ -32,8 +32,7 @@
     "low_lo": 0.1,
     "low_hi": 0.3,
     "min_points": 2,
-    "tall_from": 0.9,
-    "door_radius": 0.5
+    "tall_from": 0.9
   },
   "outline": {
     "band_lo": 0.1,

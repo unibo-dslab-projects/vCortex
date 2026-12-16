@@ -75,8 +75,7 @@ std::optional<std::string> validate(const ModelSettings& s) {
 
         {"walls.collinear_tolerance", w.collinear_tolerance, 0, 1},
         {"walls.min_gap", w.min_gap, 0, 5},
-        // below min_gap every gap closes, so no gap would be a door
-        {"walls.door_max", w.door_max, w.min_gap, 5},
+        {"walls.door_max", w.door_max, w.min_gap, 2 * (kMaxRadiusCells - 1) * c.cell},
         {"walls.corner_gap", w.corner_gap, 0, 5},
         {"walls.thickness", w.thickness, kSmallestStep, 1},
         {"walls.object_clearance", w.object_clearance, 0, 1},
@@ -89,7 +88,6 @@ std::optional<std::string> validate(const ModelSettings& s) {
         {"free_space.low_hi", f.low_hi, f.low_lo + kSmallestStep, wall_height},
         {"free_space.min_points", f.min_points, 1, kNoMax},
         {"free_space.tall_from", f.tall_from, f.low_hi, wall_height},
-        {"free_space.door_radius", f.door_radius, kSmallestStep, kMaxRadiusCells * c.cell},
 
         {"outline.band_lo", o.band_lo, 0, band_top},
         // a strip narrower than a cell holds no whole cell

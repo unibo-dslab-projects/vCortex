@@ -31,7 +31,7 @@ struct ObjectParams {
 struct WallParams {
     double collinear_tolerance = 0.10;
     double min_gap = 0.30;           // shorter gaps are closed
-    double door_max = 1.2;           // gaps up to this stay openings
+    double door_max = 1.2;           // widest door: rooms split at gaps up to this
     double corner_gap = 0.5;         // wall ends this close to a perpendicular wall are joined
     double thickness = 0.10;         // used when only one face was seen
     double object_clearance = 0.10;  // band points closer than this to a wall face are wall
@@ -48,7 +48,6 @@ struct FreeSpaceParams {
     double low_hi = 0.30;
     std::uint16_t min_points = 2;  // one voxel alone is noise
     double tall_from = 0.90;       // metres; desks stay below, walls and wardrobes reach it
-    double door_radius = 0.50;     // gaps between tall cells narrower than twice this are doors
 };
 
 struct OutlineParams {

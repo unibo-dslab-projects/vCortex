@@ -72,8 +72,8 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     // from outline.band_lo, not band_lo: wall and glass bases under it bound the rooms too
     const Grid grid = build_grid(aligned, aligned_floor, settings.outline.band_lo, band_hi, cp.cell,
                                  settings.outline.min_intensity);
-    const FreeSpace space =
-        find_floor_rooms(aligned, aligned_floor, grid, aligned_traj, settings.free_space);
+    const FreeSpace space = find_floor_rooms(aligned, aligned_floor, grid, aligned_traj,
+                                             settings.free_space, settings.walls.door_max);
     rep.free_space_area = space.area;
     rep.free_space_rooms = space.room_count;
     const std::vector<std::vector<OutlineSide>> room_outlines =

@@ -2,25 +2,25 @@
 <rect x="0" y="0" width="1000" height="470" rx="14" fill="#f8fafc"/>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs>
 <text x="30" y="32" font-size="16" fill="#0f172a" font-weight="600">How an object’s height is measured: from the floor right under it</text>
-<text x="30" y="52" font-size="13" fill="#64748b">Side view of the real room, object-1. The vertical scale is 1.6× the horizontal one, so the tilt looks bigger than it is. Only the bottom of the box is to scale.</text>
-<line x1="60" y1="327.89" x2="940" y2="270.4" stroke="#0f172a" stroke-width="3"/>
-<text x="70" y="349.89" font-size="12" fill="#0f172a">floor plane (tilt 2.4°, a fault of the map)</text>
+<text x="30" y="52" font-size="13" fill="#64748b">Side view of the real room, object-9. The vertical scale is 1.7× the horizontal one, so the tilt looks bigger than it is. The numbers are real.</text>
+<line x1="60" y1="315.29" x2="940" y2="276.92" stroke="#0f172a" stroke-width="3"/>
+<text x="700" y="309.38" font-size="12" fill="#0f172a">floor plane (tilt 1.6°, a fault of the map)</text>
 <line x1="120" y1="290" x2="940" y2="290" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="652" y="312" font-size="12" fill="#475569">floor_z = −0.455: the floor under the middle of the walls</text>
+<text x="652" y="276" font-size="12" fill="#475569">floor_z = −0.384: the floor under the middle of the walls</text>
 <circle cx="640" cy="290" r="6" fill="#0f172a"/>
-<rect x="245" y="116" width="70" height="150" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
-<text x="280" y="148" font-size="12" fill="#047857" font-weight="600" text-anchor="middle">object-1</text>
-<text x="280" y="166" font-size="11" fill="#047857" text-anchor="middle">top 1.83 m</text>
-<line x1="330" y1="310.25" x2="330" y2="268" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
-<text x="340" y="250" font-size="12" fill="#4f46e5" font-weight="600">bottom_height = 0.30 m: above the floor plane right under the dot</text>
-<text x="340" y="266" font-size="11" fill="#4f46e5">0.30 m is where the band starts, so no box can start lower</text>
-<line x1="220" y1="290" x2="220" y2="268" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
-<text x="210" y="282" font-size="11" fill="#ef4444" font-weight="600" text-anchor="end">0.15 m: what map z − floor_z would say</text>
-<text x="280" y="337.52" font-size="11" fill="#475569" text-anchor="middle">the floor here is 0.15 m lower than floor_z</text>
+<rect x="245" y="161.26" width="70" height="97.34" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+<text x="280" y="189.26" font-size="12" fill="#047857" font-weight="600" text-anchor="middle">object-9</text>
+<text x="280" y="207.26" font-size="11" fill="#047857" text-anchor="middle">top 0.92 m</text>
+<line x1="330" y1="303.52" x2="330" y2="260.60" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
+<text x="340" y="244.60" font-size="12" fill="#4f46e5" font-weight="600">bottom_height = 0.30 m: above the floor plane right under the dot</text>
+<text x="340" y="260.60" font-size="11" fill="#4f46e5">0.30 m is where the band starts, so no box can start lower</text>
+<line x1="220" y1="290" x2="220" y2="260.60" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="210" y="274.60" font-size="11" fill="#ef4444" font-weight="600" text-anchor="end">0.20 m: what map z − floor_z would say</text>
+<text x="280" y="329.70" font-size="11" fill="#475569" text-anchor="middle">the floor here is 0.10 m lower than floor_z</text>
 <line x1="280" y1="374" x2="640" y2="374" stroke="#475569" stroke-width="1.5"/>
 <line x1="280" y1="368" x2="280" y2="380" stroke="#475569" stroke-width="1.5"/>
 <line x1="640" y1="368" x2="640" y2="380" stroke="#475569" stroke-width="1.5"/>
-<text x="460" y="396" font-size="12" fill="#0f172a" font-weight="600" text-anchor="middle">3.6 m from the middle × 0.041 (the slope) = 0.15 m</text>
+<text x="460" y="396" font-size="12" fill="#0f172a" font-weight="600" text-anchor="middle">3.9 m from the middle of the walls, at the low end of the slope</text>
 <text x="30" y="436" font-size="12" fill="#475569">Every height is taken above the plane right under the dot, so the tilt of the map never reaches the twin.</text>
 <text x="30" y="456" font-size="11" fill="#64748b">The page draws each box on floor_z, the same flat floor as the walls: bottom at floor_z + bottom_height.</text>
 </svg>

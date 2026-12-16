@@ -32,8 +32,8 @@ small squares of 5 cm with any dot in them, and no straight line longer than 1.0
 
 | Problem | Real numbers | What it costs |
 |---|---|---|
-| The floor in the map is tilted | 0.86° in one map, 2.4° in the map shown in the Overview; 0.86° is already **11 cm** of height across a 7.6 m room | Every height is measured from the floor right under it, not from one fixed level |
-| The map is turned at a random angle | It follows the way the robot faced at the start: 16.8° in the map shown in the Overview | vCortex turns the map so the walls run along the axes, then turns the result back |
+| The floor in the map is tilted | 0.86° in one map, 1.6° in the map shown in the Overview; 0.86° is already **11 cm** of height across a 7.6 m room | Every height is measured from the floor right under it, not from one fixed level |
+| The map is turned at a random angle | It follows the way the robot faced at the start: 88.3° in the map shown in the Overview | vCortex turns the map so the walls run along the axes, then turns the result back |
 | Stray dots float in the air | A few dots far from everything else | They are dropped before anything else happens |
 
 ## People and moving things

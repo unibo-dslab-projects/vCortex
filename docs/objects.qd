@@ -17,8 +17,8 @@ object is a box seen from above, with a bottom and a top.
 5. **Measure.** Each box gets its size from the squares, and its bottom and top from its lowest and
    highest dot, measured above the floor right under each dot.
 
-**Example, real:** the room of the [Overview](introduction.qd) gives **21 boxes**. The biggest is
-2.55 × 1.55 m, with its top seen 1.10 m above the floor.
+**Example, real:** the room of the [Overview](introduction.qd) gives **38 boxes**. The biggest is
+0.75 × 3.10 m, with its top seen 0.93 m above the floor.
 
 The rest of this page gives each step in detail, with its numbers.
 
@@ -182,32 +182,33 @@ closed room.
 
 ## Real numbers
 
-The room of the [Overview](introduction.qd): 21 objects. Sizes in metres:
+The room of the [Overview](introduction.qd): 38 objects. Sizes in metres:
 
 | Object | Size | Dots | Top seen |
 |---|---|---|---|
-| `object-2` (most dots) | 1.25 × 2.35 | 10,298 | 2.00 m |
-| `object-16` (biggest) | 2.55 × 1.55 | 7,772 | 1.10 m |
-| `object-3` | 3.70 × 1.00 | 8,446 | 1.53 m |
-| `object-8` (fewest dots) | 0.55 × 0.20 | 211 | 0.69 m |
-| `object-11` (thinnest) | 0.20 × 1.50 | 648 | 0.77 m |
+| `object-20` (most dots) | 2.80 × 0.30 | 2,341 | 1.37 m |
+| `object-3` (biggest) | 0.75 × 3.10 | 1,898 | 0.93 m |
+| `object-27` | 1.15 × 1.15 | 1,570 | 1.52 m |
+| `object-18` (fewest dots) | 0.25 × 0.25 | 32 | 0.54 m |
+| `object-1` (thinnest) | 0.20 × 0.30 | 52 | 0.56 m |
 
 - Every size is a multiple of 0.05 m: cells.
 - The thinnest side is 0.20 m: `min_box_side`.
-- All 21 objects have the **same `yaw`**, 0.2932 rad = 16.8°: the angle of the map. A box is
+- All 38 objects have the **same `yaw`**, 1.5411 rad = 88.3°: the angle of the map. A box is
   never turned against the walls.
-- All 21 are in `room-1`.
-- Every bottom is 0.30 m: the band starts there, so the lowest dot of a box sits on it.
+- All 38 are in `room-1`.
+- Every bottom lies between 0.30 and 0.36 m: the band starts at 0.30 m, so no box starts lower.
 
-![The 21 objects of the real room](images/objects-real-room.svg "Real data: boxes in the squared map.")
+![The 38 objects of the real room](images/objects-real-room.svg "Real data: boxes in the squared map.")
 
-**Why heights come from the floor under each dot.** The floor in this map leans by 2.4°, which is
-4.1 cm per metre. The room is level: the lean is a fault of the map. `floor_z` is the floor under
-the middle of the walls, and `object-1` stands 3.6 m away from it, where the floor lies
-3.6 × 0.041 = **0.15 m** lower. Taking map z minus `floor_z` would put its bottom at 0.15 m. Measured
-from the floor right under it, the bottom is **0.30 m**, the start of the band, as it must be.
+**Why heights come from the floor under each dot.** The floor in this map leans by 1.6°, which is
+2.7 cm per metre. The room is level: the lean is a fault of the map. `floor_z` is the floor under
+the middle of the walls. `object-9` stands at the low end of the slope, where the floor lies
+**0.10 m** lower than `floor_z`. Taking map z minus `floor_z` would put its bottom at 0.20 m.
+Measured from the floor right under it, the bottom is **0.30 m**, the start of the band, as it must
+be.
 
-![Floor tilt and the bottom of object-1](images/objects-tilt.svg "Heights are taken above the floor right under each dot, not above floor_z.")
+![Floor tilt and the bottom of object-9](images/objects-tilt.svg "Heights are taken above the floor right under each dot, not above floor_z.")
 
 ## The settings of this chapter
 

@@ -1,48 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 530" font-family="Inter, system-ui, sans-serif">
-<rect x="0" y="0" width="1000" height="530" rx="14" fill="#f8fafc"/>
-<text x="30" y="32" font-size="16" fill="#0f172a" font-weight="600">The real room: 21 objects as boxes</text>
-<text x="30" y="52" font-size="13" fill="#64748b">The room of the Overview, turned by −16.8° so the walls run along x and y. Real data from the twin file.</text>
-<rect x="89.06" y="266.28" width="30.03" height="162.16" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="104.07" y="351.36" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">1</text>
-<rect x="80.01" y="125.14" width="75.07" height="141.14" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="117.55" y="199.71" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">2</text>
-<rect x="71.03" y="428.42" width="222.22" height="60.06" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="182.14" y="462.45" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">3</text>
-<rect x="194.15" y="392.39" width="99.10" height="36.04" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="243.70" y="414.40" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">4</text>
-<rect x="200.18" y="119.16" width="90.09" height="57.06" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="245.23" y="151.69" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">5</text>
-<rect x="236.20" y="269.29" width="45.04" height="63.06" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="258.72" y="304.82" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">6</text>
-<rect x="257.24" y="248.28" width="42.04" height="18.02" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="278.26" y="261.28" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">7</text>
-<rect x="263.24" y="332.35" width="33.03" height="12.01" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="279.76" y="342.35" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">8</text>
-<rect x="281.22" y="266.26" width="45.04" height="21.02" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="303.75" y="280.77" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">9</text>
-<rect x="281.24" y="311.33" width="48.05" height="21.02" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="305.26" y="325.84" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">10</text>
-<rect x="341.28" y="398.39" width="12.01" height="90.09" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="347.28" y="447.43" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">11</text>
-<rect x="329.28" y="272.25" width="75.07" height="60.06" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="366.81" y="306.28" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">12</text>
-<rect x="329.28" y="194.18" width="78.08" height="30.03" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="368.32" y="213.19" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">13</text>
-<rect x="353.30" y="371.40" width="72.07" height="18.02" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="389.33" y="384.41" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">14</text>
-<rect x="311.27" y="119.14" width="180.18" height="75.07" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="401.36" y="160.68" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">15</text>
-<rect x="353.33" y="389.40" width="153.15" height="93.09" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="429.91" y="439.95" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">16</text>
-<rect x="425.39" y="194.18" width="48.05" height="21.02" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="449.41" y="208.69" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">17</text>
-<rect x="506.47" y="428.45" width="36.04" height="60.06" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="524.49" y="462.48" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">18</text>
-<rect x="491.47" y="119.10" width="69.07" height="54.05" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="526.00" y="150.13" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">19</text>
-<rect x="512.47" y="236.25" width="36.04" height="171.17" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="530.49" y="325.83" font-size="11" fill="#047857" font-weight="600" text-anchor="middle">20</text>
-<rect x="548.48" y="332.35" width="15.01" height="132.13" fill="#d1fae5" stroke="#10b981" stroke-width="1.5" opacity="0.9"/><text x="555.99" y="402.41" font-size="9" fill="#047857" font-weight="600" text-anchor="middle">21</text>
-<line x1="62.00" y1="497.52" x2="62.02" y2="112.01" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
-<line x1="571.49" y1="497.51" x2="571.50" y2="112.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
-<line x1="62.02" y1="507.00" x2="571.51" y2="506.99" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
-<line x1="62.00" y1="497.52" x2="571.49" y2="497.51" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
-<line x1="62.02" y1="112.01" x2="571.50" y2="112.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" font-family="Inter, system-ui, sans-serif">
+<rect x="0" y="0" width="1000" height="600" rx="14" fill="#f8fafc"/>
+<text x="30" y="32" font-size="16" fill="#0f172a" font-weight="600">The real room: 38 objects as boxes</text>
+<text x="30" y="52" font-size="13" fill="#64748b">The room of the Overview, turned by −88.3° so the walls run along x and y. Real data from the twin file.</text>
+<rect x="78.02" y="486.21" width="10.40" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="83.22" y="497.50" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">1</text>
+<rect x="83.22" y="364.10" width="18.19" height="28.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="92.32" y="381.89" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">2</text>
+<rect x="83.22" y="111.97" width="38.99" height="161.14" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="102.72" y="196.04" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">3</text>
+<rect x="88.40" y="486.22" width="31.19" height="31.19" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="103.99" y="505.31" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">4</text>
+<rect x="83.20" y="338.06" width="51.98" height="25.99" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="109.19" y="354.56" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">5</text>
+<rect x="101.39" y="436.83" width="18.19" height="20.79" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="110.48" y="450.72" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">6</text>
+<rect x="119.61" y="439.45" width="15.59" height="51.98" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="127.40" y="468.94" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">7</text>
+<rect x="122.17" y="228.93" width="28.59" height="28.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="136.46" y="246.73" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">8</text>
+<rect x="122.21" y="111.98" width="38.99" height="44.18" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="141.70" y="137.57" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">9</text>
+<rect x="135.18" y="421.22" width="20.79" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="145.58" y="431.22" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">10</text>
+<rect x="140.39" y="353.69" width="13.00" height="36.39" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="146.89" y="375.38" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">11</text>
+<rect x="135.19" y="455.01" width="28.59" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="149.48" y="466.31" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">12</text>
+<rect x="132.61" y="390.07" width="33.79" height="31.19" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="149.50" y="409.16" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">13</text>
+<rect x="150.79" y="278.28" width="13.00" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="157.29" y="289.58" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">14</text>
+<rect x="145.56" y="504.43" width="59.78" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="175.45" y="514.42" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">15</text>
+<rect x="197.55" y="332.91" width="13.00" height="25.99" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="204.05" y="349.40" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">16</text>
+<rect x="197.56" y="296.52" width="25.99" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="210.56" y="307.81" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">17</text>
+<rect x="213.14" y="234.10" width="13.00" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="219.64" y="244.10" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">18</text>
+<rect x="187.17" y="127.56" width="77.97" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="226.15" y="137.56" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">19</text>
+<rect x="158.58" y="488.83" width="145.54" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="231.35" y="500.13" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">20</text>
+<rect x="194.97" y="283.50" width="77.97" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="233.95" y="293.49" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">21</text>
+<rect x="210.57" y="338.08" width="51.98" height="33.79" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="236.56" y="358.47" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">22</text>
+<rect x="239.15" y="247.09" width="18.19" height="36.39" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="248.25" y="268.79" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">23</text>
+<rect x="244.36" y="371.87" width="13.00" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="250.86" y="383.17" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">24</text>
+<rect x="249.55" y="296.51" width="10.40" height="18.19" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="254.75" y="309.10" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">25</text>
+<rect x="257.34" y="270.51" width="15.59" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="265.13" y="280.50" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">26</text>
+<rect x="265.14" y="111.96" width="59.78" height="59.78" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="295.03" y="145.35" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">27</text>
+<rect x="298.92" y="397.84" width="18.19" height="13.00" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="308.02" y="407.84" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">28</text>
+<rect x="306.72" y="171.75" width="25.99" height="23.39" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="319.71" y="186.94" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">29</text>
+<rect x="317.12" y="364.06" width="25.99" height="51.98" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="330.11" y="393.55" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">30</text>
+<rect x="327.51" y="325.11" width="15.59" height="20.79" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="335.30" y="339.01" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">31</text>
+<rect x="324.89" y="111.96" width="23.39" height="28.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="336.58" y="129.76" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">32</text>
+<rect x="332.71" y="161.35" width="15.59" height="15.59" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="340.51" y="172.65" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">33</text>
+<rect x="340.53" y="213.31" width="38.99" height="70.17" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="360.02" y="251.89" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">34</text>
+<rect x="348.31" y="111.97" width="25.99" height="64.98" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="361.30" y="147.95" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">35</text>
+<rect x="343.12" y="319.91" width="41.58" height="90.97" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="363.91" y="368.89" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">36</text>
+<rect x="348.31" y="434.23" width="36.39" height="75.37" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="366.50" y="475.42" font-size="10" fill="#047857" font-weight="600" text-anchor="middle">37</text>
+<rect x="374.30" y="143.14" width="10.40" height="33.79" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" opacity="0.9"/><text x="379.50" y="163.54" font-size="8" fill="#047857" font-weight="600" text-anchor="middle">38</text>
+<line x1="70.00" y1="525.00" x2="70.00" y2="105.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
+<line x1="392.80" y1="525.00" x2="392.80" y2="105.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
+<line x1="70.00" y1="525.00" x2="392.80" y2="525.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
+<line x1="70.00" y1="105.00" x2="392.80" y2="105.00" stroke="#4f46e5" stroke-width="6" stroke-linecap="square"/>
 <text x="700" y="100" font-size="14" fill="#0f172a" font-weight="600">Objects, squared map</text>
 <text x="700" y="124" font-size="11" fill="#64748b">most dots</text>
-<text x="700" y="146" font-size="12" fill="#047857" font-weight="600">#2</text><text x="736" y="146" font-size="12" fill="#0f172a">1.25 × 2.35 m</text><text x="850" y="146" font-size="12" fill="#475569">10,298 dots</text>
-<text x="700" y="166" font-size="12" fill="#047857" font-weight="600">#15</text><text x="736" y="166" font-size="12" fill="#0f172a">3.00 × 1.25 m</text><text x="850" y="166" font-size="12" fill="#475569">8,536 dots</text>
-<text x="700" y="186" font-size="12" fill="#047857" font-weight="600">#3</text><text x="736" y="186" font-size="12" fill="#0f172a">3.70 × 1.00 m</text><text x="850" y="186" font-size="12" fill="#475569">8,446 dots</text>
-<text x="700" y="206" font-size="12" fill="#047857" font-weight="600">#16</text><text x="736" y="206" font-size="12" fill="#0f172a">2.55 × 1.55 m</text><text x="850" y="206" font-size="12" fill="#475569">7,772 dots</text>
-<text x="700" y="226" font-size="12" fill="#047857" font-weight="600">#20</text><text x="736" y="226" font-size="12" fill="#0f172a">0.60 × 2.85 m</text><text x="850" y="226" font-size="12" fill="#475569">6,557 dots</text>
+<text x="700" y="146" font-size="12" fill="#047857" font-weight="600">#20</text><text x="736" y="146" font-size="12" fill="#0f172a">2.80 × 0.30 m</text><text x="850" y="146" font-size="12" fill="#475569">2,341 dots</text>
+<text x="700" y="166" font-size="12" fill="#047857" font-weight="600">#3</text><text x="736" y="166" font-size="12" fill="#0f172a">0.75 × 3.10 m</text><text x="850" y="166" font-size="12" fill="#475569">1,898 dots</text>
+<text x="700" y="186" font-size="12" fill="#047857" font-weight="600">#27</text><text x="736" y="186" font-size="12" fill="#0f172a">1.15 × 1.15 m</text><text x="850" y="186" font-size="12" fill="#475569">1,570 dots</text>
+<text x="700" y="206" font-size="12" fill="#047857" font-weight="600">#37</text><text x="736" y="206" font-size="12" fill="#0f172a">0.70 × 1.45 m</text><text x="850" y="206" font-size="12" fill="#475569">1,375 dots</text>
+<text x="700" y="226" font-size="12" fill="#047857" font-weight="600">#34</text><text x="736" y="226" font-size="12" fill="#0f172a">0.75 × 1.35 m</text><text x="850" y="226" font-size="12" fill="#475569">1,279 dots</text>
 <text x="700" y="262" font-size="11" fill="#64748b">fewest dots</text>
-<text x="700" y="284" font-size="12" fill="#047857" font-weight="600">#8</text><text x="736" y="284" font-size="12" fill="#0f172a">0.55 × 0.20 m</text><text x="850" y="284" font-size="12" fill="#475569">211 dots</text>
-<text x="700" y="304" font-size="12" fill="#047857" font-weight="600">#14</text><text x="736" y="304" font-size="12" fill="#0f172a">1.20 × 0.30 m</text><text x="850" y="304" font-size="12" fill="#475569">445 dots</text>
-<text x="700" y="348" font-size="12" fill="#0f172a" font-weight="600">All 21 boxes:</text>
+<text x="700" y="284" font-size="12" fill="#047857" font-weight="600">#18</text><text x="736" y="284" font-size="12" fill="#0f172a">0.25 × 0.25 m</text><text x="850" y="284" font-size="12" fill="#475569">32 dots</text>
+<text x="700" y="304" font-size="12" fill="#047857" font-weight="600">#33</text><text x="736" y="304" font-size="12" fill="#0f172a">0.30 × 0.30 m</text><text x="850" y="304" font-size="12" fill="#475569">45 dots</text>
+<text x="700" y="348" font-size="12" fill="#0f172a" font-weight="600">All 38 boxes:</text>
 <text x="700" y="368" font-size="12" fill="#475569">• sides are multiples of 5 cm (cells)</text>
 <text x="700" y="386" font-size="12" fill="#475569">• thinnest side 0.20 m = min_box_side</text>
-<text x="700" y="404" font-size="12" fill="#475569">• same yaw 16.8°: aligned with the walls</text>
-<text x="700" y="422" font-size="12" fill="#475569">• bottom 0.30 m above the floor: the band start</text>
+<text x="700" y="404" font-size="12" fill="#475569">• same yaw 88.3°: aligned with the walls</text>
+<text x="700" y="422" font-size="12" fill="#475569">• bottom 0.30-0.36 m above the floor</text>
 <rect x="700" y="462" width="18" height="12" fill="#d1fae5" stroke="#10b981" stroke-width="1"/><text x="726" y="473" font-size="11" fill="#475569">object (number = id)</text>
 <rect x="700" y="482" width="18" height="6" fill="#4f46e5"/><text x="726" y="489" font-size="11" fill="#475569">wall</text>
 </svg>

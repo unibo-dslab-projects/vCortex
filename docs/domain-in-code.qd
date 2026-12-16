@@ -93,8 +93,8 @@ twin is its result, the building it found. One model run gives one twin.
 
 ### A real example
 
-One real run: the room from the [Overview](introduction.qd), 192,149 dots, offline mode. The
-file is cut to one wall, the room and one object (the real file has 5 walls and 21 objects).
+One real run: the room from the [Overview](introduction.qd), 111,950 dots, offline mode. The
+file is cut to one wall, the room and one object (the real file has 4 walls and 38 objects).
 
 ```json
 {
@@ -103,34 +103,34 @@ file is cut to one wall, the room and one object (the real file has 5 walls and 
   "seq": 0,
   "frame": { "id": "camera_init", "up": "z", "unit": "m" },
   "report": {
-    "points_in": 192149,
-    "after_outliers": 186427,
-    "floor_tilt_deg": 2.3575199762923114,
-    "free_space_area_m2": 24.057500000000005,
+    "points_in": 111950,
+    "after_outliers": 108335,
+    "floor_tilt_deg": 1.5702989424886253,
+    "free_space_area_m2": 33.905,
     "free_space_rooms": 1,
-    "outline_sides": 5,
-    "yaw_deg": 16.8,
-    "duration_ms": 1538.345152
+    "outline_sides": 4,
+    "yaw_deg": 88.3,
+    "duration_ms": 1030.10737
   },
   "levels": [
     {
       "id": "level-1",
-      "floor_z": -0.455,
+      "floor_z": -0.384,
       "wall_height": 2.7,
       "wall_height_source": "default",
       "walls": [
-        { "id": "wall-1", "start": [-5.457, -5.147], "end": [-7.312, 0.998],
-          "thickness": 0.1, "points": 518 }
+        { "id": "wall-1", "start": [1.468, -3.271], "end": [-6.612, -3.031],
+          "thickness": 0.1, "points": 1800 }
       ],
       "rooms": [
         { "id": "room-1", "name": null, "closed": true,
-          "outline": [[-5.427, -5.033], [2.567, -2.62], [0.76, 3.363], [-7.233, 0.95]],
-          "wall_ids": ["wall-1", "wall-2", "wall-4", "wall-5"] }
+          "outline": [[1.406, -3.193], [1.585, 2.854], [-6.361, 3.09], [-6.541, -2.957]],
+          "wall_ids": ["wall-1", "wall-2", "wall-3", "wall-4"] }
       ],
       "objects": [
         { "id": "object-1", "kind": "unknown", "room_id": "room-1",
-          "center": [-5.509, -2.551], "size": [0.5, 2.7], "yaw": 0.2932153143350474,
-          "bottom_height": 0.3, "top_height_seen": 1.829, "points": 5281 }
+          "center": [0.875, -3.003], "size": [0.2, 0.3], "yaw": 1.5411257295109928,
+          "bottom_height": 0.303, "top_height_seen": 0.556, "points": 52 }
       ]
     }
   ]
@@ -139,11 +139,11 @@ file is cut to one wall, the room and one object (the real file has 5 walls and 
 
 Read it like this:
 
-- `wall-1` runs from (-5.457, -5.147) to (-7.312, 0.998): length
-  √(1.855² + 6.145²) = **6.42 m**, along the room's short side.
-- `room-1` is closed and lists 4 of the 5 walls: `wall-3` does not bound it.
-- `object-1` stands in `room-1`. Its box is 0.5 × 2.7 m, turned by 0.293 rad (16.8°, the same
-  turn the model used to square the map). Its highest dot seen is **1.83 m** above the floor right
+- `wall-1` runs from (1.468, -3.271) to (-6.612, -3.031): length
+  √(8.080² + 0.240²) = **8.08 m**, along the room's long side.
+- `room-1` is closed and lists all 4 walls.
+- `object-1` stands in `room-1`. Its box is 0.2 × 0.3 m, turned by 1.541 rad (88.3°, the same
+  turn the model used to square the map). Its highest dot seen is **0.56 m** above the floor right
   under it. Its lowest is 0.30 m: the start of the band.
 
 ### The top level

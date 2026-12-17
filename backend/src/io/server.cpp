@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 #include <crow.h>
@@ -53,6 +54,14 @@ Json report_json(const ModelReport& r) {
             {"rooms", r.rooms},
             {"objects", r.objects},
             {"duration_ms", r.duration_ms}};
+}
+
+std::string bearer_token(const crow::request& request) {
+    constexpr std::string_view kScheme = "Bearer ";
+    const std::string& header = request.get_header_value("Authorization");
+    if (header.rfind(kScheme, 0) != 0) return "";
+
+    return header.substr(kScheme.size());
 }
 
 const Connector* find_connector(const std::string& id) {
@@ -113,6 +122,8 @@ void WebServer::run(std::uint16_t port) {
 
     CROW_ROUTE(app, "/api/settings")
         .methods(crow::HTTPMethod::Put)([this](const crow::request& req) {
+            if (!is_authorized(bearer_token(req))) return error_response(401, "bad token");
+
             const std::lock_guard<std::mutex> lock(settings_mutex_);
             try {
                 const ModelSettings next = apply_settings(worker_.settings(), req.body);
@@ -304,7 +315,7 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
         if (hello.at("protocol").get<int>() != kIngestProtocol) {
             throw std::invalid_argument("unsupported protocol");
         }
-        if (!ingest_token_.empty() && hello.value("token", "") != ingest_token_) {
+        if (!is_authorized(hello.value("token", ""))) {
             throw std::invalid_argument("bad token");
         }
         const auto frame_id = hello.at("frame_id").get<std::string>();
@@ -356,6 +367,11 @@ void WebServer::ingest_frame(Connection& conn, const std::string& bytes) {
             store_.put_poses(h.run_id, frame.poses);
             break;
     }
+}
+
+// offline mode may run without a token: there is no robot to protect, so settings stay open
+bool WebServer::is_authorized(const std::string& presented_token) const {
+    return ingest_token_.empty() || tokens_match(ingest_token_, presented_token);
 }
 
 }  // namespace vcortex

@@ -58,4 +58,22 @@ TEST_CASE("a frame id is refused when empty or holding a control character") {
     CHECK_FALSE(is_valid_frame_id("map\x7F"));
 }
 
+TEST_CASE("a token needs 32 or more letters and digits") {
+    const std::string thirty_two_characters = "3f9c2a7e5b1d48e6a0c4f7b2d9e1a835";
+
+    CHECK(is_valid_token(thirty_two_characters));
+    CHECK_FALSE(is_valid_token(thirty_two_characters.substr(1)));
+    CHECK_FALSE(is_valid_token(""));
+    CHECK_FALSE(is_valid_token(thirty_two_characters + "\""));
+}
+
+TEST_CASE("tokens match only when every character is equal") {
+    const std::string expected = "3f9c2a7e5b1d48e6a0c4f7b2d9e1a835";
+
+    CHECK(tokens_match(expected, expected));
+    CHECK_FALSE(tokens_match(expected, "3f9c2a7e5b1d48e6a0c4f7b2d9e1a836"));
+    CHECK_FALSE(tokens_match(expected, expected.substr(1)));
+    CHECK_FALSE(tokens_match(expected, ""));
+}
+
 }  // namespace vcortex

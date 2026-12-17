@@ -24,8 +24,8 @@ namespace vcortex {
 class WebServer {
 public:
     /// Creates the server. With offline_source set (the saved map's name), /ingest refuses every
-    /// source; without it, a source with a valid hello replaces the one before. An empty
-    /// ingest_token skips the token check.
+    /// source; without it, a source with a valid hello replaces the one before. The token guards
+    /// /ingest and PUT /api/settings; an empty one, allowed only offline, leaves them open.
     WebServer(MapStore& store, const Config& config, std::optional<std::string> offline_source,
               std::string ingest_token);
 
@@ -72,6 +72,9 @@ private:
     void ingest_hello(Connection& conn, const std::string& text);
     /// Applies a map, delta or poses frame to the store and forwards it to the point cloud viewers.
     void ingest_frame(Connection& conn, const std::string& bytes);
+
+    /// Returns true if the presented token equals the server's, or the server has none.
+    bool is_authorized(const std::string& presented_token) const;
 
     MapStore& store_;
     const std::optional<std::string> offline_source_;

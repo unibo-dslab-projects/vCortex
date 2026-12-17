@@ -13,6 +13,7 @@
 #include "vcortex/io/offline.hpp"
 #include "vcortex/io/server.hpp"
 #include "vcortex/io/store.hpp"
+#include "vcortex/protocol/ingest.hpp"
 
 namespace {
 
@@ -40,8 +41,15 @@ int serve(std::uint16_t port, const std::optional<std::filesystem::path>& config
 
     std::optional<std::string> offline_source;
     if (map_file) offline_source = map_file->filename().string();
-    const char* token = std::getenv("VCORTEX_INGEST_TOKEN");
-    WebServer server(store, config, std::move(offline_source), token ? token : "");
+    const char* token_variable = std::getenv("VCORTEX_INGEST_TOKEN");
+    const std::string token = token_variable ? token_variable : "";
+    if (!map_file && !is_valid_token(token)) {
+        std::cerr << "vcortex: set VCORTEX_INGEST_TOKEN to " << kMinTokenLength
+                  << " or more letters and digits\n";
+        return EXIT_FAILURE;
+    }
+
+    WebServer server(store, config, std::move(offline_source), token);
     server.run(port);
     return EXIT_SUCCESS;
 }

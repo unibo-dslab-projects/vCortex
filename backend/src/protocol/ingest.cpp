@@ -1,6 +1,7 @@
 #include "vcortex/protocol/ingest.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
@@ -30,6 +31,25 @@ bool is_valid_frame_id(const std::string& frame_id) {
         return character < 0x20 || character == 0x7F;
     };
     return !frame_id.empty() && std::none_of(frame_id.begin(), frame_id.end(), is_control);
+}
+
+bool is_valid_token(const std::string& token) {
+    const auto is_letter_or_digit = [](unsigned char character) {
+        return std::isalnum(character) != 0;
+    };
+    return token.size() >= kMinTokenLength &&
+           std::all_of(token.begin(), token.end(), is_letter_or_digit);
+}
+
+bool tokens_match(const std::string& expected, const std::string& presented) {
+    if (expected.size() != presented.size()) return false;
+
+    unsigned char difference = 0;
+    for (std::size_t index = 0; index < expected.size(); ++index) {
+        difference |= static_cast<unsigned char>(expected[index] ^ presented[index]);
+    }
+
+    return difference == 0;
 }
 
 IngestFrame decode_frame(const std::string& bytes) {

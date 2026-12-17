@@ -20,6 +20,8 @@ inline constexpr std::size_t kFrameHeaderSize = 16;
 inline constexpr double kMinVoxelSizeMetres = 1e-4;
 inline constexpr double kMaxVoxelSizeMetres = 1.0;
 
+inline constexpr std::size_t kMinTokenLength = 32;
+
 enum class FrameKind : std::uint8_t {
     Map = 1,    // every voxel; seq = last delta included
     Delta = 2,  // new and updated voxels; replace by key; seq = this delta
@@ -66,6 +68,14 @@ bool is_valid_voxel_size(double voxel_size_metres);
 
 // not empty, no control characters: the name goes into the ply header, where a newline ends it
 bool is_valid_frame_id(const std::string& frame_id);
+
+// kMinTokenLength or more letters and digits: the bridge writes the token into its json hello
+// unescaped, so a quote or a backslash would break it
+bool is_valid_token(const std::string& token);
+
+// compares every character whatever the first mismatch, so the reply time does not reveal how
+// much of a guess was right
+bool tokens_match(const std::string& expected, const std::string& presented);
 
 // throws std::invalid_argument on a short frame, an unknown kind, a wrong size, or a point or
 // pose that is not finite

@@ -54,7 +54,7 @@ The first message must be a hello. Anything else closes the connection.
 |---|---|---|
 | `type` | yes | Always `"hello"` |
 | `protocol` | yes | Must be `2`. Another number is refused |
-| `token` | only if the backend has one | Must equal `VCORTEX_INGEST_TOKEN` |
+| `token` | yes | Must equal `VCORTEX_INGEST_TOKEN` |
 | `frame_id` | yes | Name of the map frame. Not empty, no control characters (like a new line) |
 | `voxel_size` | yes | Side of one cube, in metres. From 0.0001 to 1 |
 | `source` | no | A name, shown in the status answer |
@@ -186,8 +186,12 @@ connection opens.
 `PUT` takes a JSON object with **any of the settings** (see [Settings](settings.qd)). Keys you
 leave out keep their value. The reply always has the two fields above.
 
+`PUT` needs the token in a header: `Authorization: Bearer <VCORTEX_INGEST_TOKEN>`. `GET` needs
+none.
+
 | Body | Answer |
 |---|---|
+| no header, or a wrong token | 401 `{"error":"bad token"}` |
 | `{"wall_height":3.1}` | 200 `{"wall_height":3.1,"wall_height_source":"user"}` |
 | `{"wall_height":9}` | 400 `{"error":"wall_height must be in (1.5, 6) (got 9)"}` |
 | `{"walls":{"colour":1}}` | 400 `{"error":"walls.colour is not a setting"}` |

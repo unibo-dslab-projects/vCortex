@@ -7,7 +7,7 @@ services:
     ports:
       - "9002:9002" # the robot's bridge connects to /ingest here
     environment:
-      VCORTEX_INGEST_TOKEN: ${VCORTEX_INGEST_TOKEN:-} # empty: no token check
+      VCORTEX_INGEST_TOKEN: ${VCORTEX_INGEST_TOKEN:?set it in .env, see .env.example}
     volumes:
       - ./data:/data:ro,Z # saved maps for offline mode; Z relabels for SELinux (Fedora)
     command: ["--port", "9002", "--config", "/app/config/model.json"]

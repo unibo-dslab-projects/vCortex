@@ -41,18 +41,20 @@ Then open **<http://localhost:8081>**.
 ### What it is
 
 `.env` is a small text file next to `compose.yaml`. It holds **one setting**: the
-**ingest token**, a password the robot must give before vCortex accepts its map.
+**ingest token**, a password the robot must give before vCortex accepts its map. The browser
+gives the same password to change a setting.
 
 | File | In git? | What it is |
 |---|---|---|
-| `.env.example` | yes | The **template**. It lists the setting, empty, with a comment |
+| `.env.example` | yes | The **template**. It lists the setting, empty, with a comment on what to put |
 | `.env` | **no** (`.gitignore` skips it) | **Your copy**, with your real value |
 
 The template, as it is in the repository:
 
 ```sh
 # copy to .env; compose reads it automatically
-# shared secret the robot bridge sends in its hello; empty: no check
+# shared secret: the robot sends it in its hello, the browser to change settings
+# required, 32 or more letters and digits, e.g. from `openssl rand -hex 16`
 VCORTEX_INGEST_TOKEN=
 ```
 
@@ -62,7 +64,8 @@ VCORTEX_INGEST_TOKEN=
   [protocol](protocol.qd).
 - Only **one source** feeds it at a time, and a newer one **replaces** the old one.
 - So on a shared Wi-Fi, a second robot or a forgotten test script could take over the survey.
-- The token stops that: a source with the wrong token is turned away.
+- Anyone on the same network could also change the settings from a browser.
+- The token stops both: a source or a browser with the wrong token is turned away.
 
 The value is kept out of git so it never ends up in a public repository.
 
@@ -85,8 +88,9 @@ The value is kept out of git so it never ends up in a public repository.
 
 | `VCORTEX_INGEST_TOKEN` | What happens |
 |---|---|
-| empty (the default) | **No check.** Any source is accepted. Fine at home or on your own network |
-| a value | Only a source that sends **the same value** is accepted |
+| empty (the default) | **The backend does not start.** `docker compose up` stops with `set it in .env, see .env.example` |
+| fewer than 32 characters, or a sign that is not a letter or a digit | **The backend does not start.** It prints `set VCORTEX_INGEST_TOKEN to 32 or more letters and digits` |
+| 32 or more letters and digits | Only a source, or a browser, that sends **the same value** is accepted |
 
 **Example.** Make a random value and write it in `.env`:
 
@@ -104,15 +108,18 @@ Then give **the same value** to the robot (see section 4).
 
 - **A change needs a restart.** Run `docker compose up` again; compose sees the new value and
   restarts the backend.
-- **No `.env` at all** works too: the token is then empty, so there is no check. The `cp` step
-  is only needed to set a token.
+- **No `.env` at all** stops compose: the token is required. Only offline mode (`--map`, see
+  section 3) runs without one, because it takes no map from a source.
 - **Without compose, `.env` is not read.** When you run the backend by hand, set the variable
   yourself: `env VCORTEX_INGEST_TOKEN=3f9c… build/vcortex`.
-- **Use letters and digits only.** The robot's bridge writes the token into its hello as it is, so
-  a quote `"` or a backslash `\` breaks the message. A hex value like the one above is safe.
+- **Letters and digits only.** The robot's bridge writes the token into its hello as it is, so
+  a quote `"` or a backslash `\` would break the message. The backend refuses such a token at
+  start. A hex value like the one above is safe.
 - **It is a lock against mistakes, not strong security.** The token travels as plain text over
   the network (`ws://`, not encrypted). Anyone who can read the Wi-Fi traffic can read it.
-- The token guards **only** `/ingest`. The browser routes (`/api`, `/ws`) have no password.
+- The token guards `/ingest` and **changing a setting** (`PUT /api/settings`). The first time you
+  change a setting, the browser asks for the token and keeps it (in `localStorage`). Looking at the
+  map and the twin needs no token.
 
 ## 3. Offline mode: open a saved map
 
@@ -165,7 +172,7 @@ Five things must match between the robot and the laptop. If one is wrong, nothin
 |---|---|---|---|---|
 | 1 | **Address** | launch argument `backend_host` | the laptop's IP address | The laptop's IP, as the robot sees it |
 | 2 | **Port** | bridge parameter `backend_port`, default 9002 | `"9002:9002"` in `compose.yaml` | The same number. Leave both at 9002 |
-| 3 | **Token** | launch argument `ingest_token` | `VCORTEX_INGEST_TOKEN` in `.env` | Equal, or both empty |
+| 3 | **Token** | launch argument `ingest_token` | `VCORTEX_INGEST_TOKEN` in `.env` | Equal |
 | 4 | **Protocol version** | built into the bridge | built into the backend | Both `2` |
 | 5 | **Mode** | | backend started **without** `--map` | Live mode |
 
@@ -200,7 +207,7 @@ its hello, so the backend always uses the robot's values.
    - **`backend_host` turns the bridge on.** Left empty (the default), the bridge does not start
      at all, and the robot only maps for itself.
    - `ingest_token` can be left out: it then takes the robot's own `VCORTEX_INGEST_TOKEN`
-     variable, or empty if that is not set.
+     variable. If that is not set either, the backend answers `bad token`.
 
 5. **Walk.** The dots appear on the left within a second or so; the twin follows every 3 seconds.
 

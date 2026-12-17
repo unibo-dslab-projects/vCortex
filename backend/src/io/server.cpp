@@ -80,7 +80,7 @@ std::optional<crow::response> foreign_page_refusal(const crow::request& req) {
     return crow::response(403);
 }
 
-// refuse a non-browser request for the bridge
+// refuse a browser request for the bridge
 std::optional<crow::response> browser_refusal(const crow::request& req) {
     if (req.get_header_value("Origin").empty()) return std::nullopt;
 

@@ -99,6 +99,9 @@ What `twin-json` shows, from the twin's own fields:
 - The wall height input waits **half a second** after the last key, then sends one `PUT`. Each `PUT`
   makes the backend run the model again; this stops one run per key.
 - If the backend refuses the value, the message appears beside the input.
+- A `PUT` needs the token. The first one the backend refuses with **401** opens a box that asks
+  for it; the page keeps it in `localStorage` and sends the `PUT` again. A wrong or cancelled
+  token shows `bad token` beside the input, and the box comes back on the next change.
 
 ## Types
 

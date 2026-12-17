@@ -162,7 +162,7 @@ After a change to `backend/schema/twin.schema.json`, run `npm run generate-types
 
 Both run with a **read-only file system**, **no Linux capabilities**, `no-new-privileges` and
 `restart: unless-stopped`. The token comes from `.env` (copy `.env.example`):
-`VCORTEX_INGEST_TOKEN`. Empty means no check.
+`VCORTEX_INGEST_TOKEN`. It is required: compose stops without it.
 
 ```sh
 cp .env.example .env

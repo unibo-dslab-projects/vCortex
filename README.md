@@ -30,7 +30,7 @@ about Crow, files and threads.
 ## Run
 
 ```sh
-cp .env.example .env            # optional: set VCORTEX_INGEST_TOKEN
+cp .env.example .env            # then set VCORTEX_INGEST_TOKEN (required)
 docker compose up --build       # or: podman compose up --build
 ```
 

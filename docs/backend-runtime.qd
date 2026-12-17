@@ -32,8 +32,10 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 2. It reads the config file, if any. A wrong file stops the program with a message.
 3. With `--map`, it loads the map into the store, once.
 4. It reads the **ingest token** from the environment variable `VCORTEX_INGEST_TOKEN`. The token
-   is a shared password: a robot must send the same value before the backend takes its map. Empty
-   means no check. See [Usage](usage.qd) for how to set it.
+   is a shared password: a robot must send the same value before the backend takes its map, and a
+   browser before it changes a setting. In live mode the backend stops at once if the token is
+   empty, shorter than 32 characters, or holds a sign that is not a letter or a digit. Offline mode
+   needs none. See [Usage](usage.qd) for how to set it.
 5. The server starts the worker thread, then listens.
 6. `SIGINT` or `SIGTERM` stops the server cleanly; then the worker is stopped. So
    `docker stop` needs nothing special.

@@ -17,7 +17,7 @@ namespace {
 using Json = nlohmann::ordered_json;
 
 // major on a renamed or removed field, minor on a new optional one
-constexpr const char* kSchemaVersion = "0.2.0";
+constexpr const char* kSchemaVersion = "0.3.0";
 
 // millimetres: point-lio's noise is centimetres, more digits are noise
 // + 0.0 turns -0.0 into 0.0
@@ -88,8 +88,8 @@ Json level_json(const Level& level) {
                            {"center", xy(o.center)},
                            {"size", xy(o.size)},
                            {"yaw", o.yaw},
-                           {"bottom_z", mm(o.bottom_z)},
-                           {"top_z_seen", mm(o.top_z_seen)},
+                           {"bottom_height", mm(o.bottom_height)},
+                           {"top_height_seen", mm(o.top_height_seen)},
                            {"points", o.num_points}});
     }
     return {

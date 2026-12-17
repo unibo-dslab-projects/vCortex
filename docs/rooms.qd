@@ -30,8 +30,8 @@ sits in some rough room, so its walls are looked for. The walls then cut the fin
 6. **Final rooms.** Draw the walls on the grid, close the doors, and pour the water again. Where it
    stops is the room. If it runs off the edge of the map, a wall is missing: the room is **open**.
 
-**Example, real:** the room of the [Overview](introduction.qd), 260 robot positions. The free floor
-is 24 m², less than half of the 53 m² room, because furniture hides the rest. That is enough: the
+**Example, real:** the room of the [Overview](introduction.qd), 88 robot positions. The free floor
+is 34 m², about two thirds of the 49 m² room, because furniture hides the rest. That is enough: the
 wall step only needs a place inside the room to start from.
 
 The rest of this page gives each step in detail, with its numbers.
@@ -50,7 +50,7 @@ The rest of this page gives each step in detail, with its numbers.
 | **Grid** | A top view of the map cut into squares. One square, a **cell**, is 5 cm |
 | **Squared map** | The map turned so the walls run along the x and y axes (see the `yaw` in the report) |
 | **Floor plane** | The tilted plane the floor lies on. A **height** is always measured above it |
-| **Pose** | One place the robot stood. 260 of them in the real run below |
+| **Pose** | One place the robot stood. 88 of them in the real run below |
 | **Flood** (flood fill) | Like water poured on one cell: it spreads to the 4 cells next to it (up, down, left, right), again and again, until something stops it. Every cell it reaches gets the same number. The usual name of this method is **flood fill** |
 
 Cells are joined by their 4 sides, never by corners. Two areas that touch only at a corner stay
@@ -198,15 +198,15 @@ Area = (cells with a room number) × 0.05 × 0.05.
 
 ### Real numbers
 
-The room of the [Overview](introduction.qd), 260 poses:
+The room of the [Overview](introduction.qd), 88 poses:
 
 | | Value |
 |---|---|
 | Rooms found | 1 |
-| Free floor | 24.03 m² (9,610 cells) |
-| The room, walls to walls | about 8.4 × 6.4 m = 53 m² |
+| Free floor | 33.91 m² (13,562 cells) |
+| The room, walls to walls | about 8.0 × 6.1 m = 49 m² |
 
-The free floor is **less than half** of the room: furniture is left out, and so is floor the lidar
+The free floor is about **two thirds** of the room: furniture is left out, and so is floor the lidar
 never saw. That is enough for what comes next: the wall step only needs a place **inside** the room
 to walk out from.
 
@@ -276,11 +276,11 @@ Back in the model, an object gets a `room_id` when its centre lies inside the ou
 
 | | Value |
 |---|---|
-| Poses | 260 |
+| Poses | 88 |
 | Rooms | 1 (`room-1`), closed |
-| Outline, squared map | x from −6.60 to 1.75, y from −3.35 to 3.05: **8.35 × 6.40 m** |
+| Outline, squared map | x from −3.15 to 2.90, y from −1.50 to 6.45: **6.05 × 7.95 m** |
 | Walls around it | all 4: `wall-1` to `wall-4` |
-| Objects in it | 19 of 19 |
+| Objects in it | 38 of 38 |
 
 ## The settings of this chapter
 

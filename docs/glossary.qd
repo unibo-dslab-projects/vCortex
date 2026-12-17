@@ -74,7 +74,7 @@ the program and its algorithm.
 |---|---|---|
 | **Stray dots** | strays, outliers | Lonely dots far from the others, usually noise. |
 | **Floor plane** | | The flat, maybe tilted, surface the floor lies on. |
-| **Tilt** | | How much the floor plane leans, in degrees. |
+| **Tilt** | | How much the floor plane leans in the map, in degrees. The real floor is level: the lean comes from the map, not from the building. |
 | **Yaw** | turn, angle of the map | How far the map is turned around the up axis. |
 | **Squared map** | aligned map | The map turned by its yaw so the walls run along the x and y axes. |
 | **Grid** | top view | The map seen from above and cut into squares of 5 cm on each side, called **cells**. |

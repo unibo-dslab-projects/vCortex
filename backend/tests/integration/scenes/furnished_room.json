@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "run_id": 0,
   "seq": 0,
   "frame": {
@@ -121,8 +121,8 @@
             0.75
           ],
           "yaw": 0.0,
-          "bottom_z": 0.75,
-          "top_z_seen": 0.75,
+          "bottom_height": 0.745,
+          "top_height_seen": 0.745,
           "points": 1860
         },
         {
@@ -138,8 +138,8 @@
             0.35
           ],
           "yaw": 0.0,
-          "bottom_z": 0.75,
-          "top_z_seen": 0.75,
+          "bottom_height": 0.745,
+          "top_height_seen": 0.745,
           "points": 420
         }
       ]

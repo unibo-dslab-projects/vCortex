@@ -54,10 +54,26 @@ TEST_CASE("two desks apart are two objects, ids from west to east") {
     CHECK(is_near(objects[0].center.y(), 0.3));
     CHECK(is_near(objects[0].size.x(), 0.8));
     CHECK(is_near(objects[0].size.y(), 0.6));
-    CHECK(objects[0].bottom_z == doctest::Approx(0.4));
-    CHECK(objects[0].top_z_seen == doctest::Approx(0.75));
+    CHECK(objects[0].bottom_height == doctest::Approx(0.4));
+    CHECK(objects[0].top_height_seen == doctest::Approx(0.75));
     CHECK(objects[0].num_points == points.size() / 2);
     CHECK(is_near(objects[1].center.x(), 3.4));
+}
+
+TEST_CASE("a desk on a tilted floor gets its heights above the floor under it") {
+    // the floor rises 5 cm per metre eastwards, so the desk's map z grows by 4 cm across it
+    const Plane tilted_floor{0.05, 0.0, 0.0};
+    std::vector<LidarPoint> points;
+    add_block(points, 2.0F, 0.0F, 2.8F, 0.6F, kDeskHeights);
+    for (LidarPoint& point : points) {
+        point.position.z() += static_cast<float>(tilted_floor.a * point.position.x());
+    }
+
+    const std::vector<Object> objects = find_objects(points, tilted_floor, ObjectParams{});
+
+    REQUIRE(objects.size() == 1);
+    CHECK(objects[0].bottom_height == doctest::Approx(0.4));
+    CHECK(objects[0].top_height_seen == doctest::Approx(0.75));
 }
 
 TEST_CASE("a speck with fewer than cluster_min_points points is not an object") {

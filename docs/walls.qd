@@ -18,7 +18,7 @@ wall and a wardrobe both look like "a flat, upright surface" (see [Challenges](c
    go to the [Objects](objects.qd) step.
 
 **Example, real:** the room of the [Overview](introduction.qd) gives **4 walls** around one room
-of about 8.4 × 6.4 m.
+of about 7.95 × 6.05 m. A tape measure says 7.90 × 6.00 m.
 
 The rest of this page gives each step in detail, with its numbers.
 
@@ -281,23 +281,25 @@ Each dot in the band (from `candidates.band_lo` = 30 cm to the wall height minus
 
 ## Real numbers
 
-The room of the [Overview](introduction.qd). The map was turned by 16.8°. These are the walls in
+The room of the [Overview](introduction.qd). The map was turned by 88.3°. These are the walls in
 the **squared** map, worked back from the twin file (centre lines, in metres).
 
 | Wall | Constant | Runs from … to | Length | Dots |
 |---|---|---|---|---|
-| `wall-1` | x = −6.68 | y = −3.42 to 3.12 | 6.55 m | 761 |
-| `wall-2` | x = 1.84 | y = −3.43 to 3.12 | 6.55 m | 1,392 |
-| `wall-3` | y = −3.42 | x = −6.68 to 1.84 | 8.52 m | 1,533 |
-| `wall-4` | y = 3.12 | x = −6.68 to 1.84 | 8.52 m | 1,511 |
+| `wall-1` | x = −3.23 | y = −1.56 to 6.52 | 8.08 m | 1,800 |
+| `wall-2` | x = 2.98 | y = −1.56 to 6.52 | 8.08 m | 1,714 |
+| `wall-3` | y = −1.56 | x = −3.23 to 2.98 | 6.21 m | 1,206 |
+| `wall-4` | y = 6.52 | x = −3.23 to 2.98 | 6.21 m | 1,227 |
 
 - **1 room, 4 outline sides**: one side per way out, as the report says.
 - **Walls 1 and 2 are constant x**, walls 3 and 4 constant y: the naming rule of B4.
-- **Corners are snapped (B3)**: the ends of `wall-1` are at y = −3.42 and 3.12, exactly the centre
+- **Corners are snapped (B3)**: the ends of `wall-1` are at y = −1.56 and 6.52, exactly the centre
   lines of `wall-3` and `wall-4`.
 - **Thickness is 0.10 m for all four.** That is the default, not a measure: each wall is seen from
-  one room only (B1). Working back, the inner faces lie at x = −6.63 and 1.79, y = −3.37 and 3.07.
-- **5,197 dots** belong to walls. **71,262** dots went on as furniture, into the 19 objects.
+  one room only (B1). Working back, the inner faces lie at x = −3.18 and 2.93, y = −1.51 and 6.47:
+  a room of 6.11 × 7.98 m between the faces, against 6.00 × 7.90 m with a tape.
+- **5,947 dots** belong to walls. The other dots of the band inside the room are furniture;
+  19,701 of them end up in the 38 objects.
 
 ## The settings of this chapter
 

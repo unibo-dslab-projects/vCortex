@@ -102,8 +102,8 @@
         "center",
         "size",
         "yaw",
-        "bottom_z",
-        "top_z_seen",
+        "bottom_height",
+        "top_height_seen",
         "points"
       ],
       "additionalProperties": false,
@@ -117,10 +117,13 @@
           "description": "Box sides, metres, along the object's own axes after turning by yaw."
         },
         "yaw": { "type": "number", "description": "Radians, counter-clockwise from x." },
-        "bottom_z": { "type": "number" },
-        "top_z_seen": {
+        "bottom_height": {
           "type": "number",
-          "description": "Highest point seen. A sensor may not see the top, so the real top may be higher."
+          "description": "Lowest point seen, metres above the floor under the object."
+        },
+        "top_height_seen": {
+          "type": "number",
+          "description": "Highest point seen, metres above the floor under the object. A sensor may not see the top, so the real top may be higher."
         },
         "points": { "type": "integer", "minimum": 0 }
       }

@@ -63,9 +63,9 @@ LINE       <- it is a line
 8          <- "layer"
 WALLS      <- this layer
 10         <- "start x"
--5.450
+1.466
 20         <- "start y"
--5.223
+-3.321
 ...
 ```
 
@@ -96,19 +96,19 @@ PLY is a simple format for point clouds. Here it is **binary**, little-endian.
 ply
 format binary_little_endian 1.0
 comment frame_id camera_init
-element vertex 186427
+element vertex 108335
 property float x
 property float y
 property float z
 end_header
-<186427 × 12 bytes: x y z as float32>
+<108335 × 12 bytes: x y z as float32>
 ```
 
 - Only `x`, `y`, `z`. Brightness is left out: it is too noisy to show, and leaving it out keeps
   **12 bytes** per dot instead of 16.
 - The file holds the **cleaned** dots (after dropping strays), in the robot's map frame.
-- **Example, real.** The room of the [Overview](introduction.qd): 186,427 dots × 12 bytes =
-  2,237,124 bytes, plus the header.
+- **Example, real.** The room of the [Overview](introduction.qd): 108,335 dots × 12 bytes =
+  1,300,020 bytes, plus the header.
 
 ## Add a new format
 

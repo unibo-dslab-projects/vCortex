@@ -10,6 +10,7 @@
 
 #include "vcortex/connectors/connector.hpp"
 #include "vcortex/protocol/ingest.hpp"
+#include "vcortex/protocol/origin.hpp"
 #include "vcortex/protocol/raw_frame.hpp"
 
 namespace vcortex {
@@ -69,6 +70,34 @@ const Connector* find_connector(const std::string& id) {
         if (c.id == id) return &c;
     }
     return nullptr;
+}
+
+// browsers always send Origin: a page loaded from another site gets 403
+std::optional<crow::response> foreign_page_refusal(const crow::request& req) {
+    if (is_same_origin(req.get_header_value("Origin"), req.get_header_value("Host")))
+        return std::nullopt;
+
+    return crow::response(403);
+}
+
+// refuse a non-browser request for the bridge
+std::optional<crow::response> browser_refusal(const crow::request& req) {
+    if (req.get_header_value("Origin").empty()) return std::nullopt;
+
+    return crow::response(403);
+}
+
+void accept_twin_viewer(const crow::request& req, std::optional<crow::response>& res, void** data) {
+    res = foreign_page_refusal(req);
+    if (res) return;
+
+    const char* format = req.url_params.get("format");
+    const Connector* connector = format ? find_connector(format) : nullptr;
+    if (connector == nullptr) {
+        res = crow::response(404);
+        return;
+    }
+    *data = const_cast<Connector*>(connector);
 }
 
 void send_output(crow::websocket::connection& conn, const Connector& connector,
@@ -174,24 +203,22 @@ void WebServer::run(std::uint16_t port) {
     });
 
     CROW_WEBSOCKET_ROUTE(app, "/ws/raw")
+        .onaccept([](const crow::request& req, std::optional<crow::response>& res, void**) {
+            res = foreign_page_refusal(req);
+        })
         .onopen([this](Connection& conn) { raw_open(conn); })
         .onclose([this](Connection& conn, const std::string&, std::uint16_t) { raw_close(conn); });
 
     CROW_WEBSOCKET_ROUTE(app, "/ws/twin")
-        .onaccept([](const crow::request& req, std::optional<crow::response>& res, void** data) {
-            const char* format = req.url_params.get("format");
-            const Connector* connector = format ? find_connector(format) : nullptr;
-            if (connector == nullptr) {
-                res = crow::response(404);
-                return;
-            }
-            *data = const_cast<Connector*>(connector);
-        })
+        .onaccept(accept_twin_viewer)
         .onopen([this](Connection& conn) { twin_open(conn); })
         .onclose([this](Connection& conn, const std::string&, std::uint16_t) { twin_close(conn); });
 
     CROW_WEBSOCKET_ROUTE(app, "/ingest")
         .max_payload(kMaxIngestFrame)
+        .onaccept([](const crow::request& req, std::optional<crow::response>& res, void**) {
+            res = browser_refusal(req);
+        })
         .onopen([this](Connection& conn) { ingest_open(conn); })
         .onmessage([this](Connection& conn, const std::string& data, bool is_binary) {
             ingest_message(conn, data, is_binary);

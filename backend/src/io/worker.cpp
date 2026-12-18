@@ -46,12 +46,9 @@ void ModelWorker::rerun() {
 
 std::shared_ptr<const ModelOutput> ModelWorker::latest() const {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return latest_;
-}
+    if (!latest_ || !state_.is_current(latest_->generation)) return nullptr;
 
-void ModelWorker::clear() {
-    const std::lock_guard<std::mutex> lock(mutex_);
-    latest_.reset();
+    return latest_;
 }
 
 // checks once before the first wait, so offline mode has a model at start, not after a period
@@ -91,8 +88,6 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         std::shared_ptr<const ModelOutput> done = std::move(out);
         {
             const std::lock_guard<std::mutex> lock(mutex_);
-            // under mutex_: clear() after a new source cannot slip between the check and the set
-            if (!state_.is_current(generation)) return;
             latest_ = done;
         }
         if (on_output_) on_output_(done);

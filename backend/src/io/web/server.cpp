@@ -338,7 +338,6 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
     // the next one would lock every source out until a restart
     if (ingest_ != nullptr) ingest_->close("replaced by a newer source", kCloseTryLater);
     ingest_ = &conn;
-    worker_.clear();
     // an empty message means "no twin yet": viewers drop the old source's twin
     for (const auto& [format, viewers] : twin_) {
         for (Connection* viewer : viewers) viewer->send_text("");

@@ -50,13 +50,9 @@ public:
     /// Runs the model again on the same map at once, e.g. after new settings.
     void rerun();
 
-    /// Returns the last output, shared and not copied, so a download and a broadcast read the same
-    /// bytes.
+    /// Returns the last output of the current source, shared and not copied, so a download and a
+    /// broadcast read the same bytes; nothing before the first run or once a new source began.
     std::shared_ptr<const ModelOutput> latest() const;
-
-    /// Forgets the last output; call it after AppState::begin_source, so a run still working on
-    /// the old map is dropped too.
-    void clear();
 
 private:
     /// Runs the model once at start, then again on each period or wake-up, until stop.

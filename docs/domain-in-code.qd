@@ -19,7 +19,7 @@ domain, the type that holds it, the step that makes it, and the file the twin is
 | Wall | `Wall` | `building.hpp` | `model/wall/walls` |
 | Room | `Room` | `building.hpp` | `model/rooms` |
 | Object | `Object` | `building.hpp` | `model/object/objects` |
-| Wall height, and where it came from | `Level::wall_height` and `HeightSource` (`Default` or `User`) | `building.hpp`, `settings.hpp` | `model/model`, from the settings |
+| Wall height, and where it came from | `Level::wall_height` and `HeightSource` (`Default` or `User`) | `building.hpp` | `model/model`, from the settings |
 
 ## What the types keep
 

@@ -55,7 +55,7 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 
 | Folder | Layer | What it holds |
 |---|---|---|
-| `entities/` | Entities | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far; the model settings. |
+| `entities/` | Entities | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far. |
 | `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `io/formats/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
@@ -81,6 +81,7 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 | `rooms` | Builds each room and the walls around it. |
 | `object/` | Groups the leftover dots into objects and fits a box around each. |
 | `median` | A small helper: the middle value of a list. |
+| `settings` | The model's parameters, and the range each one must lie in. |
 | `model` | Runs all the steps in order and reports what each one found. |
 
 ### The other backend folders

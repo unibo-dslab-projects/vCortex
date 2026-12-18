@@ -58,7 +58,7 @@ add_library(vcortex_core STATIC
   src/model/geometry/points.cpp
   src/model/geometry/vectors.cpp
   src/model/geometry/grids.cpp
-  src/entities/settings.cpp
+  src/model/settings.cpp
   src/model/clean.cpp
   src/model/floor/floor.cpp
   src/model/align.cpp

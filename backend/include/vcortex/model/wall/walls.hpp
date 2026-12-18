@@ -4,8 +4,8 @@
 
 #include "vcortex/entities/building.hpp"
 #include "vcortex/entities/lidar_point.hpp"
-#include "vcortex/entities/settings.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/settings.hpp"
 #include "vcortex/model/wall/outline.hpp"
 
 namespace vcortex {

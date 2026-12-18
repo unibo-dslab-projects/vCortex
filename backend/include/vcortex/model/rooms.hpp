@@ -5,6 +5,7 @@
 #include "vcortex/entities/building.hpp"
 #include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/grid.hpp"
+#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 

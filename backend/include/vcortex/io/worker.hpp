@@ -10,9 +10,9 @@
 #include <string>
 #include <thread>
 
-#include "vcortex/entities/settings.hpp"
 #include "vcortex/io/store.hpp"
 #include "vcortex/model/model.hpp"
+#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 

@@ -4,9 +4,9 @@
 #include <vector>
 
 #include "vcortex/entities/building.hpp"
-#include "vcortex/entities/settings.hpp"
 #include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 

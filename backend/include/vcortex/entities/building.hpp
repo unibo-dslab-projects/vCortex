@@ -8,9 +8,10 @@
 
 #include <Eigen/Core>
 
-#include "vcortex/entities/settings.hpp"
-
 namespace vcortex {
+
+/// Who set a level's wall height: the default value, or a person.
+enum class HeightSource { Default, User };
 
 // mirrors schema/twin.schema.json; ifc (open bim standard) names
 

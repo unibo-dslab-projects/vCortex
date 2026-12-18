@@ -3,7 +3,7 @@
 #include <optional>
 #include <vector>
 
-#include "vcortex/entities/settings.hpp"
+#include "vcortex/model/settings.hpp"
 #include "vcortex/model/wall/outline.hpp"
 
 /// Steps of find_room_outlines, open to the tests: each takes plain numbers, so a case is a few

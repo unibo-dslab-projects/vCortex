@@ -4,11 +4,11 @@
 #include <optional>
 #include <string>
 
+#include "vcortex/entities/building.hpp"
+
 namespace vcortex {
 
 // start values for map_builder's 5 cm voxel maps, untuned; config/model.json overrides
-
-enum class HeightSource { Default, User };
 
 struct CandidateParams {
     double band_lo = 0.30;          // metres above the floor; cuts floor noise and skirting

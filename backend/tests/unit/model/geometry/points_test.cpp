@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "vcortex/geometry/points.hpp"
+#include "vcortex/model/geometry/points.hpp"
 
 namespace vcortex {
 

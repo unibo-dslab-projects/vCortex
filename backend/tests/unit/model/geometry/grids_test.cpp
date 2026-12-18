@@ -5,7 +5,7 @@
 
 #include <Eigen/Core>
 
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 namespace vcortex {
 namespace {

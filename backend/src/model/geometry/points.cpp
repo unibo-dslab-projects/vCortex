@@ -1,4 +1,4 @@
-#include "vcortex/geometry/points.hpp"
+#include "vcortex/model/geometry/points.hpp"
 
 #include <stdexcept>
 

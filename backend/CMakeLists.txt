@@ -55,9 +55,9 @@ target_compile_options(vcortex_warnings INTERFACE
 # --- vcortex_core: entities, model, connectors, protocol; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
-  src/geometry/points.cpp
-  src/geometry/vectors.cpp
-  src/geometry/grids.cpp
+  src/model/geometry/points.cpp
+  src/model/geometry/vectors.cpp
+  src/model/geometry/grids.cpp
   src/entities/settings.cpp
   src/model/clean.cpp
   src/model/floor/floor.cpp
@@ -131,9 +131,9 @@ if(BUILD_TESTING)
     tests/unit/model/rooms_test.cpp
     tests/unit/model/object/labels_test.cpp
     tests/unit/io/config_test.cpp
-    tests/unit/geometry/vectors_test.cpp
-    tests/unit/geometry/points_test.cpp
-    tests/unit/geometry/grids_test.cpp
+    tests/unit/model/geometry/vectors_test.cpp
+    tests/unit/model/geometry/points_test.cpp
+    tests/unit/model/geometry/grids_test.cpp
     tests/unit/entities/snapshot_test.cpp
     tests/unit/model/median_test.cpp
     tests/unit/model/clean_test.cpp

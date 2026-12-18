@@ -4,7 +4,7 @@
 
 #include <Eigen/Core>
 
-#include "vcortex/geometry/vectors.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 
 namespace vcortex {
 namespace {

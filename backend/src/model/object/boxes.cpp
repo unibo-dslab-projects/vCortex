@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 #include "vcortex/model/object/labels.hpp"
 
 namespace vcortex {

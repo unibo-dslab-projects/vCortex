@@ -8,7 +8,7 @@
 #include <optional>
 #include <utility>
 
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 #include "vcortex/model/median.hpp"
 #include "vcortex/model/wall/outline_detail.hpp"
 

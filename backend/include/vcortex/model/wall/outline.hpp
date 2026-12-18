@@ -4,8 +4,8 @@
 #include <vector>
 
 #include "vcortex/entities/settings.hpp"
-#include "vcortex/geometry/vectors.hpp"
 #include "vcortex/model/floor/free_space.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 #include "vcortex/model/grid.hpp"
 
 namespace vcortex {

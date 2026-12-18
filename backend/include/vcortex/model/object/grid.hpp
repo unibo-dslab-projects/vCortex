@@ -5,8 +5,8 @@
 #include <vector>
 
 #include "vcortex/entities/lidar_point.hpp"
-#include "vcortex/geometry/grids.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 namespace vcortex {
 

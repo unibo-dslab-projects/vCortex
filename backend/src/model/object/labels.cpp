@@ -8,7 +8,7 @@
 #include <queue>
 #include <vector>
 
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 namespace vcortex {
 

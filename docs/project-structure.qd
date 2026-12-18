@@ -44,7 +44,7 @@ the model knows nothing about the network, files or threads, and can be tested o
         IO --> P["protocol: messages on the wire"]
         C --> M["model: from dots to a twin"]
         IO --> M
-        M --> G["geometry: small shared helpers"]
+        M --> G["model/geometry: small shared helpers"]
         M --> D["entities: the twin's parts"]
         G --> D
         C --> D
@@ -56,7 +56,7 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 | Folder | Layer | What it holds |
 |---|---|---|
 | `entities/` | Entities | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far; the model settings. |
-| `geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
+| `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `connectors/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
 | `protocol/` | Messages | The byte layout of what a robot sends in, and of the dots sent to the browser. |

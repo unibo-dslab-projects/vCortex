@@ -1,4 +1,4 @@
-#include "vcortex/geometry/vectors.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 
 #include <cstddef>
 

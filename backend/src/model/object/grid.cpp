@@ -8,8 +8,8 @@
 #include <string>
 #include <vector>
 
-#include "vcortex/geometry/grids.hpp"
-#include "vcortex/geometry/points.hpp"
+#include "vcortex/model/geometry/grids.hpp"
+#include "vcortex/model/geometry/points.hpp"
 
 namespace vcortex {
 

@@ -10,7 +10,7 @@
 
 #include <Eigen/Geometry>
 
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 #include "vcortex/model/object/boxes.hpp"
 #include "vcortex/model/object/grid.hpp"
 #include "vcortex/model/object/labels.hpp"

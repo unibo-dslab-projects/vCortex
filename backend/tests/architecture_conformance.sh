@@ -4,14 +4,24 @@
 cd "$(dirname "$0")/.." || exit 1
 status=0
 
+# check <folder> <banned includes> [allowed includes]: allowed wins over banned
+check() {
+    # a ../ path would hide which folder is used
+    banned="[^\">]*\.\./${2:+|$2}"
+    found=$(grep -rnE "^[[:space:]]*#[[:space:]]*include[[:space:]]*[<\"]($banned)" "$1")
+    [ -n "$3" ] && found=$(printf '%s\n' "$found" | grep -vE "[<\"]($3)")
+    [ -z "$found" ] && return
+    printf '%s\n' "$found"
+    status=1
+}
+
 for folder in include/vcortex/*/ src/*/; do
     layer=$(basename "$folder")
     case $layer in
-        entities) banned='vcortex/(geometry|model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
-        geometry) banned='vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
+        entities) banned='vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
         model) banned='vcortex/(protocol|connectors|io)/|nlohmann/|crow|asio' ;;
-        protocol) banned='vcortex/(geometry|model|connectors|io)/|pcl/|crow|asio' ;;
-        connectors) banned='vcortex/(geometry|protocol|io)/|pcl/|crow|asio' ;;
+        protocol) banned='vcortex/(model|connectors|io)/|pcl/|crow|asio' ;;
+        connectors) banned='vcortex/(model/geometry|protocol|io)/|pcl/|crow|asio' ;;
         # io may include everything
         io) banned='' ;;
         *)
@@ -20,9 +30,13 @@ for folder in include/vcortex/*/ src/*/; do
             continue
             ;;
     esac
-    # a ../ path would hide which folder is used
-    banned="[^\">]*\.\./${banned:+|$banned}"
-    grep -rnE "^[[:space:]]*#[[:space:]]*include[[:space:]]*[<\"]($banned)" "$folder" && status=1
+    check "$folder" "$banned"
+done
+
+# folders inside a layer with stricter rules than the layer itself
+for root in include/vcortex src; do
+    check "$root/model/geometry" 'vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' \
+        'vcortex/model/geometry/'
 done
 
 [ "$status" -eq 0 ] && echo "layers are clean"

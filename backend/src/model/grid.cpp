@@ -1,5 +1,5 @@
 #include "vcortex/model/grid.hpp"
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 #include <cmath>
 #include <cstddef>

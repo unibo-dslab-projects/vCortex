@@ -7,10 +7,10 @@
 
 #include <Eigen/Geometry>
 
-#include "vcortex/geometry/vectors.hpp"
 #include "vcortex/model/align.hpp"
 #include "vcortex/model/clean.hpp"
 #include "vcortex/model/floor/free_space.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 #include "vcortex/model/grid.hpp"
 #include "vcortex/model/object/objects.hpp"
 #include "vcortex/model/rooms.hpp"

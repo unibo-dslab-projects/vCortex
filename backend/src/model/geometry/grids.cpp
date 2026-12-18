@@ -1,4 +1,4 @@
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 #include <algorithm>
 #include <cmath>

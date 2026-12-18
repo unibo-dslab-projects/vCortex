@@ -32,10 +32,10 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Coverage of entities, geometry and model
+      - name: Coverage of entities and model
         run: |
           pipx run --spec gcovr==8.9 gcovr build --root backend \
-            --filter 'backend/(src|include/vcortex)/(entities|geometry|model)/' \
+            --filter 'backend/(src|include/vcortex)/(entities|model)/' \
             --print-summary --markdown-summary "$GITHUB_STEP_SUMMARY" --fail-under-line 88
 
   frontend:

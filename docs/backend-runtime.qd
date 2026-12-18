@@ -10,7 +10,7 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 
 | Part | File | One job |
 |---|---|---|
-| **Map store** | `io/store` | Keeps the backend's copy of the map and the path |
+| **Map store** | `app/store` | Keeps the backend's copy of the map and the path |
 | **Model worker** | `io/worker` | Runs the model and the output writers on a copy of the map |
 | **Web server** | `io/web/server` | Talks to the robot and the browsers; owns the worker |
 | **Offline loader** | `io/files/offline` | Reads a saved map and path from files |

@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "vcortex/io/store.hpp"
+#include "vcortex/app/store.hpp"
 
 namespace vcortex {
 namespace {

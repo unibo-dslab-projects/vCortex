@@ -52,7 +52,7 @@ nothing about the outside world. Each ring may use the rings inside it, never th
 | Ring | Folders | Libraries it may use |
 |---|---|---|
 | Entities | `entities/` | The C++ standard library, Eigen for vectors |
-| Use cases | `model/`, `model/geometry/` | PCL and Eigen, as math libraries |
+| Use cases | `app/`, `model/`, `model/geometry/` | PCL and Eigen, as math libraries |
 | Adapters | `io/formats/`, `io/web/messages/` | nlohmann/json |
 | Frameworks and drivers | `io/`, `main.cpp` | Crow (web server), threads, files |
 

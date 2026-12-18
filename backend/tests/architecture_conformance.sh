@@ -19,7 +19,9 @@ for folder in include/vcortex/*/ src/*/; do
     layer=$(basename "$folder")
     case $layer in
         entities) banned='vcortex/(model|io)/|pcl/|nlohmann/|crow|asio' ;;
-        model) banned='vcortex/io/|nlohmann/|crow|asio' ;;
+        model) banned='vcortex/(app|io)/|nlohmann/|crow|asio' ;;
+        # no network, no files, no threads started here
+        app) banned='vcortex/io/|pcl/|nlohmann/|crow|asio|thread>|fstream>|filesystem>' ;;
         # io may include everything
         io) banned='' ;;
         *)

@@ -52,7 +52,7 @@ add_library(vcortex_warnings INTERFACE)
 target_compile_options(vcortex_warnings INTERFACE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion>)
 
-# --- vcortex_core: entities, model, io/formats, io/web/messages; c++, eigen and pcl only, no crow, no files ---
+# --- vcortex_core: entities, model, app, io/formats, io/web/messages; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
   src/model/geometry/points.cpp
@@ -72,6 +72,7 @@ add_library(vcortex_core STATIC
   src/model/object/grid.cpp
   src/model/object/labels.cpp
   src/model/object/boxes.cpp
+  src/app/store.cpp
   src/io/formats/format.cpp
   src/io/formats/json.cpp
   src/io/formats/dxf.cpp
@@ -98,7 +99,6 @@ target_link_libraries(vcortex_core
 add_library(vcortex_io STATIC
   src/io/files/config.cpp
   src/io/files/offline.cpp
-  src/io/store.cpp
   src/io/worker.cpp
   src/io/web/server.cpp
 )
@@ -149,7 +149,7 @@ if(BUILD_TESTING)
     tests/unit/io/formats/json_test.cpp
     tests/unit/io/formats/dxf_test.cpp
     tests/unit/io/formats/ply_test.cpp
-    tests/unit/io/store_test.cpp
+    tests/unit/app/store_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp
     tests/unit/model/object/grid_test.cpp
@@ -159,7 +159,7 @@ if(BUILD_TESTING)
   target_compile_definitions(vcortex_tests PRIVATE
     VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes"
     VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.json")
-  # vcortex_io for the map store test; it brings vcortex_core along
+  # vcortex_io for the io tests; it brings vcortex_core along
   target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)
   # a port outside 1..65535 gets the usage message, not a wrapped port; the timeout catches a

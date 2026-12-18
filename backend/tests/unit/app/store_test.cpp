@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "vcortex/app/store.hpp"
@@ -24,7 +25,9 @@ TEST_CASE("a new run clears the old map and trajectory") {
     const StoreStatus status = store.status();
     CHECK(status.run_id == 2U);
     CHECK(status.points == 1);
-    CHECK(status.poses == 0);
+    const std::optional<Survey> survey = store.peek();
+    REQUIRE(survey.has_value());
+    CHECK(survey->trajectory.empty());
 }
 
 TEST_CASE("a change with a gap in its number is refused, the next one is stored") {
@@ -43,8 +46,11 @@ TEST_CASE("positions sent before the first map are dropped") {
     MapStore store;
 
     store.put_poses(1, kOnePose);
+    store.put_map(1, 0, kTwoPoints);
 
-    CHECK(store.status().poses == 0);
+    const std::optional<Survey> survey = store.peek();
+    REQUIRE(survey.has_value());
+    CHECK(survey->trajectory.empty());
 }
 
 }  // namespace vcortex

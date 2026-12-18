@@ -106,7 +106,7 @@ void MapStore::touch() {
 
 StoreStatus MapStore::status() const {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return {run_id_, seq_, points_.size(), trajectory_.size()};
+    return {run_id_, seq_, points_.size()};
 }
 
 }  // namespace vcortex

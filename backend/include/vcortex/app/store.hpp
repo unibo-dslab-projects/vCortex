@@ -17,7 +17,7 @@ namespace vcortex {
 struct StoreStatus {
     std::optional<std::uint32_t> run_id;  // empty until the first map
     std::uint32_t seq = 0;
-    std::size_t points = 0, poses = 0;
+    std::size_t points = 0;
 };
 
 // the backend's copy of the source's map: one point per voxel, keyed like the source keys it
@@ -50,7 +50,7 @@ public:
     /// Marks the map as changed, so the model runs again on it (e.g. after new settings).
     void touch();
 
-    /// Returns the current run, seq and the number of points and poses.
+    /// Returns the current run, seq and the number of points.
     StoreStatus status() const;
 
 private:

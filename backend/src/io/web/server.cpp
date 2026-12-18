@@ -120,8 +120,9 @@ WebServer::WebServer(MapStore& store, const Config& config,
     : store_(store),
       offline_source_(std::move(offline_source)),
       access_(std::move(ingest_token)),
+      settings_(config.model),
       source_(offline_source_.value_or("")),
-      worker_(store, config.model, config.model_period_s,
+      worker_(store, settings_, config.model_period_s,
               [this](const std::shared_ptr<const ModelOutput>& output) { publish(output); }) {}
 
 void WebServer::run(std::uint16_t port) {
@@ -136,17 +137,18 @@ void WebServer::run(std::uint16_t port) {
     });
 
     CROW_ROUTE(app, "/api/settings").methods(crow::HTTPMethod::Get)([this] {
-        return json_response(200, settings_json(worker_.settings()));
+        return json_response(200, settings_json(settings_.get()));
     });
 
     CROW_ROUTE(app, "/api/settings")
         .methods(crow::HTTPMethod::Put)([this](const crow::request& req) {
             if (!access_.is_authorized(bearer_token(req))) return error_response(401, "bad token");
 
-            const std::lock_guard<std::mutex> lock(settings_mutex_);
             try {
-                const ModelSettings next = apply_settings(worker_.settings(), req.body);
-                worker_.set_settings(next);
+                const ModelSettings next = settings_.update([&req](const ModelSettings& current) {
+                    return apply_settings(current, req.body);
+                });
+                worker_.rerun();
                 return json_response(200, settings_json(next));
             } catch (const std::invalid_argument& e) {
                 return error_response(400, e.what());

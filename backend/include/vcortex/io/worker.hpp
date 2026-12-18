@@ -10,9 +10,9 @@
 #include <string>
 #include <thread>
 
+#include "vcortex/app/settings.hpp"
 #include "vcortex/app/store.hpp"
 #include "vcortex/model/model.hpp"
-#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 
@@ -30,8 +30,10 @@ public:
     // called on the worker thread after each run; a slow listener delays the next run
     using Listener = std::function<void(const std::shared_ptr<const ModelOutput>&)>;
 
-    /// Creates the worker without starting its thread; on_output is called after each run.
-    ModelWorker(MapStore& store, ModelSettings settings, double period_s, Listener on_output);
+    /// Creates the worker without starting its thread; each run reads the settings in use then,
+    /// and on_output is called after each run.
+    ModelWorker(MapStore& store, const CurrentSettings& settings, double period_s,
+                Listener on_output);
     /// Stops the thread before the worker goes away.
     ~ModelWorker();
     ModelWorker(const ModelWorker&) = delete;
@@ -43,11 +45,8 @@ public:
     /// Stops the worker thread and waits for it to end.
     void stop();
 
-    /// Replaces the settings, already checked by apply_settings, and runs the model again on the
-    /// same map.
-    void set_settings(const ModelSettings& settings);
-    /// Returns a copy of the current settings.
-    ModelSettings settings() const;
+    /// Runs the model again on the same map at once, e.g. after new settings.
+    void rerun();
 
     /// Returns the last output, shared and not copied, so a download and a broadcast read the same
     /// bytes.
@@ -63,12 +62,12 @@ private:
     void run_once(const ModelSettings& settings);
 
     MapStore& store_;
+    const CurrentSettings& settings_;
     const std::chrono::duration<double> period_;
     const Listener on_output_;
 
     mutable std::mutex mutex_;
     std::condition_variable wake_cv_;
-    ModelSettings settings_;
     std::shared_ptr<const ModelOutput> latest_;
     std::uint64_t generation_ = 0;  // bumped by clear(): a run started before it is dropped
     bool wake_ = false, stop_ = false;

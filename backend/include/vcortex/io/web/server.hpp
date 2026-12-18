@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 
+#include "vcortex/app/settings.hpp"
 #include "vcortex/app/source.hpp"
 #include "vcortex/app/store.hpp"
 #include "vcortex/io/files/config.hpp"
@@ -69,7 +70,7 @@ private:
     const std::optional<std::string> offline_source_;
     const SourceAccess access_;
 
-    std::mutex settings_mutex_;  // two PUTs read then write: without it one update is lost
+    CurrentSettings settings_;
 
     // also held while a frame is applied and sent, so a joining viewer sees each delta either
     // inside its full map or after it, never neither

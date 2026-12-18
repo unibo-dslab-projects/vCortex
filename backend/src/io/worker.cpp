@@ -9,9 +9,9 @@
 
 namespace vcortex {
 
-ModelWorker::ModelWorker(MapStore& store, ModelSettings settings, double period_s,
+ModelWorker::ModelWorker(MapStore& store, const CurrentSettings& settings, double period_s,
                          Listener on_output)
-    : store_(store), period_(period_s), on_output_(std::move(on_output)), settings_(settings) {}
+    : store_(store), settings_(settings), period_(period_s), on_output_(std::move(on_output)) {}
 
 ModelWorker::~ModelWorker() { stop(); }
 
@@ -31,19 +31,13 @@ void ModelWorker::stop() {
     if (thread_.joinable()) thread_.join();
 }
 
-void ModelWorker::set_settings(const ModelSettings& settings) {
+void ModelWorker::rerun() {
     {
         const std::lock_guard<std::mutex> lock(mutex_);
-        settings_ = settings;
         wake_ = true;
     }
     store_.touch();
     wake_cv_.notify_all();
-}
-
-ModelSettings ModelWorker::settings() const {
-    const std::lock_guard<std::mutex> lock(mutex_);
-    return settings_;
 }
 
 std::shared_ptr<const ModelOutput> ModelWorker::latest() const {
@@ -61,9 +55,8 @@ void ModelWorker::clear() {
 void ModelWorker::loop() {
     std::unique_lock<std::mutex> lock(mutex_);
     while (!stop_) {
-        const ModelSettings settings = settings_;
         lock.unlock();
-        run_once(settings);
+        run_once(settings_.get());
         lock.lock();
         // settings sent during a run set wake_, so the next run follows at once: never more
         // than one run waiting

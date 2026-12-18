@@ -1,6 +1,6 @@
 #!/bin/sh
-# fail when the backend breaks Clean Architecture: a layer includes
-# something it must not know about
+# fail when the backend breaks Clean Architecture (a layer includes something it must not
+# know about) or when the unit tests stop mirroring the source files one to one
 cd "$(dirname "$0")/.." || exit 1
 status=0
 
@@ -39,5 +39,26 @@ for root in include/vcortex src; do
     check "$root/io/web/messages" 'vcortex/(model|io)/|pcl/|crow|asio' 'vcortex/io/web/messages/'
 done
 
-[ "$status" -eq 0 ] && echo "layers are clean"
+# plain data, nothing to test
+data_only='entities/building entities/lidar_point'
+# TODO: no unit test yet for these files
+untested='io/web/server io/worker io/files/offline io/formats/format'
+
+units=$({
+    find include/vcortex -name '*.hpp' | sed 's|^include/vcortex/||; s|\.hpp$||'
+    find src -name '*.cpp' ! -path src/main.cpp | sed 's|^src/||; s|\.cpp$||'
+} | sort -u)
+for unit in $units; do
+    case " $data_only $untested " in *" $unit "*) continue ;; esac
+    [ -f "tests/unit/${unit}_test.cpp" ] && continue
+    echo "$unit: no tests/unit/${unit}_test.cpp"
+    status=1
+done
+for test in $(find tests/unit -name '*_test.cpp' | sed 's|^tests/unit/||; s|_test\.cpp$||'); do
+    printf '%s\n' "$units" | grep -qx "$test" && continue
+    echo "tests/unit/${test}_test.cpp: no source file $test"
+    status=1
+done
+
+[ "$status" -eq 0 ] && echo "layers and unit tests are clean"
 exit "$status"

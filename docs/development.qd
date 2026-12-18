@@ -184,7 +184,12 @@ One of the tests, `vcortex_architecture`, checks [Clean Architecture](how-it-run
 that includes a folder or a library it must not know about fails the `backend` job. For example,
 `#include <crow.h>` in a file of `model/` fails, because only `io/` knows about the web server.
 `backend/tests/architecture_conformance.sh` lists what each folder must not include. A new folder
-has to be added there. Run it with `ctest --test-dir backend/build`.
+has to be added there.
+
+The same test checks that unit tests mirror the code: `src/model/rooms.cpp` (or a header with no
+`.cpp`) needs `tests/unit/model/rooms_test.cpp`, and every test file needs its source file. Plain
+data headers, and the few files still without a test, are listed in the script. Run it with
+`ctest --test-dir backend/build`.
 
 The `lint` workflow runs at the same times.
 

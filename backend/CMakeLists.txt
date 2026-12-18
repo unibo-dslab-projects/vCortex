@@ -140,7 +140,7 @@ if(BUILD_TESTING)
     tests/unit/model/object/objects_test.cpp
     tests/unit/model/model_test.cpp
     tests/unit/model/wall/outline_test.cpp
-    tests/unit/model/wall/outline_steps_test.cpp
+    tests/unit/model/wall/outline_detail_test.cpp
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
     tests/unit/io/web/messages/ingest_test.cpp
@@ -152,7 +152,7 @@ if(BUILD_TESTING)
     tests/unit/io/store_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp
-    tests/unit/model/object/object_grid_test.cpp
+    tests/unit/model/object/grid_test.cpp
     tests/integration/twin_test.cpp
   )
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)

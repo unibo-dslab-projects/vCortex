@@ -9,9 +9,9 @@
 #include <nlohmann/json.hpp>
 
 #include "vcortex/io/formats/connector.hpp"
-#include "vcortex/io/web/ingest.hpp"
-#include "vcortex/io/web/origin.hpp"
-#include "vcortex/io/web/raw_frame.hpp"
+#include "vcortex/io/web/messages/ingest.hpp"
+#include "vcortex/io/web/messages/origin.hpp"
+#include "vcortex/io/web/messages/raw_frame.hpp"
 
 namespace vcortex {
 

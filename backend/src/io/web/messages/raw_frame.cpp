@@ -1,8 +1,8 @@
-#include "vcortex/io/web/raw_frame.hpp"
+#include "vcortex/io/web/messages/raw_frame.hpp"
 
 #include <cstring>
 
-#include "vcortex/io/web/ingest.hpp"
+#include "vcortex/io/web/messages/ingest.hpp"
 
 namespace vcortex {
 

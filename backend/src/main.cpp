@@ -12,7 +12,7 @@
 #include "vcortex/io/files/config.hpp"
 #include "vcortex/io/files/offline.hpp"
 #include "vcortex/io/store.hpp"
-#include "vcortex/io/web/ingest.hpp"
+#include "vcortex/io/web/messages/ingest.hpp"
 #include "vcortex/io/web/server.hpp"
 
 namespace {

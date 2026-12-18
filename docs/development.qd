@@ -41,7 +41,7 @@ The preset also writes `build/compile_commands.json`, for editors that use clang
 
 | Target | Holds | Needs |
 |---|---|---|
-| `vcortex_core` | entities, model, `io/formats`, the `io/web` messages | PCL, Eigen, nlohmann/json. No web server, no files |
+| `vcortex_core` | entities, model, `io/formats`, `io/web/messages` | PCL, Eigen, nlohmann/json. No web server, no files |
 | `vcortex_io` | server, store, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
 | `vcortex` | `main.cpp` | `vcortex_io` |
 | `vcortex_tests` | the tests | `vcortex_core`, doctest |

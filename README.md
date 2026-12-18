@@ -24,7 +24,7 @@ data/                   saved maps for offline mode (not in git)
 ```
 
 The backend follows Clean Architecture: `entities` depends on the standard library and Eigen only,
-`model` adds PCL algorithms, `io/formats` and the `io/web` messages add nlohmann/json, and only the rest of `io`
+`model` adds PCL algorithms, `io/formats` and `io/web/messages` add nlohmann/json, and only the rest of `io`
 knows about Crow, files and threads.
 
 ## Run

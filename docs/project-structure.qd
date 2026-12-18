@@ -41,7 +41,7 @@ the model knows nothing about the network, files or threads, and can be tested o
 .mermaid caption:{Backend layers: each one uses only the layers below it.}
     flowchart TD
         IO["io: web, files, worker, store"] --> C["io/formats: output formats"]
-        IO --> P["io/web: messages on the wire"]
+        IO --> P["io/web/messages: bytes on the wire"]
         C --> M["model: from dots to a twin"]
         IO --> M
         M --> G["model/geometry: small shared helpers"]
@@ -59,7 +59,8 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 | `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `io/formats/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
-| `io/web/` | Web | The web server, and the byte layout of what a robot sends in and of the dots sent to the browser. |
+| `io/web/` | Web | The web server. |
+| `io/web/messages/` | Messages | The byte layout of what a robot sends in, and of the dots sent to the browser. |
 | `io/files/` | Files | Reading settings and saved maps. |
 | `io/` | Outside world | The thread that reruns the model every few seconds, and the map store. |
 | `src/main.cpp` | Entry point | Reads the command line and starts the server. |

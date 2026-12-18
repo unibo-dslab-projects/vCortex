@@ -128,6 +128,6 @@ steps 4–5 are done.
 
 | What | Where |
 |---|---|
-| A comment in `io/formats/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`io/web/ingest.hpp`) says it is the cube's average | `io/formats/ply.cpp`, `io/web/ingest.hpp` |
+| A comment in `io/formats/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`io/web/messages/ingest.hpp`) says it is the cube's average | `io/formats/ply.cpp`, `io/web/messages/ingest.hpp` |
 | The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `io/formats/dxf.cpp` |
 | The format id `twin-json` is written in the frontend too (it is the first choice, and `TwinView.vue` tests for each id), so a new format needs a frontend change, not only a backend one | `HomeView.vue`, `TwinView.vue` |

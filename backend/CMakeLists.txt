@@ -52,7 +52,7 @@ add_library(vcortex_warnings INTERFACE)
 target_compile_options(vcortex_warnings INTERFACE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion>)
 
-# --- vcortex_core: entities, model, io/formats, io/web messages; c++, eigen and pcl only, no crow, no files ---
+# --- vcortex_core: entities, model, io/formats, io/web/messages; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
   src/model/geometry/points.cpp
@@ -76,9 +76,9 @@ add_library(vcortex_core STATIC
   src/io/formats/json.cpp
   src/io/formats/dxf.cpp
   src/io/formats/ply.cpp
-  src/io/web/ingest.cpp
-  src/io/web/origin.cpp
-  src/io/web/raw_frame.cpp
+  src/io/web/messages/ingest.cpp
+  src/io/web/messages/origin.cpp
+  src/io/web/messages/raw_frame.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(vcortex_core SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
@@ -143,9 +143,9 @@ if(BUILD_TESTING)
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
-    tests/unit/io/web/ingest_test.cpp
-    tests/unit/io/web/origin_test.cpp
-    tests/unit/io/web/raw_frame_test.cpp
+    tests/unit/io/web/messages/ingest_test.cpp
+    tests/unit/io/web/messages/origin_test.cpp
+    tests/unit/io/web/messages/raw_frame_test.cpp
     tests/unit/io/formats/json_test.cpp
     tests/unit/io/formats/dxf_test.cpp
     tests/unit/io/formats/ply_test.cpp

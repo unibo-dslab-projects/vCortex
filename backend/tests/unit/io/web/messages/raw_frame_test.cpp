@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "vcortex/io/web/raw_frame.hpp"
+#include "vcortex/io/web/messages/raw_frame.hpp"
 
 namespace vcortex {
 namespace {

@@ -36,6 +36,7 @@ for root in include/vcortex src; do
     check "$root/model/geometry" 'vcortex/(model|io)/|pcl/|nlohmann/|crow|asio' 'vcortex/model/geometry/'
     check "$root/io/formats" 'vcortex/(model/geometry|io)/|pcl/|crow|asio' 'vcortex/io/formats/'
     check "$root/io/files" 'vcortex/io/(web|formats)/|crow|asio'
+    check "$root/io/web/messages" 'vcortex/(model|io)/|pcl/|crow|asio' 'vcortex/io/web/messages/'
 done
 
 [ "$status" -eq 0 ] && echo "layers are clean"

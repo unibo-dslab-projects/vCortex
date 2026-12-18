@@ -44,7 +44,7 @@ done
 # plain data, nothing to test
 data_only='entities/building entities/lidar_point'
 # TODO: no unit test yet for these files
-untested='io/web/server io/worker io/files/offline io/formats/format'
+untested='io/web/server io/files/offline io/formats/format'
 
 units=$({
     find include/vcortex -name '*.hpp' | sed 's|^include/vcortex/||; s|\.hpp$||'

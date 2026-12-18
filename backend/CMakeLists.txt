@@ -151,6 +151,7 @@ if(BUILD_TESTING)
     tests/unit/io/web/messages/origin_test.cpp
     tests/unit/io/web/messages/raw_frame_test.cpp
     tests/unit/io/web/viewer_budget_test.cpp
+    tests/unit/io/worker_test.cpp
     tests/unit/io/formats/json_test.cpp
     tests/unit/io/formats/dxf_test.cpp
     tests/unit/io/formats/ply_test.cpp

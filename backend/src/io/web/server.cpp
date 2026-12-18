@@ -326,8 +326,10 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
         const Hello hello = decode_hello(text);
         if (!access_.is_authorized(hello.token)) throw std::invalid_argument("bad token");
 
-        state_.begin_source(hello.source);
+        // reset first: a run that starts in between finds an empty store, not the old map under
+        // the new generation
         store_.reset(hello.frame_id, hello.voxel_size);
+        state_.begin_source(hello.source);
     } catch (const std::exception& e) {
         conn.close(e.what(), crow::websocket::PolicyViolated);
         return;

@@ -57,6 +57,9 @@ jobs:
       - name: Type check and build
         run: npm run build
 
+      - name: Unit tests
+        run: npm test
+
       - name: Generated types match the schema
         run: |
           npm run generate-types

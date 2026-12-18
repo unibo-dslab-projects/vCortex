@@ -11,7 +11,7 @@ domain, the type that holds it, the step that makes it, and the file the twin is
 
 | Domain | C++ type | File | Made by |
 |---|---|---|---|
-| Survey (one walk) | `Snapshot` plus a `Trajectory` | `snapshot.hpp` | `app/store`, filled by what the robot sends |
+| Survey (one walk) | `Survey`: a `Snapshot` plus a `Trajectory` | `snapshot.hpp` | `app/store`, filled by what the robot sends |
 | Map | `Snapshot::points`, a list of `LidarPoint` | `snapshot.hpp`, `lidar_point.hpp` | `app/store` |
 | Path | `Trajectory`, a list of `Pose` | `snapshot.hpp` | `app/store` (keeps one pose every 0.2 m) |
 | Building | `Building` | `building.hpp` | `model/model` |

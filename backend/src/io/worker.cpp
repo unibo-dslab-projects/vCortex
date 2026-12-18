@@ -67,7 +67,7 @@ void ModelWorker::loop() {
 
 void ModelWorker::run_once(const ModelSettings& settings) {
     const std::uint64_t generation = state_.generation();
-    std::optional<MapCopy> copy = store_.take();
+    std::optional<Survey> copy = store_.take();
     if (!copy) return;
     // an exception leaving the thread would end the whole server; a failed run only loses
     // this output, and the next change runs again

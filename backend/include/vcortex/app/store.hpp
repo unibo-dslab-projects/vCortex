@@ -14,12 +14,6 @@
 
 namespace vcortex {
 
-// what the model worker runs on, copied out under the lock
-struct MapCopy {
-    Snapshot snapshot;
-    Trajectory trajectory;
-};
-
 struct StoreStatus {
     std::optional<std::uint32_t> run_id;  // empty until the first map
     std::uint32_t seq = 0;
@@ -48,10 +42,10 @@ public:
     void put_poses(std::uint32_t run_id, const std::vector<Pose>& poses);
 
     /// Returns a copy of the map if it changed since the last take, nothing otherwise.
-    std::optional<MapCopy> take();
+    std::optional<Survey> take();
 
     /// Returns a copy of the map without marking it as taken, for a viewer that just joined.
-    std::optional<MapCopy> peek() const;
+    std::optional<Survey> peek() const;
 
     /// Marks the map as changed, so the model runs again on it (e.g. after new settings).
     void touch();
@@ -70,7 +64,7 @@ private:
     /// Inserts the point, or replaces the one already in its voxel, returning its index in points_.
     std::size_t upsert(const LidarPoint& p);
     /// Returns a copy of the map; the caller must already hold mutex_.
-    MapCopy copy_locked() const;
+    Survey copy_locked() const;
 
     mutable std::mutex mutex_;
     std::string frame_id_;

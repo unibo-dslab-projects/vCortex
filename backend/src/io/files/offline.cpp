@@ -136,8 +136,8 @@ Trajectory read_tum(const std::filesystem::path& file) {
 
 }  // namespace
 
-OfflineInput load_offline(const std::filesystem::path& pcd_file) {
-    OfflineInput out;
+Survey load_offline(const std::filesystem::path& pcd_file) {
+    Survey out;
     out.snapshot = read_pcd(pcd_file);
     out.trajectory = read_tum(pcd_file.parent_path() / "trajectory.tum");
     return out;

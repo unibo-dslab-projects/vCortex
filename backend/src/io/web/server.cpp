@@ -108,7 +108,7 @@ void send_output(crow::websocket::connection& conn, const Format& format,
 }
 
 std::string full_map_frame(const MapStore& store) {
-    const std::optional<MapCopy> copy = store.peek();
+    const std::optional<Survey> copy = store.peek();
     if (!copy) return {};
     return encode_raw_map(copy->snapshot.run_id, copy->snapshot.seq, copy->snapshot.points);
 }

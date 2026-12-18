@@ -75,21 +75,21 @@ void MapStore::put_poses(std::uint32_t run_id, const std::vector<Pose>& poses) {
     }
 }
 
-std::optional<MapCopy> MapStore::take() {
+std::optional<Survey> MapStore::take() {
     const std::lock_guard<std::mutex> lock(mutex_);
     if (!dirty_ || !run_id_) return std::nullopt;
     dirty_ = false;
     return copy_locked();
 }
 
-std::optional<MapCopy> MapStore::peek() const {
+std::optional<Survey> MapStore::peek() const {
     const std::lock_guard<std::mutex> lock(mutex_);
     if (!run_id_) return std::nullopt;
     return copy_locked();
 }
 
-MapCopy MapStore::copy_locked() const {
-    MapCopy copy;
+Survey MapStore::copy_locked() const {
+    Survey copy;
     // NOLINTNEXTLINE(bugprone-unchecked-optional-access): both callers check it
     copy.snapshot.run_id = *run_id_;
     copy.snapshot.seq = seq_;

@@ -26,6 +26,12 @@ struct Pose {
 
 using Trajectory = std::vector<Pose>;
 
+/// One survey as received so far: the map, and the path the robot walked.
+struct Survey {
+    Snapshot snapshot;
+    Trajectory trajectory;
+};
+
 // min distance between poses in the trajectory in meters
 inline constexpr double kPoseSpacing = 0.2;
 

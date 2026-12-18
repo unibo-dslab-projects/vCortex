@@ -73,9 +73,17 @@ bool is_valid_frame_id(const std::string& frame_id);
 // unescaped, so a quote or a backslash would break it
 bool is_valid_token(const std::string& token);
 
-// compares every character whatever the first mismatch, so the reply time does not reveal how
-// much of a guess was right
-bool tokens_match(const std::string& expected, const std::string& presented);
+/// The first message of a source: who it is, its token, and how its map is cut into voxels.
+struct Hello {
+    std::string source;  // a name for people; may be empty
+    std::string token;   // may be empty; checking it is up to the caller
+    std::string frame_id;
+    double voxel_size = 0.0;  // metres
+};
+
+/// Reads a hello. Throws std::invalid_argument when the message is not a hello of this protocol,
+/// or has a bad frame_id or voxel_size, and a json error when it is not json at all.
+Hello decode_hello(const std::string& text);
 
 // throws std::invalid_argument on a short frame, an unknown kind, a wrong size, or a point or
 // pose that is not finite

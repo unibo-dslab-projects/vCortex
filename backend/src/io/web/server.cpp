@@ -119,7 +119,7 @@ WebServer::WebServer(MapStore& store, const Config& config,
                      std::optional<std::string> offline_source, std::string ingest_token)
     : store_(store),
       offline_source_(std::move(offline_source)),
-      ingest_token_(std::move(ingest_token)),
+      access_(std::move(ingest_token)),
       source_(offline_source_.value_or("")),
       worker_(store, config.model, config.model_period_s,
               [this](const std::shared_ptr<const ModelOutput>& output) { publish(output); }) {}
@@ -141,7 +141,7 @@ void WebServer::run(std::uint16_t port) {
 
     CROW_ROUTE(app, "/api/settings")
         .methods(crow::HTTPMethod::Put)([this](const crow::request& req) {
-            if (!is_authorized(bearer_token(req))) return error_response(401, "bad token");
+            if (!access_.is_authorized(bearer_token(req))) return error_response(401, "bad token");
 
             const std::lock_guard<std::mutex> lock(settings_mutex_);
             try {
@@ -320,20 +320,11 @@ void WebServer::ingest_message(Connection& conn, const std::string& data, bool i
 
 void WebServer::ingest_hello(Connection& conn, const std::string& text) {
     try {
-        const nlohmann::json hello = nlohmann::json::parse(text);
-        if (hello.at("type") != "hello") throw std::invalid_argument("hello first");
-        if (hello.at("protocol").get<int>() != kIngestProtocol) {
-            throw std::invalid_argument("unsupported protocol");
-        }
-        if (!is_authorized(hello.value("token", ""))) {
-            throw std::invalid_argument("bad token");
-        }
-        const auto frame_id = hello.at("frame_id").get<std::string>();
-        const auto voxel_size = hello.at("voxel_size").get<double>();
-        if (!is_valid_frame_id(frame_id)) throw std::invalid_argument("bad frame_id");
-        if (!is_valid_voxel_size(voxel_size)) throw std::invalid_argument("bad voxel_size");
-        source_ = hello.value("source", "");
-        store_.reset(frame_id, voxel_size);
+        const Hello hello = decode_hello(text);
+        if (!access_.is_authorized(hello.token)) throw std::invalid_argument("bad token");
+
+        source_ = hello.source;
+        store_.reset(hello.frame_id, hello.voxel_size);
     } catch (const std::exception& e) {
         conn.close(e.what(), crow::websocket::PolicyViolated);
         return;
@@ -377,11 +368,6 @@ void WebServer::ingest_frame(Connection& conn, const std::string& bytes) {
             store_.put_poses(h.run_id, frame.poses);
             break;
     }
-}
-
-// offline mode may run without a token: there is no robot to protect, so settings stay open
-bool WebServer::is_authorized(const std::string& presented_token) const {
-    return ingest_token_.empty() || tokens_match(ingest_token_, presented_token);
 }
 
 }  // namespace vcortex

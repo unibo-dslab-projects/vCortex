@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 
+#include "vcortex/app/source.hpp"
 #include "vcortex/app/store.hpp"
 #include "vcortex/io/files/config.hpp"
 #include "vcortex/io/web/viewer_budget.hpp"
@@ -64,12 +65,9 @@ private:
     /// Applies a map, delta or poses frame to the store and forwards it to the point cloud viewers.
     void ingest_frame(Connection& conn, const std::string& bytes);
 
-    /// Returns true if the presented token equals the server's, or the server has none.
-    bool is_authorized(const std::string& presented_token) const;
-
     MapStore& store_;
     const std::optional<std::string> offline_source_;
-    const std::string ingest_token_;
+    const SourceAccess access_;
 
     std::mutex settings_mutex_;  // two PUTs read then write: without it one update is lost
 

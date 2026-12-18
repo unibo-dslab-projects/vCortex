@@ -73,6 +73,7 @@ add_library(vcortex_core STATIC
   src/model/object/labels.cpp
   src/model/object/boxes.cpp
   src/app/store.cpp
+  src/app/source.cpp
   src/io/formats/format.cpp
   src/io/formats/json.cpp
   src/io/formats/dxf.cpp
@@ -152,6 +153,7 @@ if(BUILD_TESTING)
     tests/unit/io/formats/dxf_test.cpp
     tests/unit/io/formats/ply_test.cpp
     tests/unit/app/store_test.cpp
+    tests/unit/app/source_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp
     tests/unit/model/object/grid_test.cpp

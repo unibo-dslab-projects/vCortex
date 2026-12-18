@@ -7,6 +7,8 @@
 #include <stdexcept>
 #include <string>
 
+#include <nlohmann/json.hpp>
+
 namespace vcortex {
 
 namespace {
@@ -41,15 +43,22 @@ bool is_valid_token(const std::string& token) {
            std::all_of(token.begin(), token.end(), is_letter_or_digit);
 }
 
-bool tokens_match(const std::string& expected, const std::string& presented) {
-    if (expected.size() != presented.size()) return false;
-
-    unsigned char difference = 0;
-    for (std::size_t index = 0; index < expected.size(); ++index) {
-        difference |= static_cast<unsigned char>(expected[index] ^ presented[index]);
+Hello decode_hello(const std::string& text) {
+    const nlohmann::json message = nlohmann::json::parse(text);
+    if (message.at("type") != "hello") throw std::invalid_argument("hello first");
+    if (message.at("protocol").get<int>() != kIngestProtocol) {
+        throw std::invalid_argument("unsupported protocol");
     }
 
-    return difference == 0;
+    Hello hello;
+    hello.frame_id = message.at("frame_id").get<std::string>();
+    hello.voxel_size = message.at("voxel_size").get<double>();
+    if (!is_valid_frame_id(hello.frame_id)) throw std::invalid_argument("bad frame_id");
+    if (!is_valid_voxel_size(hello.voxel_size)) throw std::invalid_argument("bad voxel_size");
+
+    hello.source = message.value("source", "");
+    hello.token = message.value("token", "");
+    return hello;
 }
 
 IngestFrame decode_frame(const std::string& bytes) {

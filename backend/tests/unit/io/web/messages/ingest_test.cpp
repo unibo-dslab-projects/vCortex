@@ -58,6 +58,32 @@ TEST_CASE("a frame id is refused when empty or holding a control character") {
     CHECK_FALSE(is_valid_frame_id("map\x7F"));
 }
 
+TEST_CASE("a hello gives the source's name, token, frame and voxel size") {
+    const Hello hello = decode_hello(
+        R"({"type":"hello","protocol":2,"source":"go2","token":"abc","frame_id":"camera_init",)"
+        R"("voxel_size":0.05})");
+
+    CHECK(hello.source == "go2");
+    CHECK(hello.token == "abc");
+    CHECK(hello.frame_id == "camera_init");
+    CHECK(hello.voxel_size == doctest::Approx(0.05));
+}
+
+TEST_CASE("a message that is not a hello of this protocol is refused") {
+    CHECK_THROWS_WITH(decode_hello(R"({"type":"map","protocol":2})"), "hello first");
+    CHECK_THROWS_WITH(decode_hello(R"({"type":"hello","protocol":1})"), "unsupported protocol");
+    CHECK_THROWS(decode_hello("not json"));
+}
+
+TEST_CASE("a hello with a bad frame id or voxel size is refused") {
+    CHECK_THROWS_WITH(
+        decode_hello(R"({"type":"hello","protocol":2,"frame_id":"","voxel_size":0.05})"),
+        "bad frame_id");
+    CHECK_THROWS_WITH(
+        decode_hello(R"({"type":"hello","protocol":2,"frame_id":"map","voxel_size":2.0})"),
+        "bad voxel_size");
+}
+
 TEST_CASE("a token needs 32 or more letters and digits") {
     const std::string thirty_two_characters = "3f9c2a7e5b1d48e6a0c4f7b2d9e1a835";
 
@@ -66,14 +92,4 @@ TEST_CASE("a token needs 32 or more letters and digits") {
     CHECK_FALSE(is_valid_token(""));
     CHECK_FALSE(is_valid_token(thirty_two_characters + "\""));
 }
-
-TEST_CASE("tokens match only when every character is equal") {
-    const std::string expected = "3f9c2a7e5b1d48e6a0c4f7b2d9e1a835";
-
-    CHECK(tokens_match(expected, expected));
-    CHECK_FALSE(tokens_match(expected, "3f9c2a7e5b1d48e6a0c4f7b2d9e1a836"));
-    CHECK_FALSE(tokens_match(expected, expected.substr(1)));
-    CHECK_FALSE(tokens_match(expected, ""));
-}
-
 }  // namespace vcortex

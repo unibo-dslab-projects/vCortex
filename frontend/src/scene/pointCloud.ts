@@ -91,6 +91,7 @@ export class PointCloud {
   private changed() {
     const geometry = this.object.geometry
     geometry.setDrawRange(0, this.count)
+    if (!geometry.attributes.position) return
     geometry.attributes.position!.needsUpdate = true
     geometry.attributes.color!.needsUpdate = true
   }

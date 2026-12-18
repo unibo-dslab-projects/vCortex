@@ -3,9 +3,9 @@
 #include <cstddef>
 #include <vector>
 
-#include "vcortex/domain/building.hpp"
-#include "vcortex/domain/settings.hpp"
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/building.hpp"
+#include "vcortex/entities/settings.hpp"
+#include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/floor/floor.hpp"
 
 namespace vcortex {

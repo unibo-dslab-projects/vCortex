@@ -1,4 +1,4 @@
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/settings.hpp"
 
 #include <initializer_list>
 #include <limits>

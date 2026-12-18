@@ -4,7 +4,7 @@
 The [Domain](domain.qd) page never mentions code. This page is the bridge: for each part of the
 domain, the type that holds it, the step that makes it, and the file the twin is written to.
 
-- Types live in `backend/include/vcortex/domain/`.
+- Types live in `backend/include/vcortex/entities/`.
 - The twin file is described by `backend/schema/twin.schema.json`.
 
 ## From the domain to the code

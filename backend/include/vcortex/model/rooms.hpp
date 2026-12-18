@@ -2,8 +2,8 @@
 
 #include <vector>
 
-#include "vcortex/domain/building.hpp"
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/building.hpp"
+#include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/grid.hpp"
 
 namespace vcortex {

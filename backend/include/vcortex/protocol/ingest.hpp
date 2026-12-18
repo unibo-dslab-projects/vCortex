@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "vcortex/domain/lidar_point.hpp"
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/lidar_point.hpp"
+#include "vcortex/entities/snapshot.hpp"
 
 namespace vcortex {
 

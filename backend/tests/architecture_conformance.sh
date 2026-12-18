@@ -7,7 +7,7 @@ status=0
 for folder in include/vcortex/*/ src/*/; do
     layer=$(basename "$folder")
     case $layer in
-        domain) banned='vcortex/(geometry|model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
+        entities) banned='vcortex/(geometry|model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
         geometry) banned='vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
         model) banned='vcortex/(protocol|connectors|io)/|nlohmann/|crow|asio' ;;
         protocol) banned='vcortex/(geometry|model|connectors|io)/|pcl/|crow|asio' ;;

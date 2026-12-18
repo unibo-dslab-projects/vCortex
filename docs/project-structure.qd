@@ -45,7 +45,7 @@ the model knows nothing about the network, files or threads, and can be tested o
         C --> M["model: from dots to a twin"]
         IO --> M
         M --> G["geometry: small shared helpers"]
-        M --> D["domain: the twin's parts"]
+        M --> D["entities: the twin's parts"]
         G --> D
         C --> D
         P --> D
@@ -55,7 +55,7 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 
 | Folder | Layer | What it holds |
 |---|---|---|
-| `domain/` | Domain | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far; the model settings. |
+| `entities/` | Entities | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far; the model settings. |
 | `geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `connectors/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
@@ -88,7 +88,7 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 | `config/model.json` | The start values of the model: wall height, grid size, distances. You can change them while it runs. |
 | `schema/twin.schema.json` | The exact shape of the twin JSON file. The frontend builds its types from it. |
 | `tests/` | `unit/` checks one model step at a time: free floor, wall outlines, walls, object boxes. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
-| `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (domain to protocol), `vcortex_io` (the outside world) and `vcortex`. |
+| `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (entities to protocol), `vcortex_io` (the outside world) and `vcortex`. |
 | `Dockerfile` | Builds the backend image: one program, no shell, run as a normal user. |
 
 For what each domain type is in the code, see [Domain in code](domain-in-code.qd).

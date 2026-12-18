@@ -2,7 +2,7 @@
 
 #include <filesystem>
 
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/snapshot.hpp"
 
 namespace vcortex {
 

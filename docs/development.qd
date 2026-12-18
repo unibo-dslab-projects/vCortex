@@ -41,7 +41,7 @@ The preset also writes `build/compile_commands.json`, for editors that use clang
 
 | Target | Holds | Needs |
 |---|---|---|
-| `vcortex_core` | domain, model, connectors, protocol | PCL, Eigen, nlohmann/json. No web server, no files |
+| `vcortex_core` | entities, model, connectors, protocol | PCL, Eigen, nlohmann/json. No web server, no files |
 | `vcortex_io` | server, store, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
 | `vcortex` | `main.cpp` | `vcortex_io` |
 | `vcortex_tests` | the tests | `vcortex_core`, doctest |
@@ -175,7 +175,7 @@ The `tests` workflow runs on every pull request and on every push to `main`.
 
 | Job | Fails when |
 |---|---|
-| `backend` | The build or a test fails, or the tests run less than **88%** of the lines in `domain/`, `geometry/` and `model/` |
+| `backend` | The build or a test fails, or the tests run less than **88%** of the lines in `entities/`, `geometry/` and `model/` |
 | `frontend` | The type check or the build fails, or `src/types/twin.ts` no longer matches the schema |
 
 The 88% is a floor, not a goal: raise it when tests are added, never lower it.

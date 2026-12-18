@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "vcortex/domain/lidar_point.hpp"
+#include "vcortex/entities/lidar_point.hpp"
 
 namespace vcortex {
 

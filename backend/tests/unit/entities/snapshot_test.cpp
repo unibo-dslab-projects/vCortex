@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/snapshot.hpp"
 
 namespace vcortex {
 namespace {

@@ -14,7 +14,7 @@ endif()
 # --- dependencies ---
 
 # point-cloud algorithms (core) and pcd reading (io); pcl is an algorithm library here,
-# domain types never hold pcl types
+# entity types never hold pcl types
 find_package(PCL 1.14 REQUIRED COMPONENTS common io kdtree search sample_consensus filters segmentation)
 # static build (docker): pcl module targets leave flann out, and flann's pkg-config names the
 # shared liblz4.so, so link flann explicitly against the lz4 archive
@@ -29,7 +29,7 @@ if(TARGET FLANN::FLANN)
     set_property(TARGET ${_flann} PROPERTY INTERFACE_LINK_LIBRARIES ${LZ4_STATIC_LIBRARY})
   endif()
 endif()
-# vectors, boxes and rotations for the domain and the model; no version asked: eigen 5 rejects
+# vectors, boxes and rotations for the entities and the model; no version asked: eigen 5 rejects
 # a 3.x request, and pcl already needs some eigen 3.3+
 find_package(Eigen3 REQUIRED NO_MODULE)
 find_package(nlohmann_json 3.11 REQUIRED)
@@ -52,13 +52,13 @@ add_library(vcortex_warnings INTERFACE)
 target_compile_options(vcortex_warnings INTERFACE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion>)
 
-# --- vcortex_core: domain, model, connectors, protocol; c++, eigen and pcl only, no crow, no files ---
+# --- vcortex_core: entities, model, connectors, protocol; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
   src/geometry/points.cpp
   src/geometry/vectors.cpp
   src/geometry/grids.cpp
-  src/domain/settings.cpp
+  src/entities/settings.cpp
   src/model/clean.cpp
   src/model/floor/floor.cpp
   src/model/align.cpp
@@ -134,7 +134,7 @@ if(BUILD_TESTING)
     tests/unit/geometry/vectors_test.cpp
     tests/unit/geometry/points_test.cpp
     tests/unit/geometry/grids_test.cpp
-    tests/unit/domain/snapshot_test.cpp
+    tests/unit/entities/snapshot_test.cpp
     tests/unit/model/median_test.cpp
     tests/unit/model/clean_test.cpp
     tests/unit/model/object/objects_test.cpp

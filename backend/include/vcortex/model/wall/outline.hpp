@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <vector>
 
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/settings.hpp"
 #include "vcortex/geometry/vectors.hpp"
 #include "vcortex/model/floor/free_space.hpp"
 #include "vcortex/model/grid.hpp"

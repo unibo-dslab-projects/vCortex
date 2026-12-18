@@ -10,7 +10,7 @@
 #include <string>
 #include <thread>
 
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/settings.hpp"
 #include "vcortex/io/store.hpp"
 #include "vcortex/model/model.hpp"
 

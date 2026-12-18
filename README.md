@@ -16,14 +16,14 @@ backend/                C++17, CMake, no ROS
   CMakeLists.txt        targets: vcortex_core, vcortex_io, vcortex
   config/model.json     model parameters (start values)
   schema/               twin.schema.json: the twin JSON contract
-  include/vcortex/      domain/ model/ connectors/ protocol/ io/
+  include/vcortex/      entities/ model/ connectors/ protocol/ io/
   src/                  one .cpp per header that holds code, plus main.cpp
 frontend/               Vue 3 + TypeScript + Vite, PWA, TresJS (three.js)
   Caddyfile             serves the app, forwards /api and /ws to the backend
 data/                   saved maps for offline mode (not in git)
 ```
 
-The backend follows Clean Architecture: `domain` depends on the standard library and Eigen only,
+The backend follows Clean Architecture: `entities` depends on the standard library and Eigen only,
 `model` adds PCL algorithms, `connectors` and `protocol` add nlohmann/json, and only `io` knows
 about Crow, files and threads.
 

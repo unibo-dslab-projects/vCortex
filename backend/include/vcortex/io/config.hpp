@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <string>
 
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/settings.hpp"
 
 namespace vcortex {
 

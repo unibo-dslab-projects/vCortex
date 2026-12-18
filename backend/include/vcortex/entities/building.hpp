@@ -8,7 +8,7 @@
 
 #include <Eigen/Core>
 
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/settings.hpp"
 
 namespace vcortex {
 

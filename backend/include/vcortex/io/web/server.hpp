@@ -1,7 +1,5 @@
 #pragma once
 
-#include <chrono>
-#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -12,6 +10,7 @@
 
 #include "vcortex/app/store.hpp"
 #include "vcortex/io/files/config.hpp"
+#include "vcortex/io/web/viewer_budget.hpp"
 #include "vcortex/io/worker.hpp"
 
 namespace crow::websocket {
@@ -34,14 +33,6 @@ public:
 
 private:
     using Connection = crow::websocket::connection;
-    struct RawClient {
-        std::chrono::steady_clock::time_point window_start;
-        std::size_t delta_bytes_sent = 0;  // since window_start
-        bool need_full = false;            // skipped a delta, so only a full map can catch it up
-        // a full map larger than the budget must not read as a slow viewer, so it stays out of
-        // delta_bytes_sent and only delays the next catch-up
-        std::chrono::steady_clock::time_point next_full_allowed;
-    };
 
     /// Sends a new model output to the twin viewers of each format, unless a new source made it
     /// stale.
@@ -85,7 +76,7 @@ private:
     // also held while a frame is applied and sent, so a joining viewer sees each delta either
     // inside its full map or after it, never neither
     std::mutex clients_mutex_;
-    std::map<Connection*, RawClient> raw_;
+    std::map<Connection*, ViewerBudget> raw_;
     std::map<std::string, std::set<Connection*>> twin_;  // format id -> subscribers
     Connection* ingest_ = nullptr;  // the connection whose hello was accepted last
     std::string source_;

@@ -19,8 +19,6 @@ namespace {
 
 using Json = nlohmann::ordered_json;
 
-// over this many delta bytes in one second a viewer counts as slow: crow exposes no send queue
-constexpr std::size_t kRawBudget = std::size_t{8} * 1024 * 1024;
 // a map of 10 million voxels; without a limit one bad frame could fill the memory
 constexpr std::uint64_t kMaxIngestFrame = std::uint64_t{256} * 1024 * 1024;
 // rfc 6455 leaves 1013 to the iana registry, so crow has no name for it
@@ -113,14 +111,6 @@ std::string full_map_frame(const MapStore& store) {
     const std::optional<MapCopy> copy = store.peek();
     if (!copy) return {};
     return encode_raw_map(copy->snapshot.run_id, copy->snapshot.seq, copy->snapshot.points);
-}
-
-// catch-ups average at most kRawBudget per second, however large the map
-std::chrono::steady_clock::time_point next_full_time(std::chrono::steady_clock::time_point now,
-                                                     std::size_t map_frame_bytes) {
-    const std::chrono::duration<double> transfer_time(static_cast<double>(map_frame_bytes) /
-                                                      static_cast<double>(kRawBudget));
-    return now + std::chrono::duration_cast<std::chrono::steady_clock::duration>(transfer_time);
 }
 
 }  // namespace
@@ -247,15 +237,14 @@ void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
 
 void WebServer::raw_open(Connection& conn) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
-    RawClient client;
-    client.window_start = std::chrono::steady_clock::now();
-    client.next_full_allowed = client.window_start;
+    const auto now = ViewerBudget::Clock::now();
+    ViewerBudget budget(now);
     std::string map_frame = full_map_frame(store_);
     if (!map_frame.empty()) {
-        client.next_full_allowed = next_full_time(client.window_start, map_frame.size());
+        budget.on_full_map(now, map_frame.size());
         conn.send_binary(std::move(map_frame));
     }
-    raw_.emplace(&conn, client);
+    raw_.emplace(&conn, budget);
 }
 
 void WebServer::raw_close(Connection& conn) {
@@ -265,34 +254,28 @@ void WebServer::raw_close(Connection& conn) {
 
 // every viewer, slow or not: a map replaces what it holds, so it also catches up
 void WebServer::raw_send_map(const std::string& map_frame) {
-    const auto now = std::chrono::steady_clock::now();
-    for (auto& [conn, client] : raw_) {
-        client.need_full = false;
-        client.next_full_allowed = next_full_time(now, map_frame.size());
+    const auto now = ViewerBudget::Clock::now();
+    for (auto& [conn, budget] : raw_) {
+        budget.on_full_map(now, map_frame.size());
         conn->send_binary(map_frame);
     }
 }
 
-// a slow viewer gets the full map with the next delta after its window ends
 void WebServer::raw_send_delta(const std::string& delta_frame) {
-    const auto now = std::chrono::steady_clock::now();
-    std::string catch_up_frame;
-    for (auto& [conn, client] : raw_) {
-        if (now - client.window_start >= std::chrono::seconds(1)) {
-            client.window_start = now;
-            client.delta_bytes_sent = 0;
-        }
-        if (client.need_full) {
-            if (client.delta_bytes_sent > 0 || now < client.next_full_allowed) continue;
-            if (catch_up_frame.empty()) catch_up_frame = full_map_frame(store_);
-            client.next_full_allowed = next_full_time(now, catch_up_frame.size());
-            client.need_full = false;
-            conn->send_binary(catch_up_frame);
-        } else if (client.delta_bytes_sent + delta_frame.size() > kRawBudget) {
-            client.need_full = true;
-        } else {
-            client.delta_bytes_sent += delta_frame.size();
-            conn->send_binary(delta_frame);
+    const auto now = ViewerBudget::Clock::now();
+    std::string catch_up_frame;  // built once, only if a viewer needs it
+    for (auto& [conn, budget] : raw_) {
+        switch (budget.on_delta(now, delta_frame.size())) {
+            case DeltaAction::SendDelta:
+                conn->send_binary(delta_frame);
+                break;
+            case DeltaAction::SendFullMap:
+                if (catch_up_frame.empty()) catch_up_frame = full_map_frame(store_);
+                budget.on_full_map(now, catch_up_frame.size());
+                conn->send_binary(catch_up_frame);
+                break;
+            case DeltaAction::Skip:
+                break;
         }
     }
 }

@@ -80,6 +80,7 @@ add_library(vcortex_core STATIC
   src/io/web/messages/ingest.cpp
   src/io/web/messages/origin.cpp
   src/io/web/messages/raw_frame.cpp
+  src/io/web/viewer_budget.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(vcortex_core SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
@@ -146,6 +147,7 @@ if(BUILD_TESTING)
     tests/unit/io/web/messages/ingest_test.cpp
     tests/unit/io/web/messages/origin_test.cpp
     tests/unit/io/web/messages/raw_frame_test.cpp
+    tests/unit/io/web/viewer_budget_test.cpp
     tests/unit/io/formats/json_test.cpp
     tests/unit/io/formats/dxf_test.cpp
     tests/unit/io/formats/ply_test.cpp

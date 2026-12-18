@@ -56,7 +56,7 @@
 
     <circle cx="573" cy="252" r="12" fill="#c7d2fe" stroke="#818cf8"/>
     <text x="596" y="248" font-weight="600">Adapters</text>
-    <text x="596" y="266" font-size="12" fill="#475569">Connectors write the twin as JSON, DXF, PLY.</text>
+    <text x="596" y="266" font-size="12" fill="#475569">Formats write the twin as JSON, DXF, PLY.</text>
     <text x="596" y="282" font-size="12" fill="#475569">Protocol reads and writes bytes on the wire.</text>
 
     <circle cx="573" cy="336" r="12" fill="#e0e7ff" stroke="#a5b4fc"/>
@@ -67,6 +67,6 @@
     <rect x="560" y="410" width="410" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
     <text x="578" y="438" font-size="13" font-weight="600">Why</text>
     <text x="578" y="460" font-size="12" fill="#475569">Live robot, saved map and tests all call the same model.</text>
-    <text x="578" y="478" font-size="12" fill="#475569">A new output format is one connector, nothing else moves.</text>
+    <text x="578" y="478" font-size="12" fill="#475569">A new output format is one writer, nothing else moves.</text>
   </g>
 </svg>

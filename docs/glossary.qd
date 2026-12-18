@@ -40,8 +40,8 @@ the program and its algorithm.
 | **Backend** | server | The system component that receives the map, runs the model, and sends back the results. |
 | **Frontend** | browser, page | The web page that shows the dots and the twin. |
 | **Map store** | store | The backend's copy of the map and the path. |
-| **Output writer** | connector | Turns the building into one output format: twin JSON, DXF or PLY. |
-| **Format** | output format | One way to write the twin out. Each has an id, such as `twin-json`. |
+| **Output writer** | format writer | Turns the building into one output format: twin JSON, DXF or PLY. |
+| **Format** | output format, `Format` | One way to write the twin out. Each has an id, such as `twin-json`. |
 | **Report** | | Numbers about the last model run: dots in, rooms, walls, how long it took. |
 | **Settings** | config | The numbers the model reads, such as the door width. See [Settings](settings.qd). |
 | **Period** | | How long the worker sleeps between two runs: 3 seconds. |

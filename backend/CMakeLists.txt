@@ -72,7 +72,7 @@ add_library(vcortex_core STATIC
   src/model/object/grid.cpp
   src/model/object/labels.cpp
   src/model/object/boxes.cpp
-  src/io/formats/connector.cpp
+  src/io/formats/format.cpp
   src/io/formats/json.cpp
   src/io/formats/dxf.cpp
   src/io/formats/ply.cpp

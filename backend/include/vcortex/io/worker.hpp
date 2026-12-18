@@ -20,10 +20,10 @@ namespace vcortex {
 struct ModelOutput {
     std::uint32_t run_id = 0, seq = 0;
     ModelReport report;
-    std::map<std::string, std::string> by_format;  // connector id -> bytes
+    std::map<std::string, std::string> by_format;  // format id -> bytes
 };
 
-/// One thread running run_model and every connector when the map store changed
+/// One thread running run_model and every format writer when the map store changed
 /// wakes on period, not per delta: a burst costs one run; new settings wake it at once
 class ModelWorker {
 public:
@@ -59,7 +59,7 @@ public:
 private:
     /// Runs the model once at start, then again on each period or wake-up, until stop.
     void loop();
-    /// Runs the model and every connector on the map, if the map changed since the last run.
+    /// Runs the model and every format writer on the map, if the map changed since the last run.
     void run_once(const ModelSettings& settings);
 
     MapStore& store_;

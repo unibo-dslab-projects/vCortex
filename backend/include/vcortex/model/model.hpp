@@ -30,7 +30,7 @@ struct ModelReport {
 /// Everything one run produces.
 struct ModelResult {
     Building building;
-    std::vector<LidarPoint> cleaned;  // after drop_outliers, for the ply connector
+    std::vector<LidarPoint> cleaned;  // after drop_outliers, for the ply format
     ModelReport report;
 };
 

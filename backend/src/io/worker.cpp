@@ -5,7 +5,7 @@
 #include <optional>
 #include <utility>
 
-#include "vcortex/io/formats/connector.hpp"
+#include "vcortex/io/formats/format.hpp"
 
 namespace vcortex {
 
@@ -88,11 +88,11 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         out->run_id = result.building.run_id;
         out->seq = result.building.seq;
         out->report = result.report;
-        for (const Connector& c : connectors()) {
+        for (const Format& format : formats()) {
             try {
-                out->by_format.emplace(c.id, c.write(result));
+                out->by_format.emplace(format.id, format.write(result));
             } catch (const std::exception& e) {
-                std::cerr << "model worker: " << c.id << " failed: " << e.what() << '\n';
+                std::cerr << "model worker: " << format.id << " failed: " << e.what() << '\n';
             }
         }
         std::shared_ptr<const ModelOutput> done = std::move(out);

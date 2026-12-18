@@ -8,7 +8,7 @@
 #include <crow.h>
 #include <nlohmann/json.hpp>
 
-#include "vcortex/io/formats/connector.hpp"
+#include "vcortex/io/formats/format.hpp"
 #include "vcortex/io/web/messages/ingest.hpp"
 #include "vcortex/io/web/messages/origin.hpp"
 #include "vcortex/io/web/messages/raw_frame.hpp"
@@ -65,9 +65,9 @@ std::string bearer_token(const crow::request& request) {
     return header.substr(kScheme.size());
 }
 
-const Connector* find_connector(const std::string& id) {
-    for (const Connector& c : connectors()) {
-        if (c.id == id) return &c;
+const Format* find_format(const std::string& id) {
+    for (const Format& format : formats()) {
+        if (format.id == id) return &format;
     }
     return nullptr;
 }
@@ -91,18 +91,18 @@ void accept_twin_viewer(const crow::request& req, std::optional<crow::response>&
     res = foreign_page_refusal(req);
     if (res) return;
 
-    const char* format = req.url_params.get("format");
-    const Connector* connector = format ? find_connector(format) : nullptr;
-    if (connector == nullptr) {
+    const char* format_id = req.url_params.get("format");
+    const Format* format = format_id ? find_format(format_id) : nullptr;
+    if (format == nullptr) {
         res = crow::response(404);
         return;
     }
-    *data = const_cast<Connector*>(connector);
+    *data = const_cast<Format*>(format);
 }
 
-void send_output(crow::websocket::connection& conn, const Connector& connector,
+void send_output(crow::websocket::connection& conn, const Format& format,
                  const std::string& bytes) {
-    if (connector.binary) {
+    if (format.binary) {
         conn.send_binary(bytes);
     } else {
         conn.send_text(bytes);
@@ -139,8 +139,8 @@ void WebServer::run(std::uint16_t port) {
 
     CROW_ROUTE(app, "/api/formats")([] {
         Json out = Json::array();
-        for (const Connector& c : connectors()) {
-            out.push_back({{"id", c.id}, {"label", c.label}, {"binary", c.binary}});
+        for (const Format& format : formats()) {
+            out.push_back({{"id", format.id}, {"label", format.label}, {"binary", format.binary}});
         }
         return json_response(200, out);
     });
@@ -187,18 +187,18 @@ void WebServer::run(std::uint16_t port) {
     });
 
     CROW_ROUTE(app, "/api/twin/<string>")([this](const std::string& id) {
-        const Connector* connector = find_connector(id);
-        if (connector == nullptr) return error_response(404, "unknown format: " + id);
+        const Format* format = find_format(id);
+        if (format == nullptr) return error_response(404, "unknown format: " + id);
         const std::shared_ptr<const ModelOutput> latest = worker_.latest();
-        // a connector can fail alone (model worker logs it), so a run may lack this format
+        // a format writer can fail alone (model worker logs it), so a run may lack this format
         if (!latest || latest->by_format.count(id) == 0) {
             return error_response(503, "no model output yet");
         }
         crow::response res(200, latest->by_format.at(id));
-        res.set_header("Content-Type", connector->mime);
+        res.set_header("Content-Type", format->mime);
         res.set_header("Content-Disposition", "attachment; filename=\"twin-" +
-                                                  std::to_string(latest->seq) +
-                                                  connector->extension + "\"");
+                                                  std::to_string(latest->seq) + format->extension +
+                                                  "\"");
         return res;
     });
 
@@ -237,11 +237,11 @@ void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     // a new source cleared the worker after this run ended: the output shows the old map
     if (output != worker_.latest()) return;
-    for (const Connector& c : connectors()) {
-        const auto bytes = output->by_format.find(c.id);
-        const auto subscribers = twin_.find(c.id);
+    for (const Format& format : formats()) {
+        const auto bytes = output->by_format.find(format.id);
+        const auto subscribers = twin_.find(format.id);
         if (bytes == output->by_format.end() || subscribers == twin_.end()) continue;
-        for (Connection* conn : subscribers->second) send_output(*conn, c, bytes->second);
+        for (Connection* conn : subscribers->second) send_output(*conn, format, bytes->second);
     }
 }
 
@@ -298,20 +298,20 @@ void WebServer::raw_send_delta(const std::string& delta_frame) {
 }
 
 void WebServer::twin_open(Connection& conn) {
-    const auto* connector = static_cast<const Connector*>(conn.userdata());
+    const auto* format = static_cast<const Format*>(conn.userdata());
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     // read under the lock: publish holds it too, so no model slips between read and subscribe
     const std::shared_ptr<const ModelOutput> latest = worker_.latest();
-    twin_[connector->id].insert(&conn);
+    twin_[format->id].insert(&conn);
     if (!latest) return;
-    const auto bytes = latest->by_format.find(connector->id);
-    if (bytes != latest->by_format.end()) send_output(conn, *connector, bytes->second);
+    const auto bytes = latest->by_format.find(format->id);
+    if (bytes != latest->by_format.end()) send_output(conn, *format, bytes->second);
 }
 
 void WebServer::twin_close(Connection& conn) {
-    const auto* connector = static_cast<const Connector*>(conn.userdata());
+    const auto* format = static_cast<const Format*>(conn.userdata());
     const std::lock_guard<std::mutex> lock(clients_mutex_);
-    twin_[connector->id].erase(&conn);
+    twin_[format->id].erase(&conn);
 }
 
 void WebServer::ingest_open(Connection& conn) {

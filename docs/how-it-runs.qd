@@ -21,7 +21,7 @@ Three places take part: the **robot**, the **backend** on a laptop, and the **br
             ST[(Map store)]
             WK[Model worker<br/>every 3 s]
             MO[Model]
-            CO[Connectors<br/>JSON · DXF · PLY]
+            CO[Format writers<br/>JSON · DXF · PLY]
             ST --> WK --> MO --> CO
         end
         subgraph Browser
@@ -132,7 +132,7 @@ falls behind for good.
         participant W as Model worker
         participant M as Map store
         participant MO as Model
-        participant C as Connectors
+        participant C as Format writers
         participant B as Browser (twin view)
         loop every 3 s, or at once after new settings
             W->>M: take a copy, if the map changed

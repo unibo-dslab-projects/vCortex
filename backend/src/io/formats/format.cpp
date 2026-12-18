@@ -1,4 +1,4 @@
-#include "vcortex/io/formats/connector.hpp"
+#include "vcortex/io/formats/format.hpp"
 
 #include "vcortex/io/formats/dxf.hpp"
 #include "vcortex/io/formats/json.hpp"
@@ -6,8 +6,8 @@
 
 namespace vcortex {
 
-const std::vector<Connector>& connectors() {
-    static const std::vector<Connector> all = {
+const std::vector<Format>& formats() {
+    static const std::vector<Format> all = {
         {"twin-json", "Digital twin (JSON)", "application/json", ".json", false, to_json},
         {"dxf", "Floor plan (DXF)", "image/vnd.dxf", ".dxf", false, to_dxf},
         // ply has no registered media type

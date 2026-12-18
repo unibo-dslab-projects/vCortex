@@ -2,7 +2,7 @@
 
 vCortex turns a point-cloud map of a building into a digital twin: walls, rooms and objects.
 A C++ backend cleans the map and reasons about its geometry (the **model**), then writes the
-result in several formats (the **connectors**: twin JSON, DXF, PLY). A Vue
+result in several formats (the **formats**: twin JSON, DXF, PLY). A Vue
 frontend shows the raw cloud and the chosen output side by side, live.
 
 Any source that speaks the ingest protocol can feed it. The first one is the Unitree Go2

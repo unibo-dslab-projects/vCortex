@@ -88,7 +88,7 @@ example, cube size 0.05 m, a dot at (1.23, -0.02, 0.51):
 ## The model worker
 
 One thread. It holds the model and every **output writer**, one after the other. An output writer
-(a **connector** in the code) turns the building into one file format: twin JSON, DXF or PLY (see
+(the `write` of a `Format` in the code) turns the building into one file format: twin JSON, DXF or PLY (see
 [Output formats](output-formats.qd)).
 
 .mermaid caption:{The worker's loop.}

@@ -86,7 +86,7 @@ private:
     // inside its full map or after it, never neither
     std::mutex clients_mutex_;
     std::map<Connection*, RawClient> raw_;
-    std::map<std::string, std::set<Connection*>> twin_;  // connector id -> subscribers
+    std::map<std::string, std::set<Connection*>> twin_;  // format id -> subscribers
     Connection* ingest_ = nullptr;  // the connection whose hello was accepted last
     std::string source_;
 

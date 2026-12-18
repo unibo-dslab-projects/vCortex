@@ -8,7 +8,8 @@
 
 namespace vcortex {
 
-struct Connector {
+/// One output format of the twin: how to name it, send it, and write a model result in it.
+struct Format {
     std::string id;         // "twin-json"; in /ws/twin?format=<id> and /api/twin/<id>
     std::string label;      // "Digital twin (JSON)"; shown in the dropdown
     std::string mime;       // "application/json"
@@ -17,6 +18,7 @@ struct Connector {
     std::function<std::string(const ModelResult&)> write;  // std::string holds binary bytes too
 };
 
-const std::vector<Connector>& connectors();
+/// Returns every output format, in the order the viewer lists them.
+const std::vector<Format>& formats();
 
 }  // namespace vcortex

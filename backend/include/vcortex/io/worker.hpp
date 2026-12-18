@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "vcortex/app/settings.hpp"
+#include "vcortex/app/state.hpp"
 #include "vcortex/app/store.hpp"
 #include "vcortex/model/model.hpp"
 
@@ -19,6 +20,7 @@ namespace vcortex {
 /// Struct representing a single model run output, already written in every format
 struct ModelOutput {
     std::uint32_t run_id = 0, seq = 0;
+    std::uint64_t generation = 0;  // the source generation it was computed in
     ModelReport report;
     std::map<std::string, std::string> by_format;  // format id -> bytes
 };
@@ -32,8 +34,8 @@ public:
 
     /// Creates the worker without starting its thread; each run reads the settings in use then,
     /// and on_output is called after each run.
-    ModelWorker(MapStore& store, const CurrentSettings& settings, double period_s,
-                Listener on_output);
+    ModelWorker(MapStore& store, const CurrentSettings& settings, const AppState& state,
+                double period_s, Listener on_output);
     /// Stops the thread before the worker goes away.
     ~ModelWorker();
     ModelWorker(const ModelWorker&) = delete;
@@ -52,7 +54,8 @@ public:
     /// bytes.
     std::shared_ptr<const ModelOutput> latest() const;
 
-    /// Forgets the last output and drops the run that may still be working on the old map.
+    /// Forgets the last output; call it after AppState::begin_source, so a run still working on
+    /// the old map is dropped too.
     void clear();
 
 private:
@@ -63,13 +66,13 @@ private:
 
     MapStore& store_;
     const CurrentSettings& settings_;
+    const AppState& state_;
     const std::chrono::duration<double> period_;
     const Listener on_output_;
 
     mutable std::mutex mutex_;
     std::condition_variable wake_cv_;
     std::shared_ptr<const ModelOutput> latest_;
-    std::uint64_t generation_ = 0;  // bumped by clear(): a run started before it is dropped
     bool wake_ = false, stop_ = false;
     std::thread thread_;
 };

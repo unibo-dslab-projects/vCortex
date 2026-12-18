@@ -10,6 +10,7 @@
 
 #include "vcortex/app/settings.hpp"
 #include "vcortex/app/source.hpp"
+#include "vcortex/app/state.hpp"
 #include "vcortex/app/store.hpp"
 #include "vcortex/io/files/config.hpp"
 #include "vcortex/io/web/viewer_budget.hpp"
@@ -67,7 +68,7 @@ private:
     void ingest_frame(Connection& conn, const std::string& bytes);
 
     MapStore& store_;
-    const std::optional<std::string> offline_source_;
+    AppState state_;
     const SourceAccess access_;
 
     CurrentSettings settings_;
@@ -78,7 +79,6 @@ private:
     std::map<Connection*, ViewerBudget> raw_;
     std::map<std::string, std::set<Connection*>> twin_;  // format id -> subscribers
     Connection* ingest_ = nullptr;  // the connection whose hello was accepted last
-    std::string source_;
 
     // last member: its thread calls publish, which uses everything above
     ModelWorker worker_;

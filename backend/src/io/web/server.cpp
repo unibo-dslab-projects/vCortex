@@ -118,11 +118,10 @@ std::string full_map_frame(const MapStore& store) {
 WebServer::WebServer(MapStore& store, const Config& config,
                      std::optional<std::string> offline_source, std::string ingest_token)
     : store_(store),
-      offline_source_(std::move(offline_source)),
+      state_(std::move(offline_source)),
       access_(std::move(ingest_token)),
       settings_(config.model),
-      source_(offline_source_.value_or("")),
-      worker_(store, settings_, config.model_period_s,
+      worker_(store, settings_, state_, config.model_period_s,
               [this](const std::shared_ptr<const ModelOutput>& output) { publish(output); }) {}
 
 void WebServer::run(std::uint16_t port) {
@@ -158,19 +157,18 @@ void WebServer::run(std::uint16_t port) {
     CROW_ROUTE(app, "/api/status")([this] {
         const StoreStatus st = store_.status();
         const std::shared_ptr<const ModelOutput> latest = worker_.latest();
-        Json connected, source, raw, twin;
+        const SourceStatus source = state_.status();
+        Json raw, twin;
         {
             const std::lock_guard<std::mutex> lock(clients_mutex_);
-            connected = ingest_ != nullptr;
-            source = source_;
             raw = raw_.size();
             std::size_t subscribers = 0;
             for (const auto& [id, conns] : twin_) subscribers += conns.size();
             twin = subscribers;
         }
-        return json_response(200, {{"mode", offline_source_ ? "offline" : "live"},
-                                   {"source", source},
-                                   {"connected", connected},
+        return json_response(200, {{"mode", source.is_offline ? "offline" : "live"},
+                                   {"source", source.name},
+                                   {"connected", source.is_connected},
                                    {"run_id", st.run_id ? Json(*st.run_id) : Json(nullptr)},
                                    {"seq", st.seq},
                                    {"points", st.points},
@@ -227,8 +225,8 @@ void WebServer::run(std::uint16_t port) {
 
 void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
-    // a new source cleared the worker after this run ended: the output shows the old map
-    if (output != worker_.latest()) return;
+    // a new source came after this run ended: the output shows the old map
+    if (!state_.is_current(output->generation)) return;
     for (const Format& format : formats()) {
         const auto bytes = output->by_format.find(format.id);
         const auto subscribers = twin_.find(format.id);
@@ -300,12 +298,15 @@ void WebServer::twin_close(Connection& conn) {
 }
 
 void WebServer::ingest_open(Connection& conn) {
-    if (offline_source_) conn.close("offline mode", kCloseTryLater);
+    if (state_.status().is_offline) conn.close("offline mode", kCloseTryLater);
 }
 
 void WebServer::ingest_close(Connection& conn) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
-    if (&conn == ingest_) ingest_ = nullptr;
+    if (&conn != ingest_) return;
+
+    ingest_ = nullptr;
+    state_.end_source();
 }
 
 // a connection becomes the source only with a valid hello
@@ -325,7 +326,7 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
         const Hello hello = decode_hello(text);
         if (!access_.is_authorized(hello.token)) throw std::invalid_argument("bad token");
 
-        source_ = hello.source;
+        state_.begin_source(hello.source);
         store_.reset(hello.frame_id, hello.voxel_size);
     } catch (const std::exception& e) {
         conn.close(e.what(), crow::websocket::PolicyViolated);

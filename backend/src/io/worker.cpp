@@ -9,9 +9,13 @@
 
 namespace vcortex {
 
-ModelWorker::ModelWorker(MapStore& store, const CurrentSettings& settings, double period_s,
-                         Listener on_output)
-    : store_(store), settings_(settings), period_(period_s), on_output_(std::move(on_output)) {}
+ModelWorker::ModelWorker(MapStore& store, const CurrentSettings& settings, const AppState& state,
+                         double period_s, Listener on_output)
+    : store_(store),
+      settings_(settings),
+      state_(state),
+      period_(period_s),
+      on_output_(std::move(on_output)) {}
 
 ModelWorker::~ModelWorker() { stop(); }
 
@@ -48,7 +52,6 @@ std::shared_ptr<const ModelOutput> ModelWorker::latest() const {
 void ModelWorker::clear() {
     const std::lock_guard<std::mutex> lock(mutex_);
     latest_.reset();
-    ++generation_;
 }
 
 // checks once before the first wait, so offline mode has a model at start, not after a period
@@ -66,11 +69,7 @@ void ModelWorker::loop() {
 }
 
 void ModelWorker::run_once(const ModelSettings& settings) {
-    std::uint64_t generation;
-    {
-        const std::lock_guard<std::mutex> lock(mutex_);
-        generation = generation_;
-    }
+    const std::uint64_t generation = state_.generation();
     std::optional<MapCopy> copy = store_.take();
     if (!copy) return;
     // an exception leaving the thread would end the whole server; a failed run only loses
@@ -80,6 +79,7 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         auto out = std::make_shared<ModelOutput>();
         out->run_id = result.building.run_id;
         out->seq = result.building.seq;
+        out->generation = generation;
         out->report = result.report;
         for (const Format& format : formats()) {
             try {
@@ -91,7 +91,8 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         std::shared_ptr<const ModelOutput> done = std::move(out);
         {
             const std::lock_guard<std::mutex> lock(mutex_);
-            if (generation != generation_) return;
+            // under mutex_: clear() after a new source cannot slip between the check and the set
+            if (!state_.is_current(generation)) return;
             latest_ = done;
         }
         if (on_output_) on_output_(done);

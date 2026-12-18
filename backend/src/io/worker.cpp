@@ -74,7 +74,6 @@ void ModelWorker::run_once(const ModelSettings& settings) {
     try {
         const ModelResult result = run_model(copy->snapshot, copy->trajectory, settings);
         auto out = std::make_shared<ModelOutput>();
-        out->run_id = result.building.run_id;
         out->seq = result.building.seq;
         out->generation = generation;
         out->report = result.report;

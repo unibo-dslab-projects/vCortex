@@ -20,6 +20,26 @@ frontend's web server on port 8081, which passes `/api` and `/ws` on.
 | `GET /api/status` | HTTP | the browser | Says what the backend is doing |
 | `GET /api/twin/<id>` | HTTP | the browser | Downloads the latest twin in one format |
 
+### Who may open a WebSocket
+
+A browser says which site the page came from, in the `Origin` header. A page cannot change it.
+The backend checks it before a WebSocket opens:
+
+| Route | Accepted when | Otherwise |
+|---|---|---|
+| `/ws/raw`, `/ws/twin` | `Origin` names the address the request went to (`Host`) | **403** |
+| `/ingest` | there is no `Origin`: the bridge is not a browser | **403** |
+
+So a page from another site cannot read the map, even when it runs on a laptop in the same
+network.
+
+**Example.** The app at `http://laptop:8080` sends `Origin: http://laptop:8080` and
+`Host: laptop:8080`: accepted. A page from `https://evil.example` that opens
+`ws://laptop:8080/ws/raw` sends `Origin: https://evil.example`: refused.
+
+A proxy in front must pass `Host` on as it came. Caddy does by default. The Vite dev server does
+too, as long as `/ws` has no `changeOrigin`.
+
 ## Sending a map: `/ingest`
 
 A source talks in two kinds of message:
@@ -246,3 +266,4 @@ Downloads the latest twin as a file.
 | `GET /api/settings` shows only the wall height. The other settings can be sent but not read back | `io/server.cpp` |
 | `PUT /api/settings` answers with the wall height only, even when you changed another setting | `io/server.cpp` |
 | Poses sent before the first map are dropped silently | `io/store.cpp` |
+| A site whose name is pointed at the backend (DNS rebinding) passes the `Origin` check | `protocol/origin.cpp` |

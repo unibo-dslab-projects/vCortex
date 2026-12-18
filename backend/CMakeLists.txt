@@ -77,6 +77,7 @@ add_library(vcortex_core STATIC
   src/connectors/dxf.cpp
   src/connectors/ply.cpp
   src/protocol/ingest.cpp
+  src/protocol/origin.cpp
   src/protocol/raw_frame.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -143,6 +144,7 @@ if(BUILD_TESTING)
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
     tests/unit/protocol/ingest_test.cpp
+    tests/unit/protocol/origin_test.cpp
     tests/unit/protocol/raw_frame_test.cpp
     tests/unit/connectors/json_test.cpp
     tests/unit/connectors/dxf_test.cpp

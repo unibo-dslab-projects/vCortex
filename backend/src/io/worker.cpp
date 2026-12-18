@@ -89,7 +89,7 @@ void ModelWorker::run_once(const ModelSettings& settings) {
             const std::lock_guard<std::mutex> lock(mutex_);
             latest_ = done;
         }
-        if (on_output_) on_output_(done);
+        on_output_(done);
     } catch (const std::exception& e) {
         std::cerr << "model worker: run failed: " << e.what() << '\n';
     }

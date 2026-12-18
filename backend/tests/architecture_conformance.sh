@@ -56,6 +56,12 @@ for unit in $units; do
     echo "$unit: no tests/unit/${unit}_test.cpp"
     status=1
 done
+# a stale list would hide a file that lost its test later
+for unit in $untested; do
+    [ -f "tests/unit/${unit}_test.cpp" ] || continue
+    echo "$unit: has tests/unit/${unit}_test.cpp now; take it off the untested list"
+    status=1
+done
 for test in $(find tests/unit -name '*_test.cpp' | sed 's|^tests/unit/||; s|_test\.cpp$||'); do
     printf '%s\n' "$units" | grep -qx "$test" && continue
     echo "tests/unit/${test}_test.cpp: no source file $test"

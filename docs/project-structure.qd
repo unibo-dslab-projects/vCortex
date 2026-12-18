@@ -60,10 +60,10 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 | `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `io/formats/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
-| `io/web/` | Web | The web server. |
+| `io/web/` | Web | The web server, and the byte budget of each point cloud viewer (`viewer_budget`). |
 | `io/web/messages/` | Messages | The byte layout of what a robot sends in, and of the dots sent to the browser. |
 | `io/files/` | Files | Reading settings and saved maps. |
-| `app/` | App | What the app keeps and decides, with no network, files or threads: the map store. |
+| `app/` | App | What the app keeps and decides, with no network, files or threads: the map store, who may send the map (`source`), the settings in use, and the current source (`state`). |
 | `io/` | Outside world | The thread that reruns the model every few seconds. |
 | `src/main.cpp` | Entry point | Reads the command line and starts the server. |
 

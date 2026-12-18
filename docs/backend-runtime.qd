@@ -11,8 +11,12 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 | Part | File | One job |
 |---|---|---|
 | **Map store** | `app/store` | Keeps the backend's copy of the map and the path |
+| **App state** | `app/state` | Knows which source feeds the map now, and which twins are out of date |
+| **Settings in use** | `app/settings` | Holds the settings the next run reads |
+| **Source access** | `app/source` | Checks the token of a source or of a settings change |
 | **Model worker** | `io/worker` | Runs the model and the output writers on a copy of the map |
 | **Web server** | `io/web/server` | Talks to the robot and the browsers; owns the worker |
+| **Byte budget** | `io/web/viewer_budget` | Decides when a slow raw viewer skips deltas and gets a whole map |
 | **Offline loader** | `io/files/offline` | Reads a saved map and path from files |
 | **Settings reader** | `io/files/config` | Reads `model.json` and checks every setting sent later |
 
@@ -125,7 +129,7 @@ One thread. It holds the model and every **output writer**, one after the other.
 |---|---|
 | One output writer throws | That format is missing from this run; the others are kept. It is logged on `stderr` |
 | The model throws | This run gives no output; the next change runs again. The thread does **not** end, because an exception leaving the thread would end the whole server |
-| A new source joins during a run | `clear()` raises a counter. The running job sees the counter changed and **drops its output**: it describes the old map |
+| A new source joins during a run | The app state starts a new **generation**. The running job sees its generation is old and **drops its output**: it describes the old map |
 
 ## The web server
 
@@ -133,7 +137,7 @@ One thread. It holds the model and every **output writer**, one after the other.
 
 | What | Kept as |
 |---|---|
-| The source | One connection, or none; plus its name |
+| The source | One connection, or none; its name is in the app state |
 | Raw viewers | A map from connection to its byte budget and state (see [Protocol](protocol.qd)) |
 | Twin viewers | For each format id, the set of its connections |
 
@@ -146,9 +150,10 @@ may send one raw viewer each second. All three are in the [Glossary](glossary.qd
 | Lock | Guards | Why it exists |
 |---|---|---|
 | Store lock | The map, the path, the flag | One writer (the source) and one reader (the worker) |
-| Worker lock | Settings, latest output, the counter | The server and the worker thread both read them |
+| Worker lock | The latest output | The server and the worker thread both read it |
+| App state lock | The source, the generation | The server writes them, the worker reads the generation |
 | Client lock | The viewer sets and the source | Also held while a frame is applied **and sent**, so a viewer that joins sees each delta either inside its whole map or after it, never neither |
-| Settings lock | One settings update | Two `PUT`s read the settings, then write them: without it one update is lost |
+| Settings lock | The settings in use | Two `PUT`s read the settings, then write them: one lock covers both, or one update is lost |
 
 ### What happens when …
 
@@ -158,7 +163,7 @@ may send one raw viewer each second. All three are in the [Glossary](glossary.qd
 | A viewer is slow | It skips deltas, then gets a whole map (see [Protocol](protocol.qd)) |
 | A viewer joins late | It gets the whole map, or the latest twin, at once |
 | A source sends a bad frame | That connection is closed with a reason; the store is left as it was |
-| A new run's output arrives after a new source | `publish` drops it if it is no longer the latest |
+| A new run's output arrives after a new source | `publish` drops it: its generation is no longer current |
 | A twin is sent to a viewer of a format that failed | Nothing is sent to that viewer for that run |
 
 ## Offline mode

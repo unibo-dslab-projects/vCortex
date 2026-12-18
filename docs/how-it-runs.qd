@@ -51,10 +51,14 @@ nothing about the outside world. Each ring may use the rings inside it, never th
 
 | Ring | Folders | Libraries it may use |
 |---|---|---|
-| Entities | `entities/` | The C++ standard library, Eigen for vectors |
-| Use cases | `app/`, `model/`, `model/geometry/` | PCL and Eigen, as math libraries |
+| Entities | `entities/`, `model/` (with `model/geometry/`) | The C++ standard library and Eigen; the model adds PCL, as a math library |
+| Use cases | `app/` | Only the rings inside: no network, no files, no threads started |
 | Adapters | `io/formats/`, `io/web/messages/` | nlohmann/json |
-| Frameworks and drivers | `io/`, `main.cpp` | Crow (web server), threads, files |
+| Frameworks and drivers | `io/web/`, `io/files/`, `io/worker`, `main.cpp` | Crow (web server), threads, files |
+
+The model sits with the entities: its rules hold for any building, whatever app runs them. The
+`app` ring holds the rules of this app: the map store, who may send the map, the settings in
+use, and which source is current. None of them needs a network, so unit tests reach them all.
 
 The model is **pure**: it gets a map, a path and settings, and returns a building. It never reads
 a file or the network. So the live robot, a saved map and the tests all run the very same code.

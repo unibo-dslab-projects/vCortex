@@ -55,6 +55,7 @@ the program and its algorithm.
 | **Source** | sender | Any program that sends a map to the backend. Today: the robot's bridge. |
 | **Bridge** | | The small program on the robot that sends the map to the backend. |
 | **Ingest** | | The backend endpoint from which map updates (from the sources) are expected. |
+| **Generation** | source generation | A count of the sources: each new source starts a new one. A twin computed in an older generation shows a map that is gone, so it is thrown away. |
 | **Token** | ingest token | A password shared between the source, the browser and the backend: a source needs it to send a map, a browser to change a setting. |
 | **Cube** | voxel | A small box of space, 5 cm on each side. |
 | **Map message** | whole map | A message with every cube of the map. |

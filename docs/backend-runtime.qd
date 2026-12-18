@@ -12,9 +12,9 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 |---|---|---|
 | **Map store** | `io/store` | Keeps the backend's copy of the map and the path |
 | **Model worker** | `io/worker` | Runs the model and the output writers on a copy of the map |
-| **Web server** | `io/server` | Talks to the robot and the browsers; owns the worker |
-| **Offline loader** | `io/offline` | Reads a saved map and path from files |
-| **Settings reader** | `io/config` | Reads `model.json` and checks every setting sent later |
+| **Web server** | `io/web/server` | Talks to the robot and the browsers; owns the worker |
+| **Offline loader** | `io/files/offline` | Reads a saved map and path from files |
+| **Settings reader** | `io/files/config` | Reads `model.json` and checks every setting sent later |
 
 `main.cpp` only joins them.
 
@@ -184,4 +184,4 @@ The model runs again only when a setting changes, because the map never does.
 
 | What | Where |
 |---|---|
-| A comment in `io/offline.cpp` says that without a path the model uses an "outermost-line rule". In fact `find_floor_rooms` returns nothing when the path is empty | `io/offline.cpp`, `model/floor/free_space.cpp` |
+| A comment in `io/files/offline.cpp` says that without a path the model uses an "outermost-line rule". In fact `find_floor_rooms` returns nothing when the path is empty | `io/files/offline.cpp`, `model/floor/free_space.cpp` |

@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 
-#include "vcortex/protocol/origin.hpp"
+#include "vcortex/io/web/origin.hpp"
 
 namespace vcortex {
 

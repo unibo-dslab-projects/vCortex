@@ -18,10 +18,8 @@ check() {
 for folder in include/vcortex/*/ src/*/; do
     layer=$(basename "$folder")
     case $layer in
-        entities) banned='vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' ;;
-        model) banned='vcortex/(protocol|connectors|io)/|nlohmann/|crow|asio' ;;
-        protocol) banned='vcortex/(model|connectors|io)/|pcl/|crow|asio' ;;
-        connectors) banned='vcortex/(model/geometry|protocol|io)/|pcl/|crow|asio' ;;
+        entities) banned='vcortex/(model|io)/|pcl/|nlohmann/|crow|asio' ;;
+        model) banned='vcortex/io/|nlohmann/|crow|asio' ;;
         # io may include everything
         io) banned='' ;;
         *)
@@ -35,8 +33,9 @@ done
 
 # folders inside a layer with stricter rules than the layer itself
 for root in include/vcortex src; do
-    check "$root/model/geometry" 'vcortex/(model|protocol|connectors|io)/|pcl/|nlohmann/|crow|asio' \
-        'vcortex/model/geometry/'
+    check "$root/model/geometry" 'vcortex/(model|io)/|pcl/|nlohmann/|crow|asio' 'vcortex/model/geometry/'
+    check "$root/io/formats" 'vcortex/(model/geometry|io)/|pcl/|crow|asio' 'vcortex/io/formats/'
+    check "$root/io/files" 'vcortex/io/(web|formats)/|crow|asio'
 done
 
 [ "$status" -eq 0 ] && echo "layers are clean"

@@ -53,7 +53,7 @@ nothing about the outside world. Each ring may use the rings inside it, never th
 |---|---|---|
 | Entities | `entities/` | The C++ standard library, Eigen for vectors |
 | Use cases | `model/`, `model/geometry/` | PCL and Eigen, as math libraries |
-| Adapters | `connectors/`, `protocol/` | nlohmann/json |
+| Adapters | `io/formats/`, the messages in `io/web/` | nlohmann/json |
 | Frameworks and drivers | `io/`, `main.cpp` | Crow (web server), threads, files |
 
 The model is **pure**: it gets a map, a path and settings, and returns a building. It never reads

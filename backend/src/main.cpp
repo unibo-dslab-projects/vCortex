@@ -9,11 +9,11 @@
 #include <string_view>
 #include <utility>
 
-#include "vcortex/io/config.hpp"
-#include "vcortex/io/offline.hpp"
-#include "vcortex/io/server.hpp"
+#include "vcortex/io/files/config.hpp"
+#include "vcortex/io/files/offline.hpp"
 #include "vcortex/io/store.hpp"
-#include "vcortex/protocol/ingest.hpp"
+#include "vcortex/io/web/ingest.hpp"
+#include "vcortex/io/web/server.hpp"
 
 namespace {
 

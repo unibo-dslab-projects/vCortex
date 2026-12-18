@@ -10,7 +10,7 @@
 #include <set>
 #include <string>
 
-#include "vcortex/io/config.hpp"
+#include "vcortex/io/files/config.hpp"
 #include "vcortex/io/store.hpp"
 #include "vcortex/io/worker.hpp"
 

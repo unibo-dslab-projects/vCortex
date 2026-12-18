@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "vcortex/io/config.hpp"
+#include "vcortex/io/files/config.hpp"
 
 namespace vcortex {
 namespace {

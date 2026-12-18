@@ -1,4 +1,4 @@
-#include "vcortex/io/server.hpp"
+#include "vcortex/io/web/server.hpp"
 
 #include <memory>
 #include <stdexcept>
@@ -8,10 +8,10 @@
 #include <crow.h>
 #include <nlohmann/json.hpp>
 
-#include "vcortex/connectors/connector.hpp"
-#include "vcortex/protocol/ingest.hpp"
-#include "vcortex/protocol/origin.hpp"
-#include "vcortex/protocol/raw_frame.hpp"
+#include "vcortex/io/formats/connector.hpp"
+#include "vcortex/io/web/ingest.hpp"
+#include "vcortex/io/web/origin.hpp"
+#include "vcortex/io/web/raw_frame.hpp"
 
 namespace vcortex {
 

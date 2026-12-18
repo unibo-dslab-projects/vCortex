@@ -12,7 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "floor_drawing.hpp"
-#include "vcortex/connectors/json.hpp"
+#include "vcortex/io/formats/json.hpp"
 #include "vcortex/model/model.hpp"
 
 namespace vcortex {

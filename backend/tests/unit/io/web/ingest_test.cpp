@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "vcortex/protocol/ingest.hpp"
+#include "vcortex/io/web/ingest.hpp"
 
 namespace vcortex {
 namespace {

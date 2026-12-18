@@ -52,7 +52,7 @@ add_library(vcortex_warnings INTERFACE)
 target_compile_options(vcortex_warnings INTERFACE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion>)
 
-# --- vcortex_core: entities, model, connectors, protocol; c++, eigen and pcl only, no crow, no files ---
+# --- vcortex_core: entities, model, io/formats, io/web messages; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
   src/model/geometry/points.cpp
@@ -72,13 +72,13 @@ add_library(vcortex_core STATIC
   src/model/object/grid.cpp
   src/model/object/labels.cpp
   src/model/object/boxes.cpp
-  src/connectors/connector.cpp
-  src/connectors/json.cpp
-  src/connectors/dxf.cpp
-  src/connectors/ply.cpp
-  src/protocol/ingest.cpp
-  src/protocol/origin.cpp
-  src/protocol/raw_frame.cpp
+  src/io/formats/connector.cpp
+  src/io/formats/json.cpp
+  src/io/formats/dxf.cpp
+  src/io/formats/ply.cpp
+  src/io/web/ingest.cpp
+  src/io/web/origin.cpp
+  src/io/web/raw_frame.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(vcortex_core SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
@@ -96,11 +96,11 @@ target_link_libraries(vcortex_core
 # --- vcortex_io: frameworks and drivers (crow, pcd files, threads) ---
 
 add_library(vcortex_io STATIC
-  src/io/config.cpp
-  src/io/offline.cpp
+  src/io/files/config.cpp
+  src/io/files/offline.cpp
   src/io/store.cpp
   src/io/worker.cpp
-  src/io/server.cpp
+  src/io/web/server.cpp
 )
 target_link_libraries(vcortex_io
   PUBLIC vcortex_core pcl_io Crow::Crow Threads::Threads
@@ -130,7 +130,7 @@ if(BUILD_TESTING)
     tests/unit/model/align_test.cpp
     tests/unit/model/rooms_test.cpp
     tests/unit/model/object/labels_test.cpp
-    tests/unit/io/config_test.cpp
+    tests/unit/io/files/config_test.cpp
     tests/unit/model/geometry/vectors_test.cpp
     tests/unit/model/geometry/points_test.cpp
     tests/unit/model/geometry/grids_test.cpp
@@ -143,12 +143,12 @@ if(BUILD_TESTING)
     tests/unit/model/wall/outline_steps_test.cpp
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
-    tests/unit/protocol/ingest_test.cpp
-    tests/unit/protocol/origin_test.cpp
-    tests/unit/protocol/raw_frame_test.cpp
-    tests/unit/connectors/json_test.cpp
-    tests/unit/connectors/dxf_test.cpp
-    tests/unit/connectors/ply_test.cpp
+    tests/unit/io/web/ingest_test.cpp
+    tests/unit/io/web/origin_test.cpp
+    tests/unit/io/web/raw_frame_test.cpp
+    tests/unit/io/formats/json_test.cpp
+    tests/unit/io/formats/dxf_test.cpp
+    tests/unit/io/formats/ply_test.cpp
     tests/unit/io/store_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp

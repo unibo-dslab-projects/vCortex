@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <string>
 
-#include "vcortex/connectors/dxf.hpp"
+#include "vcortex/io/formats/dxf.hpp"
 
 namespace vcortex {
 namespace {

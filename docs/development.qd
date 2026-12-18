@@ -41,7 +41,7 @@ The preset also writes `build/compile_commands.json`, for editors that use clang
 
 | Target | Holds | Needs |
 |---|---|---|
-| `vcortex_core` | entities, model, connectors, protocol | PCL, Eigen, nlohmann/json. No web server, no files |
+| `vcortex_core` | entities, model, `io/formats`, the `io/web` messages | PCL, Eigen, nlohmann/json. No web server, no files |
 | `vcortex_io` | server, store, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
 | `vcortex` | `main.cpp` | `vcortex_io` |
 | `vcortex_tests` | the tests | `vcortex_core`, doctest |
@@ -123,7 +123,7 @@ to different ones.
 Each character becomes 4 × 4 dots, 2.5 cm apart, so each 5 cm square of the grid holds 2 × 2.
 No square reads as unseen floor.
 
-There are no tests yet for the server, the store, the worker, the connectors or the frontend.
+There are no tests yet for the server, the worker, the offline loader or the frontend.
 
 ## Build and run the frontend
 
@@ -247,4 +247,4 @@ A tag can be moved; a hash cannot.
 
 | What | Where |
 |---|---|
-| No tests for `io/`, `connectors/`, `protocol/` and the frontend | `backend/tests/`, `frontend/` |
+| No tests for `io/web/server`, `io/worker`, `io/files/offline` and the frontend | `backend/tests/`, `frontend/` |

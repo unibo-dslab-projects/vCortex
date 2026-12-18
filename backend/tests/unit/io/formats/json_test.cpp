@@ -5,7 +5,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "vcortex/connectors/json.hpp"
+#include "vcortex/io/formats/json.hpp"
 
 namespace vcortex {
 namespace {

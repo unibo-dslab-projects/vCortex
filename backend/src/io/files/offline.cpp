@@ -1,4 +1,4 @@
-#include "vcortex/io/offline.hpp"
+#include "vcortex/io/files/offline.hpp"
 
 #include <cmath>
 #include <cstdint>

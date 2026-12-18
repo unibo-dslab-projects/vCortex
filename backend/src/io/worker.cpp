@@ -5,7 +5,7 @@
 #include <optional>
 #include <utility>
 
-#include "vcortex/connectors/connector.hpp"
+#include "vcortex/io/formats/connector.hpp"
 
 namespace vcortex {
 

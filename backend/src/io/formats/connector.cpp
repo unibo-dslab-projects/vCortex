@@ -1,8 +1,8 @@
-#include "vcortex/connectors/connector.hpp"
+#include "vcortex/io/formats/connector.hpp"
 
-#include "vcortex/connectors/dxf.hpp"
-#include "vcortex/connectors/json.hpp"
-#include "vcortex/connectors/ply.hpp"
+#include "vcortex/io/formats/dxf.hpp"
+#include "vcortex/io/formats/json.hpp"
+#include "vcortex/io/formats/ply.hpp"
 
 namespace vcortex {
 

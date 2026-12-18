@@ -26,7 +26,7 @@ for one by its id.
 
 ## What a connector is
 
-One small record, in `connectors/connector.hpp`:
+One small record, in `io/formats/connector.hpp`:
 
 | Field | Example | Used for |
 |---|---|---|
@@ -114,7 +114,7 @@ end_header
 
 | Step | Where | What |
 |---|---|---|
-| 1 | `backend/src/connectors/<name>.cpp` and `include/.../<name>.hpp` | Write `std::string to_<name>(const ModelResult&)` |
+| 1 | `backend/src/io/formats/<name>.cpp` and `include/.../<name>.hpp` | Write `std::string to_<name>(const ModelResult&)` |
 | 2 | `backend/CMakeLists.txt` | Add the `.cpp` to `vcortex_core` |
 | 3 | `connector.cpp` | Add one line to the list: id, label, type, extension, binary or text, the function |
 | 4 | `frontend/src/components/renderers/` | Write a `<Name>Scene.vue`: payload in, 3D shapes out, and a `bounds` event |
@@ -128,6 +128,6 @@ steps 4–5 are done.
 
 | What | Where |
 |---|---|
-| A comment in `connectors/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`protocol/ingest.hpp`) says it is the cube's average | `connectors/ply.cpp`, `protocol/ingest.hpp` |
-| The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `connectors/dxf.cpp` |
+| A comment in `io/formats/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`io/web/ingest.hpp`) says it is the cube's average | `io/formats/ply.cpp`, `io/web/ingest.hpp` |
+| The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `io/formats/dxf.cpp` |
 | The format id `twin-json` is written in the frontend too (it is the first choice, and `TwinView.vue` tests for each id), so a new format needs a frontend change, not only a backend one | `HomeView.vue`, `TwinView.vue` |

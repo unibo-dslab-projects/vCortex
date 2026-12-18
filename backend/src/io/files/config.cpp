@@ -1,4 +1,4 @@
-#include "vcortex/io/config.hpp"
+#include "vcortex/io/files/config.hpp"
 
 #include <cstdint>
 #include <fstream>

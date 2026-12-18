@@ -263,7 +263,7 @@ Downloads the latest twin as a file.
 
 | What | Where |
 |---|---|
-| `GET /api/settings` shows only the wall height. The other settings can be sent but not read back | `io/server.cpp` |
-| `PUT /api/settings` answers with the wall height only, even when you changed another setting | `io/server.cpp` |
+| `GET /api/settings` shows only the wall height. The other settings can be sent but not read back | `io/web/server.cpp` |
+| `PUT /api/settings` answers with the wall height only, even when you changed another setting | `io/web/server.cpp` |
 | Poses sent before the first map are dropped silently | `io/store.cpp` |
-| A site whose name is pointed at the backend (DNS rebinding) passes the `Origin` check | `protocol/origin.cpp` |
+| A site whose name is pointed at the backend (DNS rebinding) passes the `Origin` check | `io/web/origin.cpp` |

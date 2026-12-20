@@ -189,5 +189,4 @@ Read it like this:
 |---|---|
 | The domain says an object outside every room belongs to the level. The code gives an object a `room_id` only when the room is **closed**; an object in an open room gets `null`, as if it were in no room | `model/model.cpp` |
 | A room's outline is the box around the free floor, so an L-shaped room gets an outline that is too big (a TODO in the code) | `model/rooms.cpp` |
-| The status report calls the floor slope `tilt_deg`; the twin file calls it `floor_tilt_deg` | `schema/status.schema.json`, `io/web/answers.cpp` |
 | The twin's `report` has no `poses`, `walls`, `rooms` or `objects` counts; only the status answer has them | `schema/twin.schema.json`, `io/web/answers.cpp` |

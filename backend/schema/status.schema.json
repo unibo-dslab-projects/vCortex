@@ -64,7 +64,7 @@
       "required": [
         "points_in",
         "after_outliers",
-        "tilt_deg",
+        "floor_tilt_deg",
         "free_space_area_m2",
         "free_space_rooms",
         "outline_sides",
@@ -85,7 +85,7 @@
           "type": "integer",
           "minimum": 0
         },
-        "tilt_deg": {
+        "floor_tilt_deg": {
           "type": "number"
         },
         "free_space_area_m2": {

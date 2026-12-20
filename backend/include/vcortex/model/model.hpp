@@ -13,9 +13,10 @@ namespace vcortex {
 /// Diagnostics of one model run: what each step found, to judge a map without opening it.
 struct ModelReport {
     std::size_t points_in = 0, after_outliers = 0;
-    Plane floor;            // map frame
-    double tilt_deg = 0.0;  // floor slope from horizontal; a few degrees means a tilted sensor
-    double yaw_deg = 0.0;   // turn that squares the map; walls run along x or y after it
+    Plane floor;  // map frame
+    // floor slope from horizontal; a few degrees means a tilted sensor
+    double floor_tilt_deg = 0.0;
+    double yaw_deg = 0.0;  // turn that squares the map; walls run along x or y after it
     // poses used; 0: no room is found, so no walls either
     std::size_t poses = 0;
     std::size_t walls = 0, rooms = 0, objects = 0;

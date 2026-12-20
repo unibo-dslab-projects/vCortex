@@ -33,7 +33,7 @@ export interface Status {
 export interface ModelReport {
   points_in: number
   after_outliers: number
-  tilt_deg: number
+  floor_tilt_deg: number
   free_space_area_m2: number
   free_space_rooms: number
   outline_sides: number

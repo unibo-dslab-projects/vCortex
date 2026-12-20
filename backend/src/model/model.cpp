@@ -39,7 +39,7 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     // floor; heights are taken above the plane, so the cloud is never levelled
     const Plane floor = find_floor(pts);
     rep.floor = floor;
-    rep.tilt_deg = std::atan(std::hypot(floor.a, floor.b)) * kRadToDeg;
+    rep.floor_tilt_deg = std::atan(std::hypot(floor.a, floor.b)) * kRadToDeg;
     const CandidateParams& cp = settings.candidates;
     // walls are read in a band above the floor and below the ceiling, where neither shows up
     const double band_lo = cp.band_lo;

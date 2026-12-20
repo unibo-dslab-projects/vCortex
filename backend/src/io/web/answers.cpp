@@ -11,7 +11,7 @@ using Json = nlohmann::ordered_json;
 Json report_json(const ModelReport& r) {
     return {{"points_in", r.points_in},
             {"after_outliers", r.after_outliers},
-            {"tilt_deg", r.tilt_deg},
+            {"floor_tilt_deg", r.floor_tilt_deg},
             {"free_space_area_m2", r.free_space_area},
             {"free_space_rooms", r.free_space_rooms},
             {"outline_sides", r.outline_sides},

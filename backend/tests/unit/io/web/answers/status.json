@@ -8,7 +8,7 @@
   "model": {
     "points_in": 1200,
     "after_outliers": 1150,
-    "tilt_deg": 0.5,
+    "floor_tilt_deg": 0.5,
     "free_space_area_m2": 16.0,
     "free_space_rooms": 1,
     "outline_sides": 4,

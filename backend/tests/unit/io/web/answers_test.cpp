@@ -40,7 +40,7 @@ TEST_CASE("the status answer after a model run carries its report") {
     ModelReport report;
     report.points_in = 1200;
     report.after_outliers = 1150;
-    report.tilt_deg = 0.5;
+    report.floor_tilt_deg = 0.5;
     report.free_space_area = 16.0;
     report.free_space_rooms = 1;
     report.outline_sides = 4;

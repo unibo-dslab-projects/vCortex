@@ -177,8 +177,8 @@ Five things must match between the robot and the laptop. If one is wrong, nothin
 | 5 | **Mode** | | backend started **without** `--map` | Live mode |
 
 Points 4 and 5 need nothing from you, as long as both sides are up to date and `compose.yaml` has
-no `--map`. The cube size (5 cm) and the map frame (`camera_init`) are sent by the bridge in
-its hello, so the backend always uses the robot's values.
+no `--map`. The cube size (5 cm) is sent by the bridge in its hello, so the backend always uses the
+robot's value.
 
 ### Step by step
 

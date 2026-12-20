@@ -13,7 +13,6 @@ namespace {
 /// One square room bounded by one wall, with the wall id the room lists.
 ModelResult one_room_result(const std::string& listed_wall_id) {
     ModelResult result;
-    result.building.frame_id = "map";
     Level level;
     level.id = "level-0";
     level.walls.push_back({"wall-1", {0.0, 0.0}, {4.0004, 0.0}, 0.2, 10});

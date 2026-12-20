@@ -66,23 +66,19 @@ struct IngestFrame {
 // both ends count; false for nan
 bool is_valid_voxel_size(double voxel_size_metres);
 
-// not empty, no control characters: the name goes into the ply header, where a newline ends it
-bool is_valid_frame_id(const std::string& frame_id);
-
 // kMinTokenLength or more letters and digits: the bridge writes the token into its json hello
 // unescaped, so a quote or a backslash would break it
 bool is_valid_token(const std::string& token);
 
 /// The first message of a source: who it is, its token, and how its map is cut into voxels.
 struct Hello {
-    std::string source;  // a name for people; may be empty
-    std::string token;   // may be empty; checking it is up to the caller
-    std::string frame_id;
+    std::string source;       // a name for people; may be empty
+    std::string token;        // may be empty; checking it is up to the caller
     double voxel_size = 0.0;  // metres
 };
 
 /// Reads a hello. Throws std::invalid_argument when the message is not a hello of this protocol,
-/// or has a bad frame_id or voxel_size, and a json error when it is not json at all.
+/// or has a bad voxel_size, and a json error when it is not json at all.
 Hello decode_hello(const std::string& text);
 
 // throws std::invalid_argument on a short frame, an unknown kind, a wrong size, or a point or

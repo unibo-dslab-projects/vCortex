@@ -27,14 +27,6 @@ bool is_valid_voxel_size(double voxel_size_metres) {
     return voxel_size_metres >= kMinVoxelSizeMetres && voxel_size_metres <= kMaxVoxelSizeMetres;
 }
 
-bool is_valid_frame_id(const std::string& frame_id) {
-    // utf-8 bytes are 0x80 and up, so names in any language pass
-    const auto is_control = [](unsigned char character) {
-        return character < 0x20 || character == 0x7F;
-    };
-    return !frame_id.empty() && std::none_of(frame_id.begin(), frame_id.end(), is_control);
-}
-
 bool is_valid_token(const std::string& token) {
     const auto is_letter_or_digit = [](unsigned char character) {
         return std::isalnum(character) != 0;
@@ -51,9 +43,7 @@ Hello decode_hello(const std::string& text) {
     }
 
     Hello hello;
-    hello.frame_id = message.at("frame_id").get<std::string>();
     hello.voxel_size = message.at("voxel_size").get<double>();
-    if (!is_valid_frame_id(hello.frame_id)) throw std::invalid_argument("bad frame_id");
     if (!is_valid_voxel_size(hello.voxel_size)) throw std::invalid_argument("bad voxel_size");
 
     hello.source = message.value("source", "");

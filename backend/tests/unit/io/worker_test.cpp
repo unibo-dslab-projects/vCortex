@@ -34,7 +34,7 @@ namespace vcortex {
 TEST_CASE("the last twin is dropped once a new source begins") {
     const test::FloorDrawing drawing = test::read_floor_drawing(empty_room());
     MapStore store;
-    store.reset("map", kVoxelMetres);
+    store.reset(kVoxelMetres);
     store.put_map(1, 0, drawing.points);
     store.put_poses(1, drawing.poses);
     const CurrentSettings settings{ModelSettings{}};

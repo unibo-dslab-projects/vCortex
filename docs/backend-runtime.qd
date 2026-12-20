@@ -175,7 +175,6 @@ store, the same worker, the same viewers.
 |---|---|
 | Map file | `.pcd`, read by field **name** (`x`, `y`, `z`, `intensity`, `num_scan_seen`); any type of number; other fields are skipped. `x`, `y`, `z` and `intensity` are required, or the program stops |
 | Dots with `NaN` | Dropped (a gap in an organised cloud) |
-| Frame name | Always `camera_init`, because a `.pcd` file holds no frame name |
 | Cube size | 0.1 mm. A saved cloud need not have one dot per 5 cm cube, so this keeps every dot apart |
 | Path | A file `trajectory.tum` **next to** the map, required: one pose per line, `time x y z qx qy qz qw`. Only the yaw is kept |
 | No path | The map loads, but the model finds **no room and so no walls**: the free floor is counted from the poses |

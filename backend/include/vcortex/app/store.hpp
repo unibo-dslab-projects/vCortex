@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <mutex>
 #include <optional>
-#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -25,9 +24,8 @@ struct StoreStatus {
 // waits for it
 class MapStore {
 public:
-    /// Forgets the old map and trajectory, ready for a new source with the given frame and voxel
-    /// size.
-    void reset(std::string frame_id, double voxel_size);
+    /// Forgets the old map and trajectory, ready for a new source with the given voxel size.
+    void reset(double voxel_size);
 
     /// Stores a full map. A new run_id drops the old points and poses; the same run_id
     /// replaces each point in its voxel.
@@ -67,7 +65,6 @@ private:
     Survey copy_locked() const;
 
     mutable std::mutex mutex_;
-    std::string frame_id_;
     double voxel_size_ = 0.05;
     std::optional<std::uint32_t> run_id_;
     std::uint32_t seq_ = 0;

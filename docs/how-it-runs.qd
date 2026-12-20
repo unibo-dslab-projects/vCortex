@@ -75,7 +75,7 @@ a file or the network. So the live robot, a saved map and the tests all run the 
         participant W as Model worker
         participant B as Browser (twin view)
         R->>S: open /ingest
-        R->>S: hello (protocol 2, token, frame name, cube size)
+        R->>S: hello (protocol 2, token, cube size)
         alt wrong protocol or token
             S-->>R: close
         else accepted

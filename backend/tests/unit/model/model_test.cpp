@@ -130,7 +130,6 @@ Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
     Snapshot snapshot;
     snapshot.run_id = 7;
     snapshot.seq = 3;
-    snapshot.frame_id = "map";
     snapshot.points = points;
     return snapshot;
 }
@@ -185,7 +184,6 @@ TEST_CASE("a run finds the room, its walls and the desk in it, and reports each 
     const Level& level = result.building.levels[0];
     CHECK(result.building.run_id == 7);
     CHECK(result.building.seq == 3);
-    CHECK(result.building.frame_id == "map");
     CHECK(level.id == "level-1");
     CHECK(level.wall_height == doctest::Approx(ModelSettings{}.wall_height));
     CHECK(level.walls.size() == 4);

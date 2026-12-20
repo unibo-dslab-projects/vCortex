@@ -8,7 +8,6 @@ namespace vcortex {
 
 TEST_CASE("the header counts the points and each point takes 12 little-endian bytes") {
     ModelResult result;
-    result.building.frame_id = "map";
     result.cleaned = {{{1.0F, 0.0F, 0.0F}}, {{0.0F, 0.0F, 2.0F}}};
 
     const std::string ply = to_ply(result);

@@ -34,10 +34,6 @@ export interface Twin {
   run_id: number
   seq: number
   frame: {
-    /**
-     * Map frame named by the source, e.g. camera_init.
-     */
-    id: string
     up: 'z'
     unit: 'm'
   }

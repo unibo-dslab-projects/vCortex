@@ -95,7 +95,6 @@ PLY is a simple format for point clouds. Here it is **binary**, little-endian.
 ```text
 ply
 format binary_little_endian 1.0
-comment frame_id camera_init
 element vertex 108335
 property float x
 property float y

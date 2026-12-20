@@ -27,9 +27,8 @@ std::size_t MapStore::upsert(const LidarPoint& p) {
     return it->second;
 }
 
-void MapStore::reset(std::string frame_id, double voxel_size) {
+void MapStore::reset(double voxel_size) {
     const std::lock_guard<std::mutex> lock(mutex_);
-    frame_id_ = std::move(frame_id);
     voxel_size_ = voxel_size;
     run_id_.reset();
     seq_ = 0;
@@ -93,7 +92,6 @@ Survey MapStore::copy_locked() const {
     // NOLINTNEXTLINE(bugprone-unchecked-optional-access): both callers check it
     copy.snapshot.run_id = *run_id_;
     copy.snapshot.seq = seq_;
-    copy.snapshot.frame_id = frame_id_;
     copy.snapshot.points = points_;
     copy.trajectory = trajectory_;
     return copy;

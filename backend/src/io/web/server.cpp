@@ -328,7 +328,7 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
 
         // reset first: a run that starts in between finds an empty store, not the old map under
         // the new generation
-        store_.reset(hello.frame_id, hello.voxel_size);
+        store_.reset(hello.voxel_size);
         state_.begin_source(hello.source);
     } catch (const std::exception& e) {
         conn.close(e.what(), crow::websocket::PolicyViolated);

@@ -17,7 +17,7 @@ namespace {
 using Json = nlohmann::ordered_json;
 
 // major on a renamed or removed field, minor on a new optional one
-constexpr const char* kSchemaVersion = "0.3.0";
+constexpr const char* kSchemaVersion = "0.4.0";
 
 // millimetres: point-lio's noise is centimetres, more digits are noise
 // + 0.0 turns -0.0 into 0.0
@@ -107,7 +107,6 @@ Json level_json(const Level& level) {
 std::string to_json(const ModelResult& result) {
     const Building& b = result.building;
     const ModelReport& rep = result.report;
-    if (b.frame_id.empty()) throw std::invalid_argument("to_json: building has no frame_id");
     if (b.levels.empty()) throw std::invalid_argument("to_json: building has no level");
 
     Json levels = Json::array();
@@ -118,7 +117,7 @@ std::string to_json(const ModelResult& result) {
     const Json out = {{"schema_version", kSchemaVersion},
                       {"run_id", b.run_id},
                       {"seq", b.seq},
-                      {"frame", {{"id", b.frame_id}, {"up", "z"}, {"unit", "m"}}},
+                      {"frame", {{"up", "z"}, {"unit", "m"}}},
                       {"report",
                        {{"points_in", rep.points_in},
                         {"after_outliers", rep.after_outliers},

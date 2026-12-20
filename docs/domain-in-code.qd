@@ -76,7 +76,7 @@ Parts point at each other by id, as text.
 | Up | the z axis |
 | Plan (walls, rooms, objects) | x and y only, seen from above |
 | Height | `floor_z` of the level, in the map. `bottom_height` and `top_height_seen` on objects, above the floor right under them |
-| Frame | the map frame the robot named (`camera_init` in the example below) |
+| Frame | the robot's map frame: (0, 0, 0) is where the robot started |
 | Rounding | millimetres, in the JSON and the DXF |
 | Angles | **radians** in an object's `yaw`, **degrees** in the report (`yaw_deg`, `floor_tilt_deg`) |
 
@@ -98,10 +98,10 @@ file is cut to one wall, the room and one object (the real file has 4 walls and 
 
 ```json
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "run_id": 0,
   "seq": 0,
-  "frame": { "id": "camera_init", "up": "z", "unit": "m" },
+  "frame": { "up": "z", "unit": "m" },
   "report": {
     "points_in": 111950,
     "after_outliers": 108335,
@@ -152,7 +152,7 @@ Read it like this:
 |---|---|
 | `schema_version` | Version of the file's shape, as `major.minor.patch` |
 | `run_id`, `seq` | Which survey, and how many map pieces it had when the model ran |
-| `frame` | Name of the map frame, `up` is always `"z"`, `unit` is always `"m"` |
+| `frame` | `up` is always `"z"`, `unit` is always `"m"` |
 | `report` | What the model found, to judge a map without opening it |
 | `levels` | A list with at least one level |
 

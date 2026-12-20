@@ -60,7 +60,6 @@ struct Level {
 struct Building {
     std::uint32_t run_id = 0;
     std::uint32_t seq = 0;
-    std::string frame_id;
     std::vector<Level> levels;
 };
 

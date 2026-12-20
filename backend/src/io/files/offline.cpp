@@ -76,8 +76,6 @@ Snapshot read_pcd(const std::filesystem::path& file) {
     const FieldReader num_scan_seen(cloud, "num_scan_seen");
 
     Snapshot snap;
-    // a pcd stores no frame name; map_builder saves point-lio's map, which lives in camera_init
-    snap.frame_id = "camera_init";
     const std::size_t n = static_cast<std::size_t>(cloud.width) * cloud.height;
     snap.points.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {

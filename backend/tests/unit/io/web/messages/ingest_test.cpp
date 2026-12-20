@@ -50,22 +50,12 @@ TEST_CASE("a voxel size is accepted only from 0.1 mm to 1 m") {
     CHECK_FALSE(is_valid_voxel_size(std::numeric_limits<double>::quiet_NaN()));
 }
 
-TEST_CASE("a frame id is refused when empty or holding a control character") {
-    CHECK(is_valid_frame_id("camera_init"));
-    CHECK(is_valid_frame_id("caméra"));
-    CHECK_FALSE(is_valid_frame_id(""));
-    CHECK_FALSE(is_valid_frame_id("map\nend_header"));
-    CHECK_FALSE(is_valid_frame_id("map\x7F"));
-}
-
-TEST_CASE("a hello gives the source's name, token, frame and voxel size") {
+TEST_CASE("a hello gives the source's name, token and voxel size") {
     const Hello hello = decode_hello(
-        R"({"type":"hello","protocol":2,"source":"go2","token":"abc","frame_id":"camera_init",)"
-        R"("voxel_size":0.05})");
+        R"({"type":"hello","protocol":2,"source":"go2","token":"abc","voxel_size":0.05})");
 
     CHECK(hello.source == "go2");
     CHECK(hello.token == "abc");
-    CHECK(hello.frame_id == "camera_init");
     CHECK(hello.voxel_size == doctest::Approx(0.05));
 }
 
@@ -75,13 +65,9 @@ TEST_CASE("a message that is not a hello of this protocol is refused") {
     CHECK_THROWS(decode_hello("not json"));
 }
 
-TEST_CASE("a hello with a bad frame id or voxel size is refused") {
-    CHECK_THROWS_WITH(
-        decode_hello(R"({"type":"hello","protocol":2,"frame_id":"","voxel_size":0.05})"),
-        "bad frame_id");
-    CHECK_THROWS_WITH(
-        decode_hello(R"({"type":"hello","protocol":2,"frame_id":"map","voxel_size":2.0})"),
-        "bad voxel_size");
+TEST_CASE("a hello with a bad voxel size is refused") {
+    CHECK_THROWS_WITH(decode_hello(R"({"type":"hello","protocol":2,"voxel_size":2.0})"),
+                      "bad voxel_size");
 }
 
 TEST_CASE("a token needs 32 or more letters and digits") {

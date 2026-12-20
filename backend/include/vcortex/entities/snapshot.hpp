@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <cstdint>
-#include <string>
 #include <vector>
 
 #include <Eigen/Core>
@@ -14,7 +13,6 @@ namespace vcortex {
 struct Snapshot {
     std::uint32_t run_id = 0;
     std::uint32_t seq = 0;
-    std::string frame_id;
     std::vector<LidarPoint> points;
 };
 

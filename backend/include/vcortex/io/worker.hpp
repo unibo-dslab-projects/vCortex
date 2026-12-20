@@ -20,7 +20,7 @@ namespace vcortex {
 /// Struct representing a single model run output, already written in every format
 struct ModelOutput {
     std::uint32_t seq = 0;
-    std::uint64_t generation = 0;  // the source generation it was computed in
+    std::uint64_t source_number = 0;  // the source it was computed for
     ModelReport report;
     std::map<std::string, std::string> by_format;  // format id -> bytes
 };

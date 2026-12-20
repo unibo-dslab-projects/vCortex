@@ -226,7 +226,7 @@ void WebServer::run(std::uint16_t port) {
 void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     // a new source came after this run ended: the output shows the old map
-    if (!state_.is_current(output->generation)) return;
+    if (!state_.is_current(output->source_number)) return;
     for (const Format& format : formats()) {
         const auto bytes = output->by_format.find(format.id);
         const auto subscribers = twin_.find(format.id);
@@ -327,7 +327,7 @@ void WebServer::ingest_hello(Connection& conn, const std::string& text) {
         if (!access_.is_authorized(hello.token)) throw std::invalid_argument("bad token");
 
         // reset first: a run that starts in between finds an empty store, not the old map under
-        // the new generation
+        // the new source number
         store_.reset(hello.voxel_size);
         state_.begin_source(hello.source);
     } catch (const std::exception& e) {

@@ -9,12 +9,12 @@ namespace vcortex {
 
 TEST_CASE("a twin computed before a new source is no longer current") {
     AppState state(std::nullopt);
-    const std::uint64_t before = state.generation();
+    const std::uint64_t before = state.source_number();
 
     state.begin_source("go2");
 
     CHECK_FALSE(state.is_current(before));
-    CHECK(state.is_current(state.generation()));
+    CHECK(state.is_current(state.source_number()));
 }
 
 TEST_CASE("a new source is connected under the name it gave") {

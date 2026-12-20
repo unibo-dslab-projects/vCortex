@@ -46,7 +46,7 @@ void ModelWorker::rerun() {
 
 std::shared_ptr<const ModelOutput> ModelWorker::latest() const {
     const std::lock_guard<std::mutex> lock(mutex_);
-    if (!latest_ || !state_.is_current(latest_->generation)) return nullptr;
+    if (!latest_ || !state_.is_current(latest_->source_number)) return nullptr;
 
     return latest_;
 }
@@ -66,7 +66,7 @@ void ModelWorker::loop() {
 }
 
 void ModelWorker::run_once(const ModelSettings& settings) {
-    const std::uint64_t generation = state_.generation();
+    const std::uint64_t source_number = state_.source_number();
     std::optional<Survey> copy = store_.take();
     if (!copy) return;
     // an exception leaving the thread would end the whole server; a failed run only loses
@@ -75,7 +75,7 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         const ModelResult result = run_model(copy->snapshot, copy->trajectory, settings);
         auto out = std::make_shared<ModelOutput>();
         out->seq = result.building.seq;
-        out->generation = generation;
+        out->source_number = source_number;
         out->report = result.report;
         for (const Format& format : formats()) {
             try {

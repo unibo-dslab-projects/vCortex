@@ -13,7 +13,7 @@ void AppState::begin_source(std::string name) {
     const std::lock_guard<std::mutex> lock(mutex_);
     status_.name = std::move(name);
     status_.is_connected = true;
-    ++generation_;
+    ++source_number_;
 }
 
 void AppState::end_source() {
@@ -21,13 +21,13 @@ void AppState::end_source() {
     status_.is_connected = false;
 }
 
-std::uint64_t AppState::generation() const {
+std::uint64_t AppState::source_number() const {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return generation_;
+    return source_number_;
 }
 
-bool AppState::is_current(std::uint64_t computed_in_generation) const {
-    return computed_in_generation == generation();
+bool AppState::is_current(std::uint64_t computed_for_source_number) const {
+    return computed_for_source_number == source_number();
 }
 
 SourceStatus AppState::status() const {

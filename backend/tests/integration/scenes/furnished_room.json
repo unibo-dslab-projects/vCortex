@@ -1,9 +1,8 @@
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "run_id": 0,
   "seq": 0,
   "frame": {
-    "id": "map",
     "up": "z",
     "unit": "m"
   },

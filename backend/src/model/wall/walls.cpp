@@ -10,7 +10,7 @@
 
 #include <Eigen/Geometry>
 
-#include "vcortex/geometry/vectors.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 
 namespace vcortex {
 

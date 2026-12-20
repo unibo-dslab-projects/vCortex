@@ -1,12 +1,12 @@
 .docname {Output formats}
 .include {docs}
 
-The model makes one **building**. A **connector** writes it as bytes in one format. This page
+The model makes one **building**. A **format** writes it as bytes. This page
 covers the three formats, what each one holds, and how to add a fourth.
 
 ## One building, three files
 
-.mermaid caption:{The worker hands the same result to every connector.}
+.mermaid caption:{The worker hands the same result to every format.}
     flowchart LR
         M[Model result<br/>building, cleaned dots, report] --> J[twin-json]
         M --> D[dxf]
@@ -24,9 +24,9 @@ covers the three formats, what each one holds, and how to add a fourth.
 The worker writes **all three after every run**, and keeps all three. A viewer or a download asks
 for one by its id.
 
-## What a connector is
+## What a format is
 
-One small record, in `connectors/connector.hpp`:
+One small record, in `io/formats/format.hpp`:
 
 | Field | Example | Used for |
 |---|---|---|
@@ -37,10 +37,10 @@ One small record, in `connectors/connector.hpp`:
 | `binary` | `false` | Text or binary frame on the WebSocket |
 | `write` | `to_json` | A function: the model's result in, bytes out |
 
-The list of connectors is one function, `connectors()`, in `connector.cpp`. The server, the
+The list of formats is one function, `formats()`, in `format.cpp`. The server, the
 worker and `/api/formats` all read that list. Nobody else names a format.
 
-A connector may **throw**. Then that format is missing from that run; the others are kept (see
+A format's `write` may **throw**. Then that format is missing from that run; the others are kept (see
 [Backend runtime](backend-runtime.qd)).
 
 ## The JSON twin
@@ -95,7 +95,6 @@ PLY is a simple format for point clouds. Here it is **binary**, little-endian.
 ```text
 ply
 format binary_little_endian 1.0
-comment frame_id camera_init
 element vertex 108335
 property float x
 property float y
@@ -114,9 +113,9 @@ end_header
 
 | Step | Where | What |
 |---|---|---|
-| 1 | `backend/src/connectors/<name>.cpp` and `include/.../<name>.hpp` | Write `std::string to_<name>(const ModelResult&)` |
+| 1 | `backend/src/io/formats/<name>.cpp` and `include/.../<name>.hpp` | Write `std::string to_<name>(const ModelResult&)` |
 | 2 | `backend/CMakeLists.txt` | Add the `.cpp` to `vcortex_core` |
-| 3 | `connector.cpp` | Add one line to the list: id, label, type, extension, binary or text, the function |
+| 3 | `format.cpp` | Add one line to the list: id, label, type, extension, binary or text, the function |
 | 4 | `frontend/src/components/renderers/` | Write a `<Name>Scene.vue`: payload in, 3D shapes out, and a `bounds` event |
 | 5 | `frontend/src/components/TwinView.vue` | Add one `v-else-if` for the new id |
 
@@ -128,6 +127,6 @@ steps 4–5 are done.
 
 | What | Where |
 |---|---|
-| A comment in `connectors/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`protocol/ingest.hpp`) says it is the cube's average | `connectors/ply.cpp`, `protocol/ingest.hpp` |
-| The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `connectors/dxf.cpp` |
+| A comment in `io/formats/ply.cpp` calls the brightness "the first reading per cube"; the protocol header (`io/web/messages/ingest.hpp`) says it is the cube's average | `io/formats/ply.cpp`, `io/web/messages/ingest.hpp` |
+| The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `io/formats/dxf.cpp` |
 | The format id `twin-json` is written in the frontend too (it is the first choice, and `TwinView.vue` tests for each id), so a new format needs a frontend change, not only a backend one | `HomeView.vue`, `TwinView.vue` |

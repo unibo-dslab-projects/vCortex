@@ -2,10 +2,10 @@
 
 #include <vector>
 
-#include "vcortex/domain/building.hpp"
-#include "vcortex/domain/lidar_point.hpp"
-#include "vcortex/domain/settings.hpp"
+#include "vcortex/entities/building.hpp"
+#include "vcortex/entities/lidar_point.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/settings.hpp"
 #include "vcortex/model/wall/outline.hpp"
 
 namespace vcortex {

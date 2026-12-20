@@ -90,7 +90,7 @@ legs do.
 
 ### A2. Fill one-cell holes in the seen floor
 
-**Code:** [`grids.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/geometry/grids.cpp#L63) `close_holes` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
+**Code:** [`grids.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/geometry/grids.cpp#L63) `close_holes` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
 
 The lidar misses a cell here and there. The step grows the `floor_hit` cells by one cell, then
 shrinks them by one cell. A hole of one cell is filled; the outside edge stays where it was. The
@@ -303,7 +303,7 @@ Every link goes to the line in the repository.
 | Step | Code |
 |---|---|
 | A1 sort the cells | [`free_space.cpp:25`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L25) `classify_cells` · [`free_space.cpp:37`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L37) `low band` · [`free_space.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L41) `floor_hit` · [`free_space.cpp:42`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L42) `tall` · [`free_space.cpp:46`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L46) `blocked` |
-| A2 fill one-cell holes | [`grids.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/geometry/grids.cpp#L63) `close_holes` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
+| A2 fill one-cell holes | [`grids.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/geometry/grids.cpp#L63) `close_holes` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
 | A3 floor reached | [`free_space.cpp:93`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L93) `label_area_reached` · [`free_space.cpp:67`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L67) `spread_labels` · [`free_space.cpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L53) `disk_fits` · [`free_space.cpp:158`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L158) `call` |
 | A4 room cores | [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `door disk` · [`free_space.cpp:160`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L160) `call` |
 | A5 grow the rooms | [`free_space.cpp:116`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L116) `expand_rooms_labels` · [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `call` |

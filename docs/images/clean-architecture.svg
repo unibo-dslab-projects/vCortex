@@ -13,17 +13,17 @@
   <circle cx="270" cy="270" r="55" fill="#4f46e5"/>
 
   <!-- ring names -->
-  <text x="270" y="265" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">domain</text>
-  <text x="270" y="283" text-anchor="middle" font-size="11" fill="#e0e7ff">the twin's parts</text>
+  <text x="270" y="265" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">entities</text>
+  <text x="270" y="283" text-anchor="middle" font-size="11" fill="#e0e7ff">+ model</text>
 
-  <text x="270" y="183" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">model</text>
-  <text x="270" y="199" text-anchor="middle" font-size="11" fill="#312e81">geometry</text>
+  <text x="270" y="183" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">app</text>
+  <text x="270" y="199" text-anchor="middle" font-size="11" fill="#312e81">state and rules</text>
 
-  <text x="270" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">connectors · protocol</text>
+  <text x="270" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">io/formats · io/web/messages</text>
   <text x="270" y="134" text-anchor="middle" font-size="11" fill="#312e81">formats and messages</text>
 
   <text x="270" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">io · main</text>
-  <text x="270" y="71" text-anchor="middle" font-size="11" fill="#312e81">server, worker, files, threads</text>
+  <text x="270" y="71" text-anchor="middle" font-size="11" fill="#312e81">web server, worker, files</text>
 
   <!-- dependency arrows pointing inwards -->
   <line x1="470" y1="400" x2="395" y2="350" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#in)"/>
@@ -46,27 +46,27 @@
     <text x="560" y="60" font-size="13" font-weight="600" fill="#64748b">FROM THE MIDDLE OUT</text>
 
     <circle cx="573" cy="98" r="12" fill="#4f46e5"/>
-    <text x="596" y="94" font-weight="600">Domain</text>
-    <text x="596" y="112" font-size="12" fill="#475569">Building, wall, room, object, settings. Plain data, no libraries.</text>
+    <text x="596" y="94" font-weight="600">Entities</text>
+    <text x="596" y="112" font-size="12" fill="#475569">Building, wall, room, object, and the model that finds them.</text>
 
     <circle cx="573" cy="168" r="12" fill="#a5b4fc" stroke="#6366f1"/>
-    <text x="596" y="164" font-weight="600">Model (use cases)</text>
-    <text x="596" y="182" font-size="12" fill="#475569">Turns dots into a twin. Pure: same input, same output.</text>
-    <text x="596" y="198" font-size="12" fill="#475569">Uses PCL and Eigen for math only.</text>
+    <text x="596" y="164" font-weight="600">App (use cases)</text>
+    <text x="596" y="182" font-size="12" fill="#475569">Map store, who may send the map, settings in use,</text>
+    <text x="596" y="198" font-size="12" fill="#475569">the current source. No network, files or threads.</text>
 
     <circle cx="573" cy="252" r="12" fill="#c7d2fe" stroke="#818cf8"/>
     <text x="596" y="248" font-weight="600">Adapters</text>
-    <text x="596" y="266" font-size="12" fill="#475569">Connectors write the twin as JSON, DXF, PLY.</text>
-    <text x="596" y="282" font-size="12" fill="#475569">Protocol reads and writes bytes on the wire.</text>
+    <text x="596" y="266" font-size="12" fill="#475569">Formats write the twin as JSON, DXF, PLY.</text>
+    <text x="596" y="282" font-size="12" fill="#475569">Messages read and write bytes on the wire.</text>
 
     <circle cx="573" cy="336" r="12" fill="#e0e7ff" stroke="#a5b4fc"/>
     <text x="596" y="332" font-weight="600">Frameworks and drivers</text>
-    <text x="596" y="350" font-size="12" fill="#475569">Web server (Crow), the model thread, the map store,</text>
-    <text x="596" y="366" font-size="12" fill="#475569">saved files. The only ring that knows about the outside.</text>
+    <text x="596" y="350" font-size="12" fill="#475569">Web server (Crow), the model thread, saved files.</text>
+    <text x="596" y="366" font-size="12" fill="#475569">The only ring that knows about the outside.</text>
 
     <rect x="560" y="410" width="410" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
     <text x="578" y="438" font-size="13" font-weight="600">Why</text>
     <text x="578" y="460" font-size="12" fill="#475569">Live robot, saved map and tests all call the same model.</text>
-    <text x="578" y="478" font-size="12" fill="#475569">A new output format is one connector, nothing else moves.</text>
+    <text x="578" y="478" font-size="12" fill="#475569">A new output format is one writer, nothing else moves.</text>
   </g>
 </svg>

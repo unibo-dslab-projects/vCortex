@@ -2,7 +2,7 @@
 
 vCortex turns a point-cloud map of a building into a digital twin: walls, rooms and objects.
 A C++ backend cleans the map and reasons about its geometry (the **model**), then writes the
-result in several formats (the **connectors**: twin JSON, DXF, PLY). A Vue
+result in several formats (the **formats**: twin JSON, DXF, PLY). A Vue
 frontend shows the raw cloud and the chosen output side by side, live.
 
 Any source that speaks the ingest protocol can feed it. The first one is the Unitree Go2
@@ -16,16 +16,17 @@ backend/                C++17, CMake, no ROS
   CMakeLists.txt        targets: vcortex_core, vcortex_io, vcortex
   config/model.json     model parameters (start values)
   schema/               twin.schema.json: the twin JSON contract
-  include/vcortex/      domain/ model/ connectors/ protocol/ io/
+  include/vcortex/      entities/ model/ app/ io/
   src/                  one .cpp per header that holds code, plus main.cpp
 frontend/               Vue 3 + TypeScript + Vite, PWA, TresJS (three.js)
   Caddyfile             serves the app, forwards /api and /ws to the backend
 data/                   saved maps for offline mode (not in git)
 ```
 
-The backend follows Clean Architecture: `domain` depends on the standard library and Eigen only,
-`model` adds PCL algorithms, `connectors` and `protocol` add nlohmann/json, and only `io` knows
-about Crow, files and threads.
+The backend follows Clean Architecture: `entities` depends on the standard library and Eigen only,
+`model` adds PCL algorithms, `app` keeps the state with no network, files or threads,
+`io/formats` and `io/web/messages` add nlohmann/json, and only the rest of `io` knows about Crow,
+files and threads.
 
 ## Run
 

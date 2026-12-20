@@ -1,0 +1,102 @@
+#include <doctest/doctest.h>
+
+#include <cstdint>
+#include <vector>
+
+#include <Eigen/Core>
+
+#include "vcortex/model/geometry/grids.hpp"
+
+namespace vcortex {
+namespace {
+
+/// 10 x 5 cells of 0.5 m, cell (0, 0) starting at (-1, -1).
+GridShape small_grid() {
+    GridShape grid;
+    grid.cell = 0.5;
+    grid.origin = {-1.0, -1.0};
+    grid.width = 10;
+    grid.height = 5;
+    return grid;
+}
+
+}  // namespace
+
+TEST_CASE("cells are found row by row, and only inside the grid") {
+    const GridShape grid = small_grid();
+
+    CHECK(is_in_grid(grid, 0, 0));
+    CHECK(is_in_grid(grid, 9, 4));
+    CHECK_FALSE(is_in_grid(grid, 10, 0));
+    CHECK_FALSE(is_in_grid(grid, 0, 5));
+    CHECK_FALSE(is_in_grid(grid, -1, 0));
+    CHECK(at(grid, 3, 2) == 23);
+}
+
+TEST_CASE("a point falls in the cell that holds it, and outside the grid it says so") {
+    const GridShape grid = small_grid();
+    int column = 0, row = 0;
+
+    CHECK(cell_of(grid, 0.2, -0.9, column, row));
+    CHECK(column == 2);
+    CHECK(row == 0);
+    // left of the origin floors to -1, not 0
+    CHECK_FALSE(cell_of(grid, -1.2, 0.0, column, row));
+    CHECK(column == -1);
+}
+
+TEST_CASE("cell_index clamps a coordinate just past either end into the grid") {
+    CHECK(cell_index(0.7, 0.0, 0.5, 4) == 1);
+    CHECK(cell_index(2.0, 0.0, 0.5, 4) == 3);
+    CHECK(cell_index(-0.1, 0.0, 0.5, 4) == 0);
+}
+
+TEST_CASE("a length counts its nearest whole number of cells, never less than one") {
+    CHECK(num_cells_in_len(1.0, 0.25) == 4);
+    CHECK(num_cells_in_len(0.6, 0.25) == 2);
+    CHECK(num_cells_in_len(0.0, 0.25) == 1);
+}
+
+TEST_CASE("a disk holds the cells within its radius, a square every cell up to it") {
+    CHECK(disk(0.0) == std::vector<Eigen::Vector2i>{{0, 0}});
+    CHECK(disk(1.0).size() == 5);  // the cell and its 4 side neighbours
+    CHECK(disk(1.5).size() == 9);  // corners at 1.41 join
+    CHECK(disk(2.0).size() == 13);
+    CHECK(square(0) == std::vector<Eigen::Vector2i>{{0, 0}});
+    CHECK(square(2).size() == 25);
+}
+
+TEST_CASE("invert swaps marked and unmarked cells") {
+    CHECK(invert(std::vector<std::uint8_t>{0, 1, 2}) == std::vector<std::uint8_t>{1, 0, 0});
+}
+
+TEST_CASE("closing fills a one-cell hole and does not grow the outer edge") {
+    GridShape grid;
+    grid.width = 7;
+    grid.height = 7;
+    // a 3 x 3 block in the middle with a hole in its centre
+    std::vector<std::uint32_t> ring(49, 0);
+    for (int y = 2; y <= 4; ++y) {
+        for (int x = 2; x <= 4; ++x) ring[at(grid, x, y)] = 1;
+    }
+    ring[at(grid, 3, 3)] = 0;
+
+    const std::vector<std::uint32_t> closed = close_holes(ring, grid);
+
+    CHECK(closed[at(grid, 3, 3)] == 1);
+    CHECK(closed[at(grid, 2, 2)] == 1);
+    CHECK(closed[at(grid, 1, 3)] == 0);
+    CHECK(closed[at(grid, 1, 1)] == 0);
+}
+
+TEST_CASE("the doubled area is positive counter-clockwise and negative clockwise") {
+    const std::vector<Eigen::Vector2i> counter_clockwise = {{0, 0}, {3, 0}, {3, 2}, {0, 2}};
+    const std::vector<Eigen::Vector2i> clockwise(counter_clockwise.rbegin(),
+                                                 counter_clockwise.rend());
+
+    CHECK(doubled_signed_area(counter_clockwise) == 12);
+    CHECK(doubled_signed_area(clockwise) == -12);
+    CHECK(doubled_signed_area({}) == 0);
+}
+
+}  // namespace vcortex

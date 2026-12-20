@@ -4,22 +4,22 @@
 The [Domain](domain.qd) page never mentions code. This page is the bridge: for each part of the
 domain, the type that holds it, the step that makes it, and the file the twin is written to.
 
-- Types live in `backend/include/vcortex/domain/`.
+- Types live in `backend/include/vcortex/entities/`.
 - The twin file is described by `backend/schema/twin.schema.json`.
 
 ## From the domain to the code
 
 | Domain | C++ type | File | Made by |
 |---|---|---|---|
-| Survey (one walk) | `Snapshot` plus a `Trajectory` | `snapshot.hpp` | `io/store`, filled by what the robot sends |
-| Map | `Snapshot::points`, a list of `LidarPoint` | `snapshot.hpp`, `lidar_point.hpp` | `io/store` |
-| Path | `Trajectory`, a list of `Pose` | `snapshot.hpp` | `io/store` (keeps one pose every 0.2 m) |
+| Survey (one walk) | `Survey`: a `Snapshot` plus a `Trajectory` | `snapshot.hpp` | `app/store`, filled by what the robot sends |
+| Map | `Snapshot::points`, a list of `LidarPoint` | `snapshot.hpp`, `lidar_point.hpp` | `app/store` |
+| Path | `Trajectory`, a list of `Pose` | `snapshot.hpp` | `app/store` (keeps one pose every 0.2 m) |
 | Building | `Building` | `building.hpp` | `model/model` |
 | Level | `Level` | `building.hpp` | `model/model` |
 | Wall | `Wall` | `building.hpp` | `model/wall/walls` |
 | Room | `Room` | `building.hpp` | `model/rooms` |
 | Object | `Object` | `building.hpp` | `model/object/objects` |
-| Wall height, and where it came from | `Level::wall_height` and `HeightSource` (`Default` or `User`) | `building.hpp`, `settings.hpp` | `model/model`, from the settings |
+| Wall height, and where it came from | `Level::wall_height` and `HeightSource` (`Default` or `User`) | `building.hpp` | `model/model`, from the settings |
 
 ## What the types keep
 
@@ -76,7 +76,7 @@ Parts point at each other by id, as text.
 | Up | the z axis |
 | Plan (walls, rooms, objects) | x and y only, seen from above |
 | Height | `floor_z` of the level, in the map. `bottom_height` and `top_height_seen` on objects, above the floor right under them |
-| Frame | the map frame the robot named (`camera_init` in the example below) |
+| Frame | the robot's map frame: (0, 0, 0) is where the robot started |
 | Rounding | millimetres, in the JSON and the DXF |
 | Angles | **radians** in an object's `yaw`, **degrees** in the report (`yaw_deg`, `floor_tilt_deg`) |
 
@@ -98,10 +98,10 @@ file is cut to one wall, the room and one object (the real file has 4 walls and 
 
 ```json
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "run_id": 0,
   "seq": 0,
-  "frame": { "id": "camera_init", "up": "z", "unit": "m" },
+  "frame": { "up": "z", "unit": "m" },
   "report": {
     "points_in": 111950,
     "after_outliers": 108335,
@@ -152,7 +152,7 @@ Read it like this:
 |---|---|
 | `schema_version` | Version of the file's shape, as `major.minor.patch` |
 | `run_id`, `seq` | Which survey, and how many map pieces it had when the model ran |
-| `frame` | Name of the map frame, `up` is always `"z"`, `unit` is always `"m"` |
+| `frame` | `up` is always `"z"`, `unit` is always `"m"` |
 | `report` | What the model found, to judge a map without opening it |
 | `levels` | A list with at least one level |
 
@@ -186,4 +186,4 @@ Read it like this:
 | The domain says an object outside every room belongs to the level. The code gives an object a `room_id` only when the room is **closed**; an object in an open room gets `null`, as if it were in no room | `model/model.cpp` |
 | A room's outline is the box around the free floor, so an L-shaped room gets an outline that is too big (a TODO in the code) | `model/rooms.cpp` |
 | The HTTP types `Status`, `Settings` and `ModelReport` of the frontend are written by hand, not built from a schema. The status report calls the floor slope `tilt_deg`; the twin file calls it `floor_tilt_deg` | `frontend/src/services/api.ts` |
-| The twin's `report` has no `poses`, `walls`, `rooms` or `objects` counts; only the status answer has them | `schema/twin.schema.json`, `io/server.cpp` |
+| The twin's `report` has no `poses`, `walls`, `rooms` or `objects` counts; only the status answer has them | `schema/twin.schema.json`, `io/web/server.cpp` |

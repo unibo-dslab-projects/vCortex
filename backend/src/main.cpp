@@ -9,11 +9,11 @@
 #include <string_view>
 #include <utility>
 
-#include "vcortex/io/config.hpp"
-#include "vcortex/io/offline.hpp"
-#include "vcortex/io/server.hpp"
-#include "vcortex/io/store.hpp"
-#include "vcortex/protocol/ingest.hpp"
+#include "vcortex/app/store.hpp"
+#include "vcortex/io/files/config.hpp"
+#include "vcortex/io/files/offline.hpp"
+#include "vcortex/io/web/messages/ingest.hpp"
+#include "vcortex/io/web/server.hpp"
 
 namespace {
 
@@ -26,8 +26,8 @@ constexpr const char* kUsage =
     "usage: vcortex [--port 9002] [--config model.json] [--map map.pcd]\n";
 
 void load_map(MapStore& store, const std::filesystem::path& file) {
-    const OfflineInput in = load_offline(file);
-    store.reset(in.snapshot.frame_id, kOfflineVoxel);
+    const Survey in = load_offline(file);
+    store.reset(kOfflineVoxel);
     store.put_map(in.snapshot.run_id, in.snapshot.seq, in.snapshot.points);
     store.put_poses(in.snapshot.run_id, in.trajectory);
 }

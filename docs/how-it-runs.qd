@@ -21,7 +21,7 @@ Three places take part: the **robot**, the **backend** on a laptop, and the **br
             ST[(Map store)]
             WK[Model worker<br/>every 3 s]
             MO[Model]
-            CO[Connectors<br/>JSON · DXF · PLY]
+            CO[Format writers<br/>JSON · DXF · PLY]
             ST --> WK --> MO --> CO
         end
         subgraph Browser
@@ -51,10 +51,14 @@ nothing about the outside world. Each ring may use the rings inside it, never th
 
 | Ring | Folders | Libraries it may use |
 |---|---|---|
-| Domain | `domain/` | The C++ standard library, Eigen for vectors |
-| Use cases | `model/`, `geometry/` | PCL and Eigen, as math libraries |
-| Adapters | `connectors/`, `protocol/` | nlohmann/json |
-| Frameworks and drivers | `io/`, `main.cpp` | Crow (web server), threads, files |
+| Entities | `entities/`, `model/` (with `model/geometry/`) | The C++ standard library and Eigen; the model adds PCL, as a math library |
+| Use cases | `app/` | Only the rings inside: no network, no files, no threads started |
+| Adapters | `io/formats/`, `io/web/messages/` | nlohmann/json |
+| Frameworks and drivers | `io/web/`, `io/files/`, `io/worker`, `main.cpp` | Crow (web server), threads, files |
+
+The model sits with the entities: its rules hold for any building, whatever app runs them. The
+`app` ring holds the rules of this app: the map store, who may send the map, the settings in
+use, and which source is current. None of them needs a network, so unit tests reach them all.
 
 The model is **pure**: it gets a map, a path and settings, and returns a building. It never reads
 a file or the network. So the live robot, a saved map and the tests all run the very same code.
@@ -71,7 +75,7 @@ a file or the network. So the live robot, a saved map and the tests all run the 
         participant W as Model worker
         participant B as Browser (twin view)
         R->>S: open /ingest
-        R->>S: hello (protocol 2, token, frame name, cube size)
+        R->>S: hello (protocol 2, token, cube size)
         alt wrong protocol or token
             S-->>R: close
         else accepted
@@ -132,7 +136,7 @@ falls behind for good.
         participant W as Model worker
         participant M as Map store
         participant MO as Model
-        participant C as Connectors
+        participant C as Format writers
         participant B as Browser (twin view)
         loop every 3 s, or at once after new settings
             W->>M: take a copy, if the map changed

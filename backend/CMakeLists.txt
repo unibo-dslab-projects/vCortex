@@ -14,7 +14,7 @@ endif()
 # --- dependencies ---
 
 # point-cloud algorithms (core) and pcd reading (io); pcl is an algorithm library here,
-# domain types never hold pcl types
+# entity types never hold pcl types
 find_package(PCL 1.14 REQUIRED COMPONENTS common io kdtree search sample_consensus filters segmentation)
 # static build (docker): pcl module targets leave flann out, and flann's pkg-config names the
 # shared liblz4.so, so link flann explicitly against the lz4 archive
@@ -29,7 +29,7 @@ if(TARGET FLANN::FLANN)
     set_property(TARGET ${_flann} PROPERTY INTERFACE_LINK_LIBRARIES ${LZ4_STATIC_LIBRARY})
   endif()
 endif()
-# vectors, boxes and rotations for the domain and the model; no version asked: eigen 5 rejects
+# vectors, boxes and rotations for the entities and the model; no version asked: eigen 5 rejects
 # a 3.x request, and pcl already needs some eigen 3.3+
 find_package(Eigen3 REQUIRED NO_MODULE)
 find_package(nlohmann_json 3.11 REQUIRED)
@@ -52,13 +52,13 @@ add_library(vcortex_warnings INTERFACE)
 target_compile_options(vcortex_warnings INTERFACE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wconversion>)
 
-# --- vcortex_core: domain, model, connectors, protocol; c++, eigen and pcl only, no crow, no files ---
+# --- vcortex_core: entities, model, app, io/formats, io/web/messages; c++, eigen and pcl only, no crow, no files ---
 
 add_library(vcortex_core STATIC
-  src/geometry/points.cpp
-  src/geometry/vectors.cpp
-  src/geometry/grids.cpp
-  src/domain/settings.cpp
+  src/model/geometry/points.cpp
+  src/model/geometry/vectors.cpp
+  src/model/geometry/grids.cpp
+  src/model/settings.cpp
   src/model/clean.cpp
   src/model/floor/floor.cpp
   src/model/align.cpp
@@ -72,13 +72,18 @@ add_library(vcortex_core STATIC
   src/model/object/grid.cpp
   src/model/object/labels.cpp
   src/model/object/boxes.cpp
-  src/connectors/connector.cpp
-  src/connectors/json.cpp
-  src/connectors/dxf.cpp
-  src/connectors/ply.cpp
-  src/protocol/ingest.cpp
-  src/protocol/origin.cpp
-  src/protocol/raw_frame.cpp
+  src/app/store.cpp
+  src/app/source.cpp
+  src/app/settings.cpp
+  src/app/state.cpp
+  src/io/formats/format.cpp
+  src/io/formats/json.cpp
+  src/io/formats/dxf.cpp
+  src/io/formats/ply.cpp
+  src/io/web/messages/ingest.cpp
+  src/io/web/messages/origin.cpp
+  src/io/web/messages/raw_frame.cpp
+  src/io/web/viewer_budget.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(vcortex_core SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
@@ -96,11 +101,10 @@ target_link_libraries(vcortex_core
 # --- vcortex_io: frameworks and drivers (crow, pcd files, threads) ---
 
 add_library(vcortex_io STATIC
-  src/io/config.cpp
-  src/io/offline.cpp
-  src/io/store.cpp
+  src/io/files/config.cpp
+  src/io/files/offline.cpp
   src/io/worker.cpp
-  src/io/server.cpp
+  src/io/web/server.cpp
 )
 target_link_libraries(vcortex_io
   PUBLIC vcortex_core pcl_io Crow::Crow Threads::Threads
@@ -130,36 +134,41 @@ if(BUILD_TESTING)
     tests/unit/model/align_test.cpp
     tests/unit/model/rooms_test.cpp
     tests/unit/model/object/labels_test.cpp
-    tests/unit/io/config_test.cpp
-    tests/unit/geometry/vectors_test.cpp
-    tests/unit/geometry/points_test.cpp
-    tests/unit/geometry/grids_test.cpp
-    tests/unit/domain/snapshot_test.cpp
+    tests/unit/io/files/config_test.cpp
+    tests/unit/model/geometry/vectors_test.cpp
+    tests/unit/model/geometry/points_test.cpp
+    tests/unit/model/geometry/grids_test.cpp
+    tests/unit/entities/snapshot_test.cpp
     tests/unit/model/median_test.cpp
     tests/unit/model/clean_test.cpp
     tests/unit/model/object/objects_test.cpp
     tests/unit/model/model_test.cpp
     tests/unit/model/wall/outline_test.cpp
-    tests/unit/model/wall/outline_steps_test.cpp
+    tests/unit/model/wall/outline_detail_test.cpp
     tests/unit/model/grid_test.cpp
     tests/unit/model/settings_test.cpp
-    tests/unit/protocol/ingest_test.cpp
-    tests/unit/protocol/origin_test.cpp
-    tests/unit/protocol/raw_frame_test.cpp
-    tests/unit/connectors/json_test.cpp
-    tests/unit/connectors/dxf_test.cpp
-    tests/unit/connectors/ply_test.cpp
-    tests/unit/io/store_test.cpp
+    tests/unit/io/web/messages/ingest_test.cpp
+    tests/unit/io/web/messages/origin_test.cpp
+    tests/unit/io/web/messages/raw_frame_test.cpp
+    tests/unit/io/web/viewer_budget_test.cpp
+    tests/unit/io/worker_test.cpp
+    tests/unit/io/formats/json_test.cpp
+    tests/unit/io/formats/dxf_test.cpp
+    tests/unit/io/formats/ply_test.cpp
+    tests/unit/app/store_test.cpp
+    tests/unit/app/source_test.cpp
+    tests/unit/app/settings_test.cpp
+    tests/unit/app/state_test.cpp
     tests/unit/model/wall/walls_test.cpp
     tests/unit/model/object/boxes_test.cpp
-    tests/unit/model/object/object_grid_test.cpp
+    tests/unit/model/object/grid_test.cpp
     tests/integration/twin_test.cpp
   )
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_compile_definitions(vcortex_tests PRIVATE
     VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes"
     VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.json")
-  # vcortex_io for the map store test; it brings vcortex_core along
+  # vcortex_io for the io tests; it brings vcortex_core along
   target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)
   # a port outside 1..65535 gets the usage message, not a wrapped port; the timeout catches a

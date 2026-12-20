@@ -12,14 +12,9 @@
     "seq": { "type": "integer", "minimum": 0 },
     "frame": {
       "type": "object",
-      "required": ["id", "up", "unit"],
+      "required": ["up", "unit"],
       "additionalProperties": false,
       "properties": {
-        "id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Map frame named by the source, e.g. camera_init."
-        },
         "up": { "const": "z" },
         "unit": { "const": "m" }
       }

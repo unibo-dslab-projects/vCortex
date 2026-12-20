@@ -1,5 +1,5 @@
 #include "vcortex/model/floor/free_space.hpp"
-#include "vcortex/geometry/grids.hpp"
+#include "vcortex/model/geometry/grids.hpp"
 
 #include <algorithm>
 #include <cmath>

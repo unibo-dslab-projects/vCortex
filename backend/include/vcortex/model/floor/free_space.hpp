@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <vector>
 
-#include "vcortex/domain/lidar_point.hpp"
-#include "vcortex/domain/settings.hpp"
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/lidar_point.hpp"
+#include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/floor/floor.hpp"
 #include "vcortex/model/grid.hpp"
+#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 

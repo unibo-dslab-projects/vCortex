@@ -12,7 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "floor_drawing.hpp"
-#include "vcortex/connectors/json.hpp"
+#include "vcortex/io/formats/json.hpp"
 #include "vcortex/model/model.hpp"
 
 namespace vcortex {
@@ -53,7 +53,6 @@ Json twin_of(const Scene& scene) {
     const test::FloorDrawing drawing = test::read_floor_drawing(scene.rows);
     const Eigen::Rotation2Dd turn(scene.turn_radians);
     Snapshot snapshot;
-    snapshot.frame_id = "map";
     for (LidarPoint point : drawing.points) {
         point.position.head<2>() = (turn * point.position.head<2>().cast<double>()).cast<float>();
         snapshot.points.push_back(point);

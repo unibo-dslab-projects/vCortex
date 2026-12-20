@@ -41,7 +41,7 @@ The preset also writes `build/compile_commands.json`, for editors that use clang
 
 | Target | Holds | Needs |
 |---|---|---|
-| `vcortex_core` | domain, model, connectors, protocol | PCL, Eigen, nlohmann/json. No web server, no files |
+| `vcortex_core` | entities, model, `io/formats`, `io/web/messages` | PCL, Eigen, nlohmann/json. No web server, no files |
 | `vcortex_io` | server, store, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
 | `vcortex` | `main.cpp` | `vcortex_io` |
 | `vcortex_tests` | the tests | `vcortex_core`, doctest |
@@ -123,7 +123,7 @@ to different ones.
 Each character becomes 4 × 4 dots, 2.5 cm apart, so each 5 cm square of the grid holds 2 × 2.
 No square reads as unseen floor.
 
-There are no tests yet for the server, the store, the worker, the connectors or the frontend.
+There are no tests yet for the server, the worker, the offline loader or the frontend.
 
 ## Build and run the frontend
 
@@ -175,7 +175,7 @@ The `tests` workflow runs on every pull request and on every push to `main`.
 
 | Job | Fails when |
 |---|---|
-| `backend` | The build or a test fails, or the tests run less than **88%** of the lines in `domain/`, `geometry/` and `model/` |
+| `backend` | The build or a test fails, or the tests run less than **88%** of the lines in `entities/` and `model/` |
 | `frontend` | The type check or the build fails, or `src/types/twin.ts` no longer matches the schema |
 
 The 88% is a floor, not a goal: raise it when tests are added, never lower it.
@@ -184,7 +184,12 @@ One of the tests, `vcortex_architecture`, checks [Clean Architecture](how-it-run
 that includes a folder or a library it must not know about fails the `backend` job. For example,
 `#include <crow.h>` in a file of `model/` fails, because only `io/` knows about the web server.
 `backend/tests/architecture_conformance.sh` lists what each folder must not include. A new folder
-has to be added there. Run it with `ctest --test-dir backend/build`.
+has to be added there.
+
+The same test checks that unit tests mirror the code: `src/model/rooms.cpp` (or a header with no
+`.cpp`) needs `tests/unit/model/rooms_test.cpp`, and every test file needs its source file. Plain
+data headers, and the few files still without a test, are listed in the script. Run it with
+`ctest --test-dir backend/build`.
 
 The `lint` workflow runs at the same times.
 
@@ -247,4 +252,4 @@ A tag can be moved; a hash cannot.
 
 | What | Where |
 |---|---|
-| No tests for `io/`, `connectors/`, `protocol/` and the frontend | `backend/tests/`, `frontend/` |
+| No tests for `io/web/server`, `io/worker`, `io/files/offline` and the frontend | `backend/tests/`, `frontend/` |

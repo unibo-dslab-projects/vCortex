@@ -3,10 +3,10 @@
 #include <cstddef>
 #include <vector>
 
-#include "vcortex/domain/building.hpp"
-#include "vcortex/domain/settings.hpp"
-#include "vcortex/domain/snapshot.hpp"
+#include "vcortex/entities/building.hpp"
+#include "vcortex/entities/snapshot.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/settings.hpp"
 
 namespace vcortex {
 
@@ -30,7 +30,7 @@ struct ModelReport {
 /// Everything one run produces.
 struct ModelResult {
     Building building;
-    std::vector<LidarPoint> cleaned;  // after drop_outliers, for the ply connector
+    std::vector<LidarPoint> cleaned;  // after drop_outliers, for the ply format
     ModelReport report;
 };
 

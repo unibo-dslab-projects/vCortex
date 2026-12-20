@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/formats.schema.json",
+  "title": "Formats",
+  "description": "Answer of GET /api/formats: every output format of the twin, in the order the viewer lists them.",
+  "type": "array",
+  "items": {
+    "title": "Format",
+    "type": "object",
+    "required": ["id", "label", "binary"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Used in /ws/twin?format=<id> and /api/twin/<id>."
+      },
+      "label": {
+        "type": "string",
+        "description": "Shown in the format list."
+      },
+      "binary": {
+        "type": "boolean",
+        "description": "True: sent as a binary websocket frame."
+      }
+    }
+  }
+}

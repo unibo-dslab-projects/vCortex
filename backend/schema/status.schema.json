@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/status.schema.json",
+  "title": "Status",
+  "description": "Answer of GET /api/status.",
+  "type": "object",
+  "required": ["mode", "source", "connected", "run_id", "seq", "points", "model", "clients"],
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "enum": ["live", "offline"]
+    },
+    "source": {
+      "type": "string",
+      "description": "The saved map's file offline, the name the source gave live."
+    },
+    "connected": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Null until the first map."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "points": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/model_report"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null before the first model run."
+    },
+    "clients": {
+      "type": "object",
+      "required": ["raw", "twin"],
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "twin": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "model_report": {
+      "title": "ModelReport",
+      "type": "object",
+      "required": [
+        "points_in",
+        "after_outliers",
+        "tilt_deg",
+        "free_space_area_m2",
+        "free_space_rooms",
+        "outline_sides",
+        "yaw_deg",
+        "poses",
+        "walls",
+        "rooms",
+        "objects",
+        "duration_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "points_in": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after_outliers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tilt_deg": {
+          "type": "number"
+        },
+        "free_space_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "free_space_rooms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outline_sides": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "yaw_deg": {
+          "type": "number"
+        },
+        "poses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "walls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rooms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

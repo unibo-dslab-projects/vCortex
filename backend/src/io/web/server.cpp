@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 
 #include "vcortex/io/formats/format.hpp"
+#include "vcortex/io/web/answers.hpp"
 #include "vcortex/io/web/messages/ingest.hpp"
 #include "vcortex/io/web/messages/origin.hpp"
 #include "vcortex/io/web/messages/raw_frame.hpp"
@@ -32,27 +33,6 @@ crow::response json_response(int code, const Json& body) {
 
 crow::response error_response(int code, const std::string& message) {
     return json_response(code, {{"error", message}});
-}
-
-Json settings_json(const ModelSettings& s) {
-    return {
-        {"wall_height", s.wall_height},
-        {"wall_height_source", s.wall_height_source == HeightSource::User ? "user" : "default"}};
-}
-
-Json report_json(const ModelReport& r) {
-    return {{"points_in", r.points_in},
-            {"after_outliers", r.after_outliers},
-            {"tilt_deg", r.tilt_deg},
-            {"free_space_area_m2", r.free_space_area},
-            {"free_space_rooms", r.free_space_rooms},
-            {"outline_sides", r.outline_sides},
-            {"yaw_deg", r.yaw_deg},
-            {"poses", r.poses},
-            {"walls", r.walls},
-            {"rooms", r.rooms},
-            {"objects", r.objects},
-            {"duration_ms", r.duration_ms}};
 }
 
 std::string bearer_token(const crow::request& request) {
@@ -127,13 +107,7 @@ WebServer::WebServer(MapStore& store, const Config& config,
 void WebServer::run(std::uint16_t port) {
     crow::SimpleApp app;
 
-    CROW_ROUTE(app, "/api/formats")([] {
-        Json out = Json::array();
-        for (const Format& format : formats()) {
-            out.push_back({{"id", format.id}, {"label", format.label}, {"binary", format.binary}});
-        }
-        return json_response(200, out);
-    });
+    CROW_ROUTE(app, "/api/formats")([] { return json_response(200, formats_json()); });
 
     CROW_ROUTE(app, "/api/settings").methods(crow::HTTPMethod::Get)([this] {
         return json_response(200, settings_json(settings_.get()));
@@ -155,25 +129,17 @@ void WebServer::run(std::uint16_t port) {
         });
 
     CROW_ROUTE(app, "/api/status")([this] {
-        const StoreStatus st = store_.status();
         const std::shared_ptr<const ModelOutput> latest = worker_.latest();
-        const SourceStatus source = state_.status();
-        Json raw, twin;
+        std::size_t raw_clients = 0;
+        std::size_t twin_clients = 0;
         {
             const std::lock_guard<std::mutex> lock(clients_mutex_);
-            raw = raw_.size();
-            std::size_t subscribers = 0;
-            for (const auto& [id, conns] : twin_) subscribers += conns.size();
-            twin = subscribers;
+            raw_clients = raw_.size();
+            for (const auto& [id, conns] : twin_) twin_clients += conns.size();
         }
-        return json_response(200, {{"mode", source.is_offline ? "offline" : "live"},
-                                   {"source", source.name},
-                                   {"connected", source.is_connected},
-                                   {"run_id", st.run_id ? Json(*st.run_id) : Json(nullptr)},
-                                   {"seq", st.seq},
-                                   {"points", st.points},
-                                   {"model", latest ? report_json(latest->report) : Json(nullptr)},
-                                   {"clients", {{"raw", raw}, {"twin", twin}}}});
+        return json_response(
+            200, status_json(state_.status(), store_.status(), latest ? &latest->report : nullptr,
+                             raw_clients, twin_clients));
     });
 
     CROW_ROUTE(app, "/api/twin/<string>")([this](const std::string& id) {

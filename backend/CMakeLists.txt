@@ -84,6 +84,7 @@ add_library(vcortex_core STATIC
   src/io/web/messages/origin.cpp
   src/io/web/messages/raw_frame.cpp
   src/io/web/viewer_budget.cpp
+  src/io/web/answers.cpp
 )
 target_include_directories(vcortex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(vcortex_core SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
@@ -151,6 +152,7 @@ if(BUILD_TESTING)
     tests/unit/io/web/messages/origin_test.cpp
     tests/unit/io/web/messages/raw_frame_test.cpp
     tests/unit/io/web/viewer_budget_test.cpp
+    tests/unit/io/web/answers_test.cpp
     tests/unit/io/worker_test.cpp
     tests/unit/io/formats/json_test.cpp
     tests/unit/io/formats/dxf_test.cpp
@@ -167,6 +169,7 @@ if(BUILD_TESTING)
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_compile_definitions(vcortex_tests PRIVATE
     VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes"
+    VCORTEX_ANSWERS_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/io/web/answers"
     VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.json")
   # vcortex_io for the io tests; it brings vcortex_core along
   target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)

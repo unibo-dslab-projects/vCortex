@@ -67,8 +67,8 @@ npm install
 npm run dev
 ```
 
-After a change to `backend/schema/twin.schema.json`, run `npm run generate-types` in
-`frontend/` to rebuild `src/types/twin.ts`.
+After a change to a schema in `backend/schema/`, run `npm run generate-types` in
+`frontend/` to rebuild the types in `src/types/`.
 
 ## Images
 

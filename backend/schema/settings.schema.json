@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/settings.schema.json",
+  "title": "Settings",
+  "description": "Answer of GET and PUT /api/settings.",
+  "type": "object",
+  "required": ["wall_height", "wall_height_source"],
+  "additionalProperties": false,
+  "properties": {
+    "wall_height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Metres."
+    },
+    "wall_height_source": {
+      "enum": ["default", "user"],
+      "description": "Who set the wall height."
+    }
+  }
+}

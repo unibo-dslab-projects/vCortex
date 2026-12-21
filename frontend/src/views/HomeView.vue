@@ -19,7 +19,7 @@ const status = shallowRef<Status | null>(null)
 const reachable = ref(true)
 const formats = ref<Format[]>([])
 const settings = ref<Settings | null>(null)
-const selected = ref('twin-json')
+const selected = ref<Format['id']>('twin-json')
 const format = computed(() => formats.value.find((f) => f.id === selected.value))
 
 let poll: ReturnType<typeof setInterval> | undefined

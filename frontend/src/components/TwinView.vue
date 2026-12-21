@@ -11,7 +11,7 @@ import { openTwinSocket, type TwinPayload } from '@/services/twinSocket'
 import { mapBoxToThree, type ViewMode } from '@/scene/view'
 
 const props = defineProps<{ formats: Format[] }>()
-const selected = defineModel<string>({ required: true })
+const selected = defineModel<Format['id']>({ required: true })
 
 const scene = useTemplateRef('scene')
 const payload = shallowRef<TwinPayload | null>(null)

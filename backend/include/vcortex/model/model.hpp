@@ -5,7 +5,6 @@
 
 #include "vcortex/entities/building.hpp"
 #include "vcortex/entities/snapshot.hpp"
-#include "vcortex/model/floor/floor.hpp"
 #include "vcortex/model/settings.hpp"
 
 namespace vcortex {
@@ -13,7 +12,6 @@ namespace vcortex {
 /// Diagnostics of one model run: what each step found, to judge a map without opening it.
 struct ModelReport {
     std::size_t points_in = 0, after_outliers = 0;
-    Plane floor;  // map frame
     // floor slope from horizontal; a few degrees means a tilted sensor
     double floor_tilt_deg = 0.0;
     double yaw_deg = 0.0;  // turn that squares the map; walls run along x or y after it

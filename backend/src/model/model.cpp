@@ -9,6 +9,7 @@
 
 #include "vcortex/model/align.hpp"
 #include "vcortex/model/clean.hpp"
+#include "vcortex/model/floor/floor.hpp"
 #include "vcortex/model/floor/free_space.hpp"
 #include "vcortex/model/geometry/vectors.hpp"
 #include "vcortex/model/grid.hpp"
@@ -38,7 +39,6 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
 
     // floor; heights are taken above the plane, so the cloud is never levelled
     const Plane floor = find_floor(pts);
-    rep.floor = floor;
     rep.floor_tilt_deg = std::atan(std::hypot(floor.a, floor.b)) * kRadToDeg;
     const CandidateParams& cp = settings.candidates;
     // walls are read in a band above the floor and below the ceiling, where neither shows up

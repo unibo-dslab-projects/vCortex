@@ -1,4 +1,6 @@
 {
   "wall_height": 3.0,
-  "wall_height_source": "user"
+  "wall_height_source": "user",
+  "wall_height_min": 1.5,
+  "wall_height_max": 6.0
 }

@@ -12,9 +12,9 @@ export type Formats = Format[]
 
 export interface Format {
   /**
-   * Used in /ws/twin?format=<id> and /api/twin/<id>.
+   * Used in /ws/twin?format=<id> and /api/twin/<id>. The page draws each id with its own renderer.
    */
-  id: string
+  id: 'twin-json' | 'dxf' | 'ply'
   /**
    * Shown in the format list.
    */

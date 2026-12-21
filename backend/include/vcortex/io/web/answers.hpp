@@ -16,8 +16,8 @@ namespace vcortex {
 /// GET /api/formats: id, label and binary flag of every output format, in the viewer's order.
 nlohmann::ordered_json formats_json();
 
-/// GET and PUT /api/settings: the wall height in metres and whether the default or the user
-/// set it.
+/// GET and PUT /api/settings: the wall height in metres, whether the default or the user
+/// set it, and the limits it must stay strictly between, so the page needs no copy of them.
 nlohmann::ordered_json settings_json(const ModelSettings& settings);
 
 /// GET /api/status: where the map comes from, its run, seq and size, the last model run's

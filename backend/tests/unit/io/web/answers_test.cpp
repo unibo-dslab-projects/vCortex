@@ -26,7 +26,7 @@ TEST_CASE("the formats answer lists every format in the viewer's order") {
     CHECK(formats_json() == saved_answer("formats.json"));
 }
 
-TEST_CASE("the settings answer gives the wall height and who set it") {
+TEST_CASE("the settings answer gives the wall height, who set it and its limits") {
     ModelSettings settings;
     settings.wall_height = 3.0;
     settings.wall_height_source = HeightSource::User;

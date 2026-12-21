@@ -199,11 +199,12 @@ connection opens.
 ### `GET /api/settings` and `PUT /api/settings`
 
 ```json
-{ "wall_height": 2.7, "wall_height_source": "default" }
+{ "wall_height": 2.7, "wall_height_source": "default", "wall_height_min": 1.5, "wall_height_max": 6.0 }
 ```
 
 `PUT` takes a JSON object with **any of the settings** (see [Settings](settings.qd)). Keys you
-leave out keep their value. The reply always has the two fields above.
+leave out keep their value. The reply always has the four fields above. The wall height must stay strictly between
+`wall_height_min` and `wall_height_max`.
 
 `PUT` needs the token in a header: `Authorization: Bearer <VCORTEX_INGEST_TOKEN>`. `GET` needs
 none.
@@ -211,7 +212,7 @@ none.
 | Body | Answer |
 |---|---|
 | no header, or a wrong token | 401 `{"error":"bad token"}` |
-| `{"wall_height":3.1}` | 200 `{"wall_height":3.1,"wall_height_source":"user"}` |
+| `{"wall_height":3.1}` | 200 `{"wall_height":3.1,"wall_height_source":"user","wall_height_min":1.5,"wall_height_max":6.0}` |
 | `{"wall_height":9}` | 400 `{"error":"wall_height must be in (1.5, 6) (got 9)"}` |
 | `{"walls":{"colour":1}}` | 400 `{"error":"walls.colour is not a setting"}` |
 | `{"walls":{"door_max":"wide"}}` | 400 `{"error":"walls.door_max must be a number"}` |

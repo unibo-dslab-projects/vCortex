@@ -11,9 +11,8 @@
     "additionalProperties": false,
     "properties": {
       "id": {
-        "type": "string",
-        "minLength": 1,
-        "description": "Used in /ws/twin?format=<id> and /api/twin/<id>."
+        "enum": ["twin-json", "dxf", "ply"],
+        "description": "Used in /ws/twin?format=<id> and /api/twin/<id>. The page draws each id with its own renderer."
       },
       "label": {
         "type": "string",

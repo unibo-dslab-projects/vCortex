@@ -162,5 +162,4 @@ Some rules compare two settings, so the checks are about the **pair**, not one n
 | What | Where |
 |---|---|
 | `GET /api/settings` returns only the wall height, so a client cannot read the other values; they are in the file | `io/web/answers.cpp` |
-| The page's input accepts 1.55 to 5.95; the backend accepts anything strictly between 1.5 and 6 | `StatusBar.vue`, `model/settings.cpp` |
 | Settings are lost at restart: nothing writes them back to the file | `io/files/config.cpp` |

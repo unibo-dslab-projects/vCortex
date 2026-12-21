@@ -57,8 +57,8 @@ const kept = computed(() =>
       Points kept: <b>{{ kept }}%</b>
       <span class="hint">
         ({{ model.after_outliers.toLocaleString('en') }} /
-        {{ model.points_in.toLocaleString('en') }}) · tilt {{ model.tilt_deg.toFixed(1) }}° · yaw
-        {{ model.yaw_deg.toFixed(1) }}°
+        {{ model.points_in.toLocaleString('en') }}) · tilt {{ model.floor_tilt_deg.toFixed(1) }}° ·
+        yaw {{ model.yaw_deg.toFixed(1) }}°
       </span>
     </span>
 

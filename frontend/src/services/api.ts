@@ -1,38 +1,12 @@
-export interface Format {
-  id: string
-  label: string
-  binary: boolean
-}
+import type { Formats } from '@/types/formats'
+import type { Settings } from '@/types/settings'
+import type { Status } from '@/types/status'
 
-export interface Settings {
-  wall_height: number
-  wall_height_source: 'default' | 'user'
-}
+export type { Format } from '@/types/formats'
+export type { Settings } from '@/types/settings'
+export type { ModelReport, Status } from '@/types/status'
 
 export type SettingsPatch = { wall_height?: number }
-
-export interface ModelReport {
-  points_in: number
-  after_outliers: number
-  tilt_deg: number
-  yaw_deg: number
-  poses: number
-  walls: number
-  rooms: number
-  objects: number
-  duration_ms: number
-}
-
-export interface Status {
-  mode: 'live' | 'offline'
-  source: string
-  connected: boolean
-  run_id: number | null
-  seq: number
-  points: number
-  model: ModelReport | null
-  clients: { raw: number; twin: number }
-}
 
 const TOKEN_STORAGE_KEY = 'vcortex-token'
 
@@ -54,7 +28,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-export const getFormats = () => request<Format[]>('/api/formats')
+export const getFormats = () => request<Formats>('/api/formats')
 export const getSettings = () => request<Settings>('/api/settings')
 export const getStatus = () => request<Status>('/api/status')
 

@@ -177,6 +177,10 @@ Read it like this:
   optional field is added.
 - The frontend does not copy the shape by hand. `npm run generate-types` builds
   `frontend/src/types/twin.ts` from the schema.
+- The backend is checked too: its tests keep the saved twins in `tests/integration/scenes/`
+  equal to its output, and the frontend tests check those files against the schema.
+- The HTTP answers work the same way: `formats`, `settings` and `status.schema.json`, saved
+  answers in `tests/unit/io/web/answers/`, types in `frontend/src/types/`.
 - `kind` can only be `"unknown"` today. See [Domain](domain.qd) for what is missing.
 
 ## Gaps found
@@ -185,5 +189,4 @@ Read it like this:
 |---|---|
 | The domain says an object outside every room belongs to the level. The code gives an object a `room_id` only when the room is **closed**; an object in an open room gets `null`, as if it were in no room | `model/model.cpp` |
 | A room's outline is the box around the free floor, so an L-shaped room gets an outline that is too big (a TODO in the code) | `model/rooms.cpp` |
-| The HTTP types `Status`, `Settings` and `ModelReport` of the frontend are written by hand, not built from a schema. The status report calls the floor slope `tilt_deg`; the twin file calls it `floor_tilt_deg` | `frontend/src/services/api.ts` |
-| The twin's `report` has no `poses`, `walls`, `rooms` or `objects` counts; only the status answer has them | `schema/twin.schema.json`, `io/web/server.cpp` |
+| The twin's `report` has no `poses`, `walls`, `rooms` or `objects` counts; only the status answer has them | `schema/twin.schema.json`, `io/web/answers.cpp` |

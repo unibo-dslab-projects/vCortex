@@ -107,8 +107,8 @@ What `twin-json` shows, from the twin's own fields:
 
 | File | How it is made |
 |---|---|
-| `types/twin.ts` | **Generated** from `backend/schema/twin.schema.json` with `npm run generate-types` |
-| `services/api.ts` | Written by hand: formats, settings, status |
+| `types/twin.ts`, `formats.ts`, `settings.ts`, `status.ts` | **Generated** from `backend/schema/<name>.schema.json` with `npm run generate-types` |
+| `services/api.ts` | Written by hand: the calls, and the `PUT` body `SettingsPatch` |
 
 ## Building and serving
 
@@ -141,5 +141,4 @@ requests.
 | What | Where |
 |---|---|
 | `frontend/README.md` is still the text of the Vue project template; it says nothing about vCortex | `frontend/README.md` |
-| The HTTP types are written by hand, so a change in the backend's status answer is not caught by the type checker | `services/api.ts` |
 | The page sets only the wall height; the other settings need a `PUT` by hand | `StatusBar.vue` |

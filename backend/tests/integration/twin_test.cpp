@@ -65,7 +65,7 @@ Json twin_of(const Scene& scene) {
     }
 
     Json twin = Json::parse(to_json(run_model(snapshot, poses, ModelSettings{})));
-    twin["report"].erase("duration_ms");
+    twin["report"]["duration_ms"] = 0;  // run time changes every run
     return twin;
 }
 

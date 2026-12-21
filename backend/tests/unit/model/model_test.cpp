@@ -322,7 +322,8 @@ TEST_CASE(
 
     const ModelResult result = run_model(snapshot_of(points), poses, ModelSettings{});
 
-    CHECK(result.report.tilt_deg == doctest::Approx(std::atan(0.01) * 180.0 / kPi).epsilon(0.05));
+    CHECK(result.report.floor_tilt_deg ==
+          doctest::Approx(std::atan(0.01) * 180.0 / kPi).epsilon(0.05));
     const Level& level = result.building.levels.at(0);
     // the room middle lies near x = 51.5 m, so about 0.515 m up; c alone would say 0
     CHECK(std::abs(level.floor_z - 0.515) <= 0.02);

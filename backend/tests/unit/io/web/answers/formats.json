@@ -1,0 +1,17 @@
+[
+  {
+    "id": "twin-json",
+    "label": "Digital twin (JSON)",
+    "binary": false
+  },
+  {
+    "id": "dxf",
+    "label": "Floor plan (DXF)",
+    "binary": false
+  },
+  {
+    "id": "ply",
+    "label": "Cleaned cloud (PLY)",
+    "binary": true
+  }
+]

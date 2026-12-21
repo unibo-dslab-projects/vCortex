@@ -1,0 +1,26 @@
+{
+  "mode": "live",
+  "source": "robot",
+  "connected": true,
+  "run_id": 7,
+  "seq": 3,
+  "points": 1200,
+  "model": {
+    "points_in": 1200,
+    "after_outliers": 1150,
+    "floor_tilt_deg": 0.5,
+    "free_space_area_m2": 16.0,
+    "free_space_rooms": 1,
+    "outline_sides": 4,
+    "yaw_deg": 1.25,
+    "poses": 40,
+    "walls": 4,
+    "rooms": 1,
+    "objects": 2,
+    "duration_ms": 12.5
+  },
+  "clients": {
+    "raw": 2,
+    "twin": 1
+  }
+}

@@ -121,7 +121,7 @@ std::string to_json(const ModelResult& result) {
                       {"report",
                        {{"points_in", rep.points_in},
                         {"after_outliers", rep.after_outliers},
-                        {"floor_tilt_deg", rep.tilt_deg},
+                        {"floor_tilt_deg", rep.floor_tilt_deg},
                         {"free_space_area_m2", rep.free_space_area},
                         {"free_space_rooms", rep.free_space_rooms},
                         {"outline_sides", rep.outline_sides},

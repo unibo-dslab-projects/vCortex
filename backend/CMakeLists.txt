@@ -15,7 +15,7 @@ endif()
 
 # point-cloud algorithms (core) and pcd reading (io); pcl is an algorithm library here,
 # entity types never hold pcl types
-find_package(PCL 1.14 REQUIRED COMPONENTS common io kdtree search sample_consensus filters segmentation)
+find_package(PCL 1.14 REQUIRED COMPONENTS common io kdtree search filters)
 # static build (docker): pcl module targets leave flann out, and flann's pkg-config names the
 # shared liblz4.so, so link flann explicitly against the lz4 archive
 if(TARGET FLANN::FLANN)
@@ -92,7 +92,7 @@ target_compile_definitions(vcortex_core PUBLIC ${PCL_DEFINITIONS})
 target_compile_features(vcortex_core PUBLIC cxx_std_17)
 target_link_libraries(vcortex_core
   PUBLIC
-    pcl_common pcl_kdtree pcl_search pcl_sample_consensus pcl_filters pcl_segmentation
+    pcl_common pcl_kdtree pcl_search pcl_filters
     $<TARGET_NAME_IF_EXISTS:FLANN::FLANN>
     Eigen3::Eigen
     nlohmann_json::nlohmann_json

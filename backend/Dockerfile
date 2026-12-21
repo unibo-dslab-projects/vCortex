@@ -88,7 +88,7 @@ RUN --mount=type=cache,target=/root/.cache/ccache \
 FROM gcr.io/distroless/static-debian13:nonroot AS runtime
 LABEL org.opencontainers.image.title="vcortex-backend" \
       org.opencontainers.image.description="vCortex backend: point cloud in, building twin out" \
-      org.opencontainers.image.source="https://github.com/NickGhignatti/vCortex" \
+      org.opencontainers.image.source="https://github.com/unibo-dslab-projects/vCortex" \
       org.opencontainers.image.licenses="GPL-3.0-only"
 
 WORKDIR /app

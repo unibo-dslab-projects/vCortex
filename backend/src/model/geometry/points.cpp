@@ -5,7 +5,7 @@
 namespace vcortex {
 
 Eigen::AlignedBox3f get_points_bounding_box(const std::vector<LidarPoint>& points) {
-    if (points.empty()) throw std::invalid_argument("point_bounds: no points");
+    if (points.empty()) throw std::invalid_argument("get_points_bounding_box: no points");
 
     Eigen::AlignedBox3f bounds;
     for (const LidarPoint& point : points) bounds.extend(point.position);

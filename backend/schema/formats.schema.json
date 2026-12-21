@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/formats.schema.json",
+  "$id": "https://github.com/unibo-dslab-projects/vCortex/backend/schema/formats.schema.json",
   "title": "Formats",
   "description": "Answer of GET /api/formats: every output format of the twin, in the order the viewer lists them.",
   "type": "array",

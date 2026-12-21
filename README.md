@@ -35,7 +35,7 @@ cp .env.example .env            # then set VCORTEX_INGEST_TOKEN (required)
 docker compose up --build       # or: podman compose up --build
 ```
 
-Open <http://localhost:8080>. The robot bridge connects to port 9002 (`/ingest`).
+Open <http://localhost:8081>. The robot bridge connects to port 9002 (`/ingest`).
 
 ## Develop
 

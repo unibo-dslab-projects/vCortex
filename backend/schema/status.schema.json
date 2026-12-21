@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/status.schema.json",
+  "$id": "https://github.com/unibo-dslab-projects/vCortex/backend/schema/status.schema.json",
   "title": "Status",
   "description": "Answer of GET /api/status.",
   "type": "object",

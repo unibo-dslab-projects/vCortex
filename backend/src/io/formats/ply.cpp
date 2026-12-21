@@ -21,8 +21,8 @@ void put_float(std::string& out, float f) {
 
 }  // namespace
 
-// x y z only: intensity is the first reading per voxel, too noisy to show, and leaving it
-// out keeps 12 bytes per point instead of 16
+// x y z only: intensity is too noisy to show, and leaving it out keeps 12 bytes per point
+// instead of 16
 std::string to_ply(const ModelResult& result) {
     const std::vector<LidarPoint>& pts = result.cleaned;
     std::string out =

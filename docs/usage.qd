@@ -248,6 +248,5 @@ every 10 s. Its log says why, in brackets.
 
 | What | Where |
 |---|---|
-| The README says to open port 8080, but `compose.yaml` puts the frontend on **8081** | `README.md` |
 | The bridge does not escape the token in its hello: a quote or a backslash breaks it | `unitree_go2: vcortex_bridge/src/node.cpp` |
 | The token travels unencrypted (`ws://`) | `/ingest` |

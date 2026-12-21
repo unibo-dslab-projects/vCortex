@@ -104,15 +104,12 @@ TEST_CASE("two desks joined by a thin bridge are cut into two objects") {
     CHECK(find_objects(points, Plane{}, ObjectParams{}).size() == 2);
 }
 
-TEST_CASE("a desk against a shelf is one object, or two when the height split is on") {
+TEST_CASE("a desk against a shelf is one object, even where the height jumps") {
     std::vector<LidarPoint> points;
     add_block(points, 0.0F, 0.0F, 0.8F, 0.6F, kDeskHeights);
     add_block(points, 0.8F, 0.0F, 1.2F, 0.6F, kShelfHeights);
-    ObjectParams height_split;
-    height_split.height_step = 0.1;
 
     CHECK(find_objects(points, Plane{}, ObjectParams{}).size() == 1);
-    CHECK(find_objects(points, Plane{}, height_split).size() == 2);
 }
 
 }  // namespace vcortex

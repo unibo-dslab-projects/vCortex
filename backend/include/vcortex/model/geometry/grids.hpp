@@ -90,7 +90,5 @@ struct NeighbourIndices {
 /// Indices of the cells above, below, right and left of the cell at index, in that order;
 /// cells past the grid edge are left out.
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index);
-/// Shoelace sum, doubled to stay in integers: positive for a counter-clockwise vertex vector
-long long doubled_signed_area(const std::vector<Eigen::Vector2i>& polygon);
 
 }  // namespace vcortex

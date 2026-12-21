@@ -28,7 +28,7 @@ RUN cp /usr/bin/caddy /caddy
 FROM gcr.io/distroless/static-debian13:nonroot AS runtime
 LABEL org.opencontainers.image.title="vcortex-frontend" \
       org.opencontainers.image.description="vCortex frontend: Vue app behind Caddy" \
-      org.opencontainers.image.source="https://github.com/NickGhignatti/vCortex" \
+      org.opencontainers.image.source="https://github.com/unibo-dslab-projects/vCortex" \
       org.opencontainers.image.licenses="GPL-3.0-only"
 
 # caddy writes autosave and storage here; /tmp is writable (tmpfs in compose)

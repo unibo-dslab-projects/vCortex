@@ -68,9 +68,7 @@ std::optional<std::string> validate(const ModelSettings& s) {
         {"objects.cell_min_points", ob.cell_min_points, 1, kNoMax},
         {"objects.close_radius", ob.close_radius, 0, kMaxRadiusCells * ob.cell},
         {"objects.split_radius", ob.split_radius, 0, kMaxRadiusCells * ob.cell},
-        {"objects.height_step", ob.height_step, 0, wall_height},
         {"objects.min_box_side", ob.min_box_side, 0, 10},
-        {"objects.min_piece_cells", ob.min_piece_cells, 1, kNoMax},
         {"objects.cluster_min_points", ob.cluster_min_points, 1, kNoMax},
 
         {"walls.collinear_tolerance", w.collinear_tolerance, 0, 1},

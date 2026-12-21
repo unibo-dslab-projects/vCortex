@@ -95,7 +95,7 @@ Plane fit_plane_from_coordinates(const std::vector<Eigen::Vector3d>& input_coord
     const double det = sxx * syy - sxy * sxy;
     if (!(det > 1e-9 * sxx * syy)) {
         throw std::runtime_error(
-            "fit_plane_from_seeds: seeds lie on a line, the plane is undefined");
+            "fit_plane_from_coordinates: points lie on a line, the plane is undefined");
     }
 
     // a = (sxz·syy − syz·sxy) / det

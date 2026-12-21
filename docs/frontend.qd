@@ -140,5 +140,4 @@ requests.
 
 | What | Where |
 |---|---|
-| `frontend/README.md` is still the text of the Vue project template; it says nothing about vCortex | `frontend/README.md` |
 | The page sets only the wall height; the other settings need a `PUT` by hand | `StatusBar.vue` |

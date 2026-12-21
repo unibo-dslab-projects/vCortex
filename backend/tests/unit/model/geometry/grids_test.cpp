@@ -89,14 +89,4 @@ TEST_CASE("closing fills a one-cell hole and does not grow the outer edge") {
     CHECK(closed[at(grid, 1, 1)] == 0);
 }
 
-TEST_CASE("the doubled area is positive counter-clockwise and negative clockwise") {
-    const std::vector<Eigen::Vector2i> counter_clockwise = {{0, 0}, {3, 0}, {3, 2}, {0, 2}};
-    const std::vector<Eigen::Vector2i> clockwise(counter_clockwise.rbegin(),
-                                                 counter_clockwise.rend());
-
-    CHECK(doubled_signed_area(counter_clockwise) == 12);
-    CHECK(doubled_signed_area(clockwise) == -12);
-    CHECK(doubled_signed_area({}) == 0);
-}
-
 }  // namespace vcortex

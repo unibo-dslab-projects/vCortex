@@ -30,8 +30,8 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
     const int padding_cells = std::max(close_radius_cells, split_radius_cells) + 1;
     const int min_box_side_cells =
         static_cast<int>(std::lround(parameters.min_box_side / parameters.cell));
-    const ObjectGrid grid = build_object_grid(furniture_points, floor, parameters.cell,
-                                              padding_cells, parameters.cell_min_points);
+    const ObjectGrid grid = build_object_grid(furniture_points, parameters.cell, padding_cells,
+                                              parameters.cell_min_points);
 
     // closing fills the gaps inside an object, opening cuts the thin bridges between two;
     // the cut cells then go back to the nearest piece
@@ -41,11 +41,8 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
         shrink(grow(grid.is_occupied, grid, close_square), grid, close_square);
     const std::vector<std::uint8_t> cores =
         grow(shrink(closed, grid, split_square), grid, split_square);
-    std::vector<std::uint32_t> labels = assign_non_labelled_objects(
+    const std::vector<std::uint32_t> labels = assign_non_labelled_objects(
         grid, label_objects(grid, cores), std::vector<std::uint32_t>(closed.begin(), closed.end()));
-    if (parameters.height_step > 0) {
-        labels = split_by_height(grid, labels, parameters.height_step, parameters.min_piece_cells);
-    }
 
     const BoxPieces boxes = split_into_boxes(grid, labels, min_box_side_cells);
 

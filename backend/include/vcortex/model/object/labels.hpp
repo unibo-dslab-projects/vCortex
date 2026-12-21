@@ -19,9 +19,4 @@ std::vector<std::uint32_t> assign_non_labelled_objects(
     const ObjectGrid& grid, const std::vector<std::uint32_t>& labels,
     const std::vector<std::uint32_t>& region_of_cell);
 
-/// Split each piece where the tops of two neighbouring cells differ by more than height_step.
-std::vector<std::uint32_t> split_by_height(const ObjectGrid& grid,
-                                           const std::vector<std::uint32_t>& labels,
-                                           double height_step, int min_piece_cells);
-
 }  // namespace vcortex

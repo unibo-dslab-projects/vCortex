@@ -66,15 +66,4 @@ NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index)
     return neighbours;
 }
 
-long long doubled_signed_area(const std::vector<Eigen::Vector2i>& polygon) {
-    long long doubled_area = 0;
-    for (std::size_t index = 0; index < polygon.size(); ++index) {
-        const Eigen::Vector2i& current = polygon[index];
-        const Eigen::Vector2i& next = polygon[(index + 1) % polygon.size()];
-        doubled_area += static_cast<long long>(current.x()) * next.y() -
-                        static_cast<long long>(next.x()) * current.y();
-    }
-    return doubled_area;
-}
-
 }  // namespace vcortex

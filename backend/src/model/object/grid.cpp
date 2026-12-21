@@ -13,8 +13,8 @@
 
 namespace vcortex {
 
-ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, const Plane& floor,
-                             double cell, int padding_cells, int cell_min_points) {
+ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, double cell,
+                             int padding_cells, int cell_min_points) {
     ObjectGrid grid;
     grid.cell = cell;
     if (furniture_points.empty()) return grid;
@@ -40,9 +40,8 @@ ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, co
     const auto cell_count =
         static_cast<std::size_t>(grid.width) * static_cast<std::size_t>(grid.height);
     grid.is_occupied.assign(cell_count, 0);
-    grid.point_count.assign(cell_count, 0);
-    grid.top_metres.assign(cell_count, 0.0F);
     grid.cell_of_point.reserve(furniture_points.size());
+    std::vector<std::uint32_t> point_count(cell_count, 0);
 
     // voxeling the points cloud in a 2D grid, counting points per cell
     for (const LidarPoint& point : furniture_points) {
@@ -54,15 +53,13 @@ ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, co
             std::clamp(static_cast<int>(std::floor((point.position.y() - grid.origin.y()) / cell)),
                        0, grid.height - 1);
         const std::size_t index = at(grid, column, row);
-        ++grid.point_count[index];
-        grid.top_metres[index] =
-            std::max(grid.top_metres[index], static_cast<float>(height_above(floor, point)));
+        ++point_count[index];
         grid.cell_of_point.push_back(index);
     }
 
     for (std::size_t index = 0; index < cell_count; ++index) {
         grid.is_occupied[index] =
-            grid.point_count[index] >= static_cast<std::uint32_t>(cell_min_points) ? 1 : 0;
+            point_count[index] >= static_cast<std::uint32_t>(cell_min_points) ? 1 : 0;
     }
     return grid;
 }

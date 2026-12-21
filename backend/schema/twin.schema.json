@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/NickGhignatti/vCortex/backend/schema/twin.schema.json",
+  "$id": "https://github.com/unibo-dslab-projects/vCortex/backend/schema/twin.schema.json",
   "title": "Twin",
   "description": "Building description produced by the vCortex model. Names follow IFC: walls = IfcWall, rooms = IfcSpace, objects = IfcBuildingElementProxy.",
   "type": "object",

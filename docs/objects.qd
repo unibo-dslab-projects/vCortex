@@ -33,16 +33,15 @@ The rest of this page gives each step in detail, with its numbers.
 The step works on the **squared map** (the walls run along x and y), so every box is aligned with
 the walls. It is turned back to the map's own angle at the end.
 
-.mermaid caption:{The eight steps from dots to objects.}
+.mermaid caption:{The seven steps from dots to objects.}
     flowchart TD
-        P[Furniture dots] --> G[O1 grid:<br/>count, top, occupied]
+        P[Furniture dots] --> G[O1 grid:<br/>count, occupied]
         G --> C[O2 closing:<br/>fill gaps inside]
         C --> O[O3 opening:<br/>cut thin bridges = cores]
         O --> L[O4 label the cores]
         L --> R[O5 give the cut cells back]
-        R --> H[O6 split by height<br/>optional, off by default]
-        H --> B[O7 cut each piece into boxes]
-        B --> M[O8 make the objects]
+        R --> B[O6 cut each piece into boxes]
+        B --> M[O7 make the objects]
 
 ## Words and sizes
 
@@ -58,20 +57,19 @@ the walls. It is turned back to the map's own angle at the end.
 
 ## O1. The grid
 
-**Code:** [`grid.cpp:14`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L14) `build_object_grid`
+**Code:** [`grid.cpp:16`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L16) `build_object_grid`
 
 - A top view, 5 cm cells, over the furniture dots, plus a **margin** of 3 cells (15 cm) on every
   side. The margin is the widest radius (2) plus one empty cell, so the steps below never run off
   the edge.
-- For each cell: how many dots (`point_count`), and the **highest** one, as a height above the
-  floor plane (`top_metres`).
+- For each cell: how many dots it holds.
 - A cell is **occupied** when it holds at least one dot. The minimum can be raised with the setting
   `cell_min_points`, to ignore cells with only a stray dot or two.
 - Each dot remembers its cell, so a piece can be mapped back to its dots later.
 
 ## O2. Closing: fill the gaps inside an object
 
-**Code:** [`grid.cpp:61`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L61) `grow_by_cell` · [`grid.cpp:75`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L75) `shrink_by_cell` · [`objects.cpp:38`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L38) `closing`
+**Code:** [`grids.hpp:44`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L44) `grow` · [`grids.hpp:70`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L70) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing`
 
 **Grow** by `close_radius`, then **shrink** by the same. Gaps inside a thing, left by a glass top
 or a missed return, get filled. The outside edge stays where it was.
@@ -81,7 +79,7 @@ or a missed return, get filled. The outside edge stays where it was.
 
 ## O3. Opening: cut the thin bridges between two objects
 
-**Code:** [`objects.cpp:40`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L40) `opening`
+**Code:** [`objects.cpp:43`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L43) `opening`
 
 On the closed picture, **shrink** by `split_radius`, then **grow** by the same. A part that is
 **4 cells (20 cm) wide or less** disappears; a part 5 cells (25 cm) or more comes back as it was.
@@ -97,14 +95,14 @@ block. A `#` is an occupied cell. (I ran the same rules on this small picture.)
 
 ## O4. Label the cores
 
-**Code:** [`labels.cpp:15`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L15) `label_objects`
+**Code:** [`labels.cpp:13`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L13) `label_objects`
 
 Each group of cores joined by their 4 sides gets its own number, counting from 1. 0 means "no
 piece".
 
 ## O5. Give the cut cells back
 
-**Code:** [`labels.cpp:37`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L37) `assign_non_labelled_objects`
+**Code:** [`labels.cpp:35`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L35) `assign_non_labelled_objects`
 
 Opening cut away cells that belong to an object: the bridge above, the thin edges. Now every label
 **spreads** over the closed picture, all labels at the same speed, so a cell joins the label
@@ -115,23 +113,9 @@ Opening cut away cells that belong to an object: the bridge above, the thin edge
 - A thin thing that never had a core (a leg, a pole) forms a region no label reaches. It gets a
   **new label**, so it stays a piece of its own.
 
-## O6. Split by height (off by default)
+## O6. Cut each piece into boxes
 
-**Code:** [`labels.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L219) `split_by_height` · [`labels.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L131) `grow_height_regions` · [`labels.cpp:197`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L197) `merge_small_regions` · [`objects.cpp:44`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L44) `only if > 0`
-
-With `height_step` > 0, each piece is cut where the tops of two neighbouring cells differ by more
-than `height_step`. A cupboard on top of a desk would become two pieces.
-
-- Cells joined by tops that differ by at most `height_step` form a **region**.
-- A region of fewer than `min_piece_cells` = 8 cells is mostly noise: it joins the neighbour
-  region with the closest mean top.
-- Cells that closing filled have no top, so they join the nearest region.
-
-The default `height_step` is **0: this step does nothing**.
-
-## O7. Cut each piece into boxes
-
-**Code:** [`boxes.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L63) `split_into_boxes` · [`boxes.cpp:22`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L22) `find_largest_full_rectangle` · [`boxes.cpp:57`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L57) `is_too_thin`
+**Code:** [`boxes.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L60) `split_into_boxes` · [`boxes.cpp:19`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L19) `find_largest_full_rectangle` · [`boxes.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L54) `is_too_thin`
 
 A piece is not always a rectangle: an L, a U, a ring. Each piece is cut into boxes.
 
@@ -160,9 +144,9 @@ So one **L-shaped** desk gives **two objects**.
 
 ![Test shapes cut into boxes](images/objects-boxes.svg "The largest rectangle goes first.")
 
-## O8. Make the objects
+## O7. Make the objects
 
-**Code:** [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L68) `drop rule` · [`objects.cpp:84`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L84) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw`
+**Code:** [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:67`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L67) `drop rule` · [`objects.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L85) `bottom and top` · [`model.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L113) `yaw`
 
 For each box:
 
@@ -218,10 +202,8 @@ be.
 | `objects.cell_min_points` | 1 | O1 |
 | `objects.close_radius` | 0.10 m | O2 |
 | `objects.split_radius` | 0.10 m | O3 |
-| `objects.height_step` | 0 (off) | O6 |
-| `objects.min_piece_cells` | 8 | O6 |
-| `objects.min_box_side` | 0.20 m | O7 |
-| `objects.cluster_min_points` | 20 | O8 |
+| `objects.min_box_side` | 0.20 m | O6 |
+| `objects.cluster_min_points` | 20 | O7 |
 | `walls.object_clearance` | 0.10 m | which dots are furniture |
 | `candidates.band_lo` | 0.30 m | the lowest dot that can be furniture |
 
@@ -233,23 +215,22 @@ Every link goes to the line in the repository.
 
 | Step | Code |
 |---|---|
-| O1 grid | [`grid.cpp:14`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L14) `build_object_grid` |
-| O2 closing | [`grid.cpp:61`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L61) `grow_by_cell` · [`grid.cpp:75`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L75) `shrink_by_cell` · [`objects.cpp:38`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L38) `closing` |
-| O3 opening | [`objects.cpp:40`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L40) `opening` |
-| O4 label | [`labels.cpp:15`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L15) `label_objects` |
-| O5 give back | [`labels.cpp:37`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L37) `assign_non_labelled_objects` |
-| O6 split by height | [`labels.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L219) `split_by_height` · [`labels.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L131) `grow_height_regions` · [`labels.cpp:197`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L197) `merge_small_regions` · [`objects.cpp:44`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L44) `only if > 0` |
-| O7 boxes | [`boxes.cpp:63`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L63) `split_into_boxes` · [`boxes.cpp:22`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L22) `find_largest_full_rectangle` · [`boxes.cpp:57`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L57) `is_too_thin` |
-| O8 objects | [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L68) `drop rule` · [`objects.cpp:84`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L84) `bottom and top` · [`model.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L110) `yaw` |
+| O1 grid | [`grid.cpp:16`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L16) `build_object_grid` |
+| O2 closing | [`grids.hpp:44`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L44) `grow` · [`grids.hpp:70`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L70) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing` |
+| O3 opening | [`objects.cpp:43`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L43) `opening` |
+| O4 label | [`labels.cpp:13`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L13) `label_objects` |
+| O5 give back | [`labels.cpp:35`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L35) `assign_non_labelled_objects` |
+| O6 boxes | [`boxes.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L60) `split_into_boxes` · [`boxes.cpp:19`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L19) `find_largest_full_rectangle` · [`boxes.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L54) `is_too_thin` |
+| O7 objects | [`objects.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L20) `find_objects` · [`objects.cpp:67`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L67) `drop rule` · [`objects.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L85) `bottom and top` · [`model.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L113) `yaw` |
 
 ## What the tests check
 
 | Test file | Steps | Cases |
 |---|---|---|
 | `object_grid_test` | O1 grid, and the neighbour reads behind O2 and O3 | 5 |
-| `labels_test` | O4 label, O5 give back, O6 split by height | 6 |
-| `boxes_test` | O7 boxes, listed in O7 | 6 |
-| `objects_test` | O2 and O3 end to end (a gap filled, a bridge cut), O6 on and off, O8 (ids, drop rule, heights above a tilted floor) | 7 |
+| `labels_test` | O4 label, O5 give back | 2 |
+| `boxes_test` | O6 boxes, listed in O6 | 6 |
+| `objects_test` | O2 and O3 end to end (a gap filled, a bridge cut, a desk against a shelf kept as one), O7 (ids, drop rule, heights above a tilted floor) | 7 |
 
 ## Gaps found
 
@@ -260,5 +241,4 @@ Every link goes to the line in the repository.
 | An L or a U gives several objects, not one | `boxes.cpp` |
 | The object has no kind: it is always `"unknown"` | `objects.cpp` |
 | The scan count of a dot (`num_scan_seen`) is not used here, so a person who walked past the robot can leave a small object | `objects.cpp` |
-| O6 (split by height) is off by default | `labels.cpp` |
 | The comment in `boxes.cpp` notes that the search for the largest rectangle scans the whole grid for every box; it may slow down when there are many pieces | `boxes.cpp` |

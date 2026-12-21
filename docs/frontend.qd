@@ -8,7 +8,7 @@ what the backend sends and sends back one setting.
 |---|---|
 | Language | TypeScript, with Vue 3 for the page |
 | 3D | three.js, through TresJS (Vue components that make three.js objects) |
-| Build | Vite; it also makes the page installable (a PWA) |
+| Build | Vite |
 | Server | Caddy, in the container; Vite's own server while developing |
 
 ## The page
@@ -123,13 +123,10 @@ requests.
 | Path | Cache |
 |---|---|
 | `/assets/*` | One year. Vite puts a hash in each name, so a changed file has a new name |
-| Everything else (`index.html`, the service worker, the manifest) | Checked on each load, or a new release would never reach the browser |
+| Everything else (`index.html`, `sw.js`) | Checked on each load, or a new release would never reach the browser |
 
-### The installable app (PWA)
-
-- The page can be installed on a phone or a laptop. It updates itself.
-- Its files are kept for offline start. `/api` and `/ws` are **never** cached: they are live data.
-- The icons are made from `public/logo.svg`.
+**Why `sw.js` exists.** Older versions saved a copy of the page in the browser, and the browser kept
+showing it. `public/sw.js` deletes that copy and then itself.
 
 ## Gaps found
 

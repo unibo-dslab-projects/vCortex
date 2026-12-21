@@ -40,6 +40,7 @@ RUN mkdir /tmp/pcl \
       -DBUILD_visualization=OFF -DBUILD_surface=OFF -DBUILD_registration=OFF \
       -DBUILD_keypoints=OFF -DBUILD_tracking=OFF -DBUILD_recognition=OFF -DBUILD_stereo=OFF \
       -DBUILD_people=OFF -DBUILD_outofcore=OFF -DBUILD_simulation=OFF \
+      -DBUILD_features=OFF -DBUILD_segmentation=OFF -DBUILD_ml=OFF \
  && cmake --build /tmp/pcl/build \
  && cmake --install /tmp/pcl/build \
  && rm -rf /tmp/pcl /tmp/pcl.tar.gz

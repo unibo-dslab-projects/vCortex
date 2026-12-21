@@ -18,7 +18,7 @@ backend/                C++17, CMake, no ROS
   schema/               twin.schema.json: the twin JSON contract
   include/vcortex/      entities/ model/ app/ io/
   src/                  one .cpp per header that holds code, plus main.cpp
-frontend/               Vue 3 + TypeScript + Vite, PWA, TresJS (three.js)
+frontend/               Vue 3 + TypeScript + Vite, TresJS (three.js)
   Caddyfile             serves the app, forwards /api and /ws to the backend
 data/                   saved maps for offline mode (not in git)
 ```

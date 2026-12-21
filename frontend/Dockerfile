@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/root/.npm \
 # ------------------------------------------------------------------------------------------
 FROM deps AS build
 # only what the build reads, so editing the Caddyfile or lint config reuses this layer
-COPY index.html env.d.ts vite.config.ts pwa-assets.config.ts tsconfig*.json ./
+COPY index.html env.d.ts vite.config.ts tsconfig*.json ./
 COPY public public
 COPY src src
 RUN npm run build

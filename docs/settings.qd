@@ -132,9 +132,7 @@ more), and `door_max` 1.2 keeps it as an opening, a door. A gap of 1.5 m is long
 | `cell_min_points` | 1 | at least 1 | Dots in a square to call it filled |
 | `close_radius` | 0.10 m | at least 0 | Gaps up to twice this are filled in |
 | `split_radius` | 0.10 m | at least 0 | Parts thinner than twice this stop sticking two objects together |
-| `height_step` | 0.0 m | at least 0 | 0 = off. Otherwise a jump of this size in height between squares splits a piece |
 | `min_box_side` | 0.20 m | at least 0 | A part thinner than this joins the nearest box of its own object |
-| `min_piece_cells` | 8 | at least 1 | A smaller region of the height split joins a neighbour |
 | `cluster_min_points` | 20 | at least 1 | An object needs at least this many dots, or it is dropped |
 
 ## Rules between settings

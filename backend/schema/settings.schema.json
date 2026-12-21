@@ -4,7 +4,7 @@
   "title": "Settings",
   "description": "Answer of GET and PUT /api/settings.",
   "type": "object",
-  "required": ["wall_height", "wall_height_source"],
+  "required": ["wall_height", "wall_height_source", "wall_height_min", "wall_height_max"],
   "additionalProperties": false,
   "properties": {
     "wall_height": {
@@ -15,6 +15,14 @@
     "wall_height_source": {
       "enum": ["default", "user"],
       "description": "Who set the wall height."
+    },
+    "wall_height_min": {
+      "type": "number",
+      "description": "Metres. The wall height must be strictly above this."
+    },
+    "wall_height_max": {
+      "type": "number",
+      "description": "Metres. The wall height must be strictly below this."
     }
   }
 }

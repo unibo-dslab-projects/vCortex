@@ -69,8 +69,8 @@ const kept = computed(() =>
       <input
         v-model="height"
         type="number"
-        min="1.55"
-        max="5.95"
+        :min="settings?.wall_height_min"
+        :max="settings?.wall_height_max"
         step="0.05"
         :disabled="!settings"
         :aria-invalid="!!error"

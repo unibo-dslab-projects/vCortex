@@ -17,4 +17,12 @@ export interface Settings {
    * Who set the wall height.
    */
   wall_height_source: 'default' | 'user'
+  /**
+   * Metres. The wall height must be strictly above this.
+   */
+  wall_height_min: number
+  /**
+   * Metres. The wall height must be strictly below this.
+   */
+  wall_height_max: number
 }

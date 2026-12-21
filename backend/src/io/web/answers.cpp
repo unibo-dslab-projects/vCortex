@@ -34,9 +34,10 @@ Json formats_json() {
 }
 
 Json settings_json(const ModelSettings& s) {
-    return {
-        {"wall_height", s.wall_height},
-        {"wall_height_source", s.wall_height_source == HeightSource::User ? "user" : "default"}};
+    return {{"wall_height", s.wall_height},
+            {"wall_height_source", s.wall_height_source == HeightSource::User ? "user" : "default"},
+            {"wall_height_min", kWallHeightMin},
+            {"wall_height_max", kWallHeightMax}};
 }
 
 Json status_json(const SourceStatus& source, const StoreStatus& store, const ModelReport* report,

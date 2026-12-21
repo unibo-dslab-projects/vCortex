@@ -31,7 +31,7 @@ One small record, in `io/formats/format.hpp`:
 | Field | Example | Used for |
 |---|---|---|
 | `id` | `"twin-json"` | In `/ws/twin?format=<id>` and `/api/twin/<id>` |
-| `label` | `"Digital twin (JSON)"` | The tab's name in the page |
+| `label` | `"Digital twin (JSON)"` | The name in the page's Export list |
 | `mime` | `"application/json"` | The `Content-Type` of a download |
 | `extension` | `".json"` | The name of a download: `twin-<seq>.json` |
 | `binary` | `false` | Text or binary frame on the WebSocket |
@@ -116,16 +116,15 @@ end_header
 | 1 | `backend/src/io/formats/<name>.cpp` and `include/.../<name>.hpp` | Write `std::string to_<name>(const ModelResult&)` |
 | 2 | `backend/CMakeLists.txt` | Add the `.cpp` to `vcortex_core` |
 | 3 | `format.cpp` | Add one line to the list: id, label, type, extension, binary or text, the function |
-| 4 | `frontend/src/components/renderers/` | Write a `<Name>Scene.vue`: payload in, 3D shapes out, and a `bounds` event |
-| 5 | `frontend/src/components/TwinView.vue` | Add one `v-else-if` for the new id |
+| 4 | `backend/schema/formats.schema.json` | Add the id to the allowed ids, then run `npm run generate-types` in `frontend/` |
+| 5 | `backend/tests/unit/io/web/answers/formats.json` | Add the format, as `/api/formats` sends it |
 
 After steps 1–3 the format already shows up in `/api/formats`, streams on `/ws/twin` and
-downloads from `/api/twin/<id>`; the page then lists it as a tab, and shows nothing until
-steps 4–5 are done.
+downloads from `/api/twin/<id>`; the page lists it under **Export**. Steps 4–5 keep the tests
+passing.
 
 ## Gaps found
 
 | What | Where |
 |---|---|
 | The DXF writer has a TODO: no handles, and no `TABLES`, `BLOCKS` and `OBJECTS` sections. Open CAD programs and `ezdxf` read the file; AutoCAD may not | `io/formats/dxf.cpp` |
-| The format id `twin-json` is written in the frontend too (it is the first choice, and `TwinView.vue` tests for each id), so a new format needs a frontend change, not only a backend one | `HomeView.vue`, `TwinView.vue` |

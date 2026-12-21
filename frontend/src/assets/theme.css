@@ -115,7 +115,7 @@ button {
   filter: brightness(1.1);
 }
 
-.btn[aria-disabled='true'] {
+.btn:disabled {
   opacity: 0.4;
   pointer-events: none;
 }

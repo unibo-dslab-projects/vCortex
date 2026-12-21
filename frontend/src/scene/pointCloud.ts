@@ -1,12 +1,4 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  Points,
-  PointsMaterial,
-  Vector3,
-  type ColorRepresentation,
-} from 'three'
+import { BufferAttribute, BufferGeometry, Color, Points, PointsMaterial, Vector3 } from 'three'
 
 const LOW = new Color('#0b3a46')
 const MID = new Color('#22d3ee')
@@ -25,12 +17,11 @@ export class PointCloud {
   zLow = 0
   private zHigh = 1
 
-  constructor(size = 0.03, tint?: ColorRepresentation) {
+  constructor() {
     const material = new PointsMaterial({
-      size,
+      size: 0.03,
       sizeAttenuation: true,
-      vertexColors: !tint,
-      color: tint ?? 0xffffff,
+      vertexColors: true,
       transparent: true,
       opacity: 0.9,
       depthWrite: false,

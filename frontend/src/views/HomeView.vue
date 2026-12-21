@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import RawView from '@/components/RawView.vue'
 import StatusBar from '@/components/StatusBar.vue'
@@ -19,8 +19,6 @@ const status = shallowRef<Status | null>(null)
 const reachable = ref(true)
 const formats = ref<Format[]>([])
 const settings = ref<Settings | null>(null)
-const selected = ref<Format['id']>('twin-json')
-const format = computed(() => formats.value.find((f) => f.id === selected.value))
 
 let poll: ReturnType<typeof setInterval> | undefined
 
@@ -45,10 +43,10 @@ onBeforeUnmount(() => clearInterval(poll))
 
 <template>
   <div class="app">
-    <AppHeader :status="status" :reachable="reachable" :format="format" />
+    <AppHeader :status="status" :reachable="reachable" :formats="formats" />
     <main class="views">
       <RawView />
-      <TwinView v-model="selected" :formats="formats" />
+      <TwinView />
     </main>
     <StatusBar v-model:settings="settings" :status="status" />
   </div>

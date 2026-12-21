@@ -21,18 +21,18 @@ what the backend sends and sends back one setting.
         H --> S[StatusBar]
         R --> SC1[SceneCanvas]
         T --> SC2[SceneCanvas]
-        T --> RN[One renderer<br/>per format]
+        T --> RN[TwinJsonScene]
 
 | Piece | What it does |
 |---|---|
 | `views/HomeView` | The only page. Asks the backend for status every **2 s**, for formats and settings once it answers |
-| `AppHeader` | Name, the source ("Offline · map.pcd", "Live · waiting for the robot", or "Backend unreachable"), the run and `seq`, and the **Export** button: it downloads the twin in the format chosen on the right |
+| `AppHeader` | Name, the source ("Offline · map.pcd", "Live · waiting for the robot", or "Backend unreachable"), the run and `seq`, and the **Export** button: it opens a list with one download per format |
 | `RawView` | The raw dots, live, on the left |
-| `TwinView` | The twin on the right, with one tab per format and the display buttons |
+| `TwinView` | The twin on the right, with the display buttons |
 | `StatusBar` | What the last run found, and the wall height input |
 | `SceneCanvas` | A 3D canvas with a camera, mouse controls, light and a floor grid. Both views use it |
 | `ViewTools` | The buttons for the isometric and the top view |
-| `renderers/*` | One file per format; see below |
+| `renderers/TwinJsonScene` | Draws the twin; see below |
 
 ## Where the data comes from
 
@@ -40,14 +40,14 @@ what the backend sends and sends back one setting.
 |---|---|---|
 | `services/api` | `/api/formats`, `/api/settings`, `/api/status`, `/api/twin/<id>` | Typed answers; an error carries the backend's message |
 | `services/rawSocket` | `/ws/raw` | Calls `full`, `delta` and `connection` handlers |
-| `services/twinSocket` | `/ws/twin?format=<id>` | The latest twin: text, bytes, or `null` |
+| `services/twinSocket` | `/ws/twin?format=twin-json` | The latest twin as text, or `null` |
 
 Both sockets **retry every second** when the link drops, and stop when the page is left.
 
 .mermaid caption:{From a WebSocket message to pixels.}
     flowchart LR
         WS1["/ws/raw"] --> RS[rawSocket] --> PC[PointCloud] --> RV[RawView]
-        WS2["/ws/twin"] --> TS[twinSocket] --> RD[renderer] --> TV[TwinView]
+        WS2["/ws/twin"] --> TS[twinSocket] --> RD[TwinJsonScene] --> TV[TwinView]
         RD --> SB[scene/twinScene]
         API["/api/status"] --> HV[HomeView] --> ST[StatusBar]
 
@@ -69,13 +69,10 @@ The backend's map frame is "z up"; three.js is "y up". The whole scene is turned
 
 ## The twin view
 
-| Format | Renderer | How it draws |
-|---|---|---|
-| `twin-json` | `TwinJsonScene` | Reads the JSON, builds 3D shapes: a box per wall, an outlined floor per room, a box per object |
-| `dxf` | `DxfScene` | Reads the DXF with a small parser; draws lines per layer, with a colour per layer |
-| `ply` | `PlyScene` | Reads the binary file with three.js's PLY loader; draws it like the raw cloud |
+The page draws only the JSON twin. The DXF and PLY files are for other programs, so the page only
+downloads them.
 
-What `twin-json` shows, from the twin's own fields:
+What it shows, from the twin's own fields:
 
 | Part | Drawn as |
 |---|---|
@@ -86,9 +83,7 @@ What `twin-json` shows, from the twin's own fields:
 
 - Each message is the **whole twin**, so each one replaces the shapes of the last. The old shapes
   are freed first.
-- Changing the format **closes** the old stream and opens a new one. The camera goes to the new
-  twin; a floor plan opens from above.
-- Later runs of the same format do **not** move the camera.
+- The first twin moves the camera. Later runs do **not**.
 - An empty message means "no twin yet": the view shows "Waiting for the first model run".
 
 ## The status bar and the one setting

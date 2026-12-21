@@ -104,7 +104,7 @@ For what each domain type is in the code, see [Domain in code](domain-in-code.qd
 |---|---|
 | `src/views/` | The one page of the app. |
 | `src/components/` | The pieces of the page: header, raw view, twin view, status bar, camera buttons. |
-| `src/components/renderers/` | One 3D scene per output format: twin, floor plan, cleaned cloud. |
+| `src/components/renderers/` | The 3D scene of the twin. |
 | `src/scene/` | Building the 3D shapes: dots, walls, boxes, camera. |
 | `src/services/` | Talking to the backend: the settings API and the two live connections (raw dots and twin). |
 | `src/types/` | The twin types, generated from the backend's schema. |

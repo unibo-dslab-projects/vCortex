@@ -3,11 +3,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vcortex {
+#include "vcortex/model/geometry/vectors.hpp"
 
-namespace {
-constexpr double kSlack = 1e-9;
-}  // namespace
+namespace vcortex {
 
 Eigen::Vector2i cell_from_position(const GridShape& grid, double x, double y) {
     return {static_cast<int>(std::floor((x - grid.origin.x()) / grid.cell)),
@@ -19,13 +17,14 @@ Eigen::Vector2i clamp_to_grid(const GridShape& grid, const Eigen::Vector2i& cell
 }
 
 std::vector<Eigen::Vector2i> disk(double radius_cells) {
-    const int reach = static_cast<int>(std::floor(radius_cells + kSlack));
+    const int reach = static_cast<int>(std::floor(radius_cells + kRoundingMargin));
     std::vector<Eigen::Vector2i> out;
 
     // keeping only the points within the circle
     for (int dy = -reach; dy <= reach; ++dy) {
         for (int dx = -reach; dx <= reach; ++dx) {
-            if (dx * dx + dy * dy <= radius_cells * radius_cells + kSlack) out.push_back({dx, dy});
+            if (dx * dx + dy * dy <= radius_cells * radius_cells + kRoundingMargin)
+                out.push_back({dx, dy});
         }
     }
 

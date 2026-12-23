@@ -19,7 +19,6 @@ namespace {
 // one wall seen from two rooms gives two faces this far apart (5 cm cells, 5-35 cm walls)
 constexpr double kPairMin = 0.05;
 constexpr double kPairMax = 0.35;
-constexpr double kEps = 1e-9;
 
 double piece_length(const WallBox& piece) { return piece.to - piece.from; }
 
@@ -38,7 +37,8 @@ std::size_t find_other_face(const OutlineSide& side, const std::vector<OutlineSi
             continue;
         }
         const double distance = (other.face - side.face) * side.direction.outward;
-        if (distance < kPairMin - kEps || distance > kPairMax + kEps) continue;
+        if (distance < kPairMin - kRoundingMargin || distance > kPairMax + kRoundingMargin)
+            continue;
         if (distance < nearest_distance) {
             nearest_distance = distance;
             other_face = j;
@@ -95,7 +95,7 @@ std::vector<std::vector<WallBox>> group_into_lines(std::vector<WallBox> pieces,
         for (std::size_t j = i; j < pieces.size(); ++j) {
             const WallBox& piece = pieces[j];
             if (is_grouped[j] || piece.axis != longest.axis ||
-                std::abs(piece.center - longest.center) > collinear_tolerance + kEps) {
+                std::abs(piece.center - longest.center) > collinear_tolerance + kRoundingMargin) {
                 continue;
             }
             is_grouped[j] = true;
@@ -126,7 +126,7 @@ std::vector<WallBox> join_collinear(std::vector<WallBox> pieces, const WallParam
         for (std::size_t k = 1; k < line.size(); ++k) {
             const WallBox& n = line[k];
             // merging the close pieces
-            if (n.from - cur.to <= p.min_gap + kEps) {
+            if (n.from - cur.to <= p.min_gap + kRoundingMargin) {
                 cur.to = std::max(cur.to, n.to);
                 const double nw = piece_length(n);
                 center_sum += n.center * nw;
@@ -163,7 +163,8 @@ void close_corners(std::vector<WallBox>& walls, const WallParams& p) {
                 }
                 if (end == &w.from ? q.center >= middle : q.center <= middle) continue;
                 const double d = std::abs(q.center - *end);
-                if (d <= p.corner_gap + kEps && d < std::abs(best - *end)) best = q.center;
+                if (d <= p.corner_gap + kRoundingMargin && d < std::abs(best - *end))
+                    best = q.center;
             }
             if (best != std::numeric_limits<double>::max()) *end = best;
         }
@@ -250,7 +251,7 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
         const double h = height_above(floor, pt);
         if (h < band_lo || h >= band_hi) continue;
         std::size_t nearest = walls.size();
-        double nearest_d = p.object_clearance + kEps;
+        double nearest_d = p.object_clearance + kRoundingMargin;
         for (std::size_t i = 0; i < walls.size(); ++i) {
             const double d =
                 distance_from_point_to_wall(pt.position.x(), pt.position.y(), walls[i], nearest_d);

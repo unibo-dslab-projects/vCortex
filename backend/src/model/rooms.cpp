@@ -11,12 +11,11 @@
 #include <Eigen/Geometry>
 
 #include "vcortex/model/geometry/grids.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 
 namespace vcortex {
 
 namespace {
-
-constexpr double kEps = 1e-9;
 
 /// Room label per grid cell: walls and closed doors are drawn in, then each room is flooded.
 struct Mask {
@@ -33,10 +32,10 @@ struct Mask {
     // fall between two centers and leave a leak
     void block(double x0, double x1, double y0, double y1) {
         const auto first = [&](double v, double o) {
-            return static_cast<int>(std::floor((v - o) / grid.cell + kEps));
+            return static_cast<int>(std::floor((v - o) / grid.cell + kRoundingMargin));
         };
         const auto last = [&](double v, double o) {
-            return static_cast<int>(std::ceil((v - o) / grid.cell - kEps)) - 1;
+            return static_cast<int>(std::ceil((v - o) / grid.cell - kRoundingMargin)) - 1;
         };
         const int ix0 = std::max(0, first(x0, grid.origin.x()));
         const int ix1 = std::min(grid.width - 1, last(x1, grid.origin.x()));
@@ -62,7 +61,7 @@ void close_doors(const std::vector<WallBox>& walls, double door_max, Mask& m) {
     for (const WallBox& a : walls) {
         for (const WallBox& b : walls) {
             const double gap = b.from - a.to;
-            if (&a == &b || a.axis != b.axis || gap <= 0.0 || gap > door_max + kEps ||
+            if (&a == &b || a.axis != b.axis || gap <= 0.0 || gap > door_max + kRoundingMargin ||
                 std::abs(a.center - b.center) > (a.thickness + b.thickness) / 2.0) {
                 continue;
             }
@@ -116,11 +115,12 @@ bool touches(const WallBox& w, double x0, double x1, double y0, double y1, doubl
     const double half = w.thickness / 2.0;
     if (w.axis == Axis::X) {
         if (std::min(w.to, y1) - std::max(w.from, y0) <= 0.0) return false;
-        return std::abs(w.center + half - x0) <= d + kEps ||
-               std::abs(w.center - half - x1) <= d + kEps;
+        return std::abs(w.center + half - x0) <= d + kRoundingMargin ||
+               std::abs(w.center - half - x1) <= d + kRoundingMargin;
     }
     if (std::min(w.to, x1) - std::max(w.from, x0) <= 0.0) return false;
-    return std::abs(w.center + half - y0) <= d + kEps || std::abs(w.center - half - y1) <= d + kEps;
+    return std::abs(w.center + half - y0) <= d + kRoundingMargin ||
+           std::abs(w.center - half - y1) <= d + kRoundingMargin;
 }
 
 }  // namespace

@@ -5,6 +5,8 @@ The [Domain](domain.qd) page never mentions code. This page is the bridge: for e
 domain, the type that holds it, the step that makes it, and the file the twin is written to.
 
 - Types live in `backend/include/vcortex/entities/`.
+- `WallBox` is not one of them: it is the model's own form of a wall while the map is squared, in
+  `model/wall/walls.hpp`.
 - The twin file is described by `backend/schema/twin.schema.json`.
 
 ## From the domain to the code
@@ -16,7 +18,7 @@ domain, the type that holds it, the step that makes it, and the file the twin is
 | Path | `Trajectory`, a list of `Pose` | `snapshot.hpp` | `app/store` (keeps one pose every 0.2 m) |
 | Building | `Building` | `building.hpp` | `model/model` |
 | Level | `Level` | `building.hpp` | `model/model` |
-| Wall | `Wall` | `building.hpp` | `model/wall/walls` |
+| Wall | `Wall` | `building.hpp` | `model/model`, from the `WallBox` that `model/wall/walls` finds |
 | Room | `Room` | `building.hpp` | `model/rooms` |
 | Object | `Object` | `building.hpp` | `model/object/objects` |
 | Wall height, and where it came from | `Level::wall_height` and `HeightSource` (`Default` or `User`) | `building.hpp` | `model/model`, from the settings |

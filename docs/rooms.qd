@@ -217,15 +217,16 @@ Code: `model/rooms.cpp`. It runs after the [walls](walls.qd) are found.
 
 ### B1. Draw the walls on the grid
 
-**Code:** [`rooms.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L29) `body_of` · [`rooms.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L52) `Mask::block` · [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `call`
+**Code:** [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:34`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L34) `Mask::block` · [`rooms.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L131) `call`
 
-Each wall is a box: its centre line, plus half its thickness on each side. Every cell the box
+Each wall comes from the walls step as a box (`WallBox`): its centre line, plus half its thickness
+on each side. Every cell the box
 **touches** is set to blocked, not only the cells whose centre it covers. So a thin wall cannot
 slip between two cells and leave a hole.
 
 ### B2. Close the doors
 
-**Code:** [`rooms.cpp:78`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L78) `close_doors` · [`rooms.cpp:82`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L82) `gap rule`
+**Code:** [`rooms.cpp:61`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L61) `close_doors` · [`rooms.cpp:65`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L65) `gap rule`
 
 Two wall pieces on one line, with a gap between them, can be the two sides of a door. If the gap
 is **longer than 0 and at most `door_max` = 1.2 m**, a closing box is drawn in the gap, as thick as
@@ -239,7 +240,7 @@ the thinner wall.
 
 ### B3. Flood from each pose
 
-**Code:** [`rooms.cpp:105`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L105) `flood` · [`rooms.cpp:115`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L115) `leak` · [`rooms.cpp:166`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L166) `min_area`
+**Code:** [`rooms.cpp:88`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L88) `flood` · [`rooms.cpp:98`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L98) `leak` · [`rooms.cpp:145`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L145) `min_area`
 
 For each pose whose cell is free and not labelled yet:
 
@@ -256,7 +257,7 @@ the edge. That is how a missing wall shows up.
 
 ### B4. The room
 
-**Code:** [`rooms.cpp:174`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L174) `outline box` · [`rooms.cpp:132`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L132) `touches` · [`rooms.cpp:185`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L185) `ids by corner`
+**Code:** [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `outline box` · [`rooms.cpp:115`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L115) `touches` · [`rooms.cpp:164`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L164) `ids by corner`
 
 - **Outline:** the **box** around the cells the flood reached. It is turned back to the map's own
   angle later, with everything else.
@@ -267,7 +268,7 @@ the edge. That is how a missing wall shows up.
 
 ### B5. Objects join a room
 
-**Code:** [`model.cpp:93`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L93) `room_id`
+**Code:** [`model.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L97) `room_id`
 
 Back in the model, an object gets a `room_id` when its centre lies inside the outline of a
 **closed** room. The first closed room that holds it wins.
@@ -309,11 +310,11 @@ Every link goes to the line in the repository.
 | A5 grow the rooms | [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_rooms_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
 | A6 floor with no core | [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_room` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call` |
 | A7 area | [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_rooms` |
-| B1 draw the walls | [`rooms.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L29) `body_of` · [`rooms.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L52) `Mask::block` · [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `call` |
-| B2 close the doors | [`rooms.cpp:78`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L78) `close_doors` · [`rooms.cpp:82`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L82) `gap rule` |
-| B3 flood | [`rooms.cpp:105`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L105) `flood` · [`rooms.cpp:115`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L115) `leak` · [`rooms.cpp:166`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L166) `min_area` |
-| B4 the room | [`rooms.cpp:174`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L174) `outline box` · [`rooms.cpp:132`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L132) `touches` · [`rooms.cpp:185`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L185) `ids by corner` |
-| B5 objects join a room | [`model.cpp:93`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L93) `room_id` |
+| B1 draw the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:34`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L34) `Mask::block` · [`rooms.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L131) `call` |
+| B2 close the doors | [`rooms.cpp:61`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L61) `close_doors` · [`rooms.cpp:65`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L65) `gap rule` |
+| B3 flood | [`rooms.cpp:88`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L88) `flood` · [`rooms.cpp:98`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L98) `leak` · [`rooms.cpp:145`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L145) `min_area` |
+| B4 the room | [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `outline box` · [`rooms.cpp:115`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L115) `touches` · [`rooms.cpp:164`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L164) `ids by corner` |
+| B5 objects join a room | [`model.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L97) `room_id` |
 
 ## What the tests check
 

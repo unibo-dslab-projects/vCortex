@@ -21,14 +21,7 @@ constexpr double kPairMin = 0.05;
 constexpr double kPairMax = 0.35;
 constexpr double kEps = 1e-9;
 
-/// A stretch of wall before joining: centerline, thickness and extent along it, metres.
-struct Piece {
-    Axis axis = Axis::X;
-    double center = 0.0, thickness = 0.0;
-    double from = 0.0, to = 0.0;
-};
-
-double piece_length(const Piece& piece) { return piece.to - piece.from; }
+double piece_length(const WallBox& piece) { return piece.to - piece.from; }
 
 /// Index of the side in sides that is the other face of the wall behind side, or sides.size():
 /// a side of the same axis facing back, kPairMin to kPairMax behind side's face, overlapping it.
@@ -56,14 +49,14 @@ std::size_t find_other_face(const OutlineSide& side, const std::vector<OutlineSi
 
 /// One piece per wall: two faces of one wall between two rooms make one piece as thick as their
 /// distance; a side alone makes a piece wall_thickness thick, half of it behind the face.
-std::vector<Piece> make_pieces(const std::vector<OutlineSide>& sides, double wall_thickness) {
-    std::vector<Piece> pieces;
+std::vector<WallBox> make_pieces(const std::vector<OutlineSide>& sides, double wall_thickness) {
+    std::vector<WallBox> pieces;
     std::vector<bool> is_paired(sides.size(), false);
     for (std::size_t i = 0; i < sides.size(); ++i) {
         if (is_paired[i]) continue;
         is_paired[i] = true;
         const OutlineSide& side = sides[i];
-        Piece piece;
+        WallBox piece;
         piece.axis = side.direction.axis;
         const std::size_t other_face = find_other_face(side, sides, is_paired);
         if (other_face < sides.size()) {
@@ -88,19 +81,19 @@ std::vector<Piece> make_pieces(const std::vector<OutlineSide>& sides, double wal
 /// its axis, and its center within collinear_tolerance of the longest's, joins it.
 /// The longest leads because it was seen over the most metres: a short stray piece never
 /// decides where a line is, and a chain of pieces each near the next never grows past it.
-std::vector<std::vector<Piece>> group_into_lines(std::vector<Piece> pieces,
-                                                 double collinear_tolerance) {
-    std::stable_sort(pieces.begin(), pieces.end(), [](const Piece& a, const Piece& b) {
+std::vector<std::vector<WallBox>> group_into_lines(std::vector<WallBox> pieces,
+                                                   double collinear_tolerance) {
+    std::stable_sort(pieces.begin(), pieces.end(), [](const WallBox& a, const WallBox& b) {
         return piece_length(a) > piece_length(b);
     });
-    std::vector<std::vector<Piece>> lines;
+    std::vector<std::vector<WallBox>> lines;
     std::vector<bool> is_grouped(pieces.size(), false);
     for (std::size_t i = 0; i < pieces.size(); ++i) {
         if (is_grouped[i]) continue;
-        const Piece& longest = pieces[i];
-        std::vector<Piece> line;
+        const WallBox& longest = pieces[i];
+        std::vector<WallBox> line;
         for (std::size_t j = i; j < pieces.size(); ++j) {
-            const Piece& piece = pieces[j];
+            const WallBox& piece = pieces[j];
             if (is_grouped[j] || piece.axis != longest.axis ||
                 std::abs(piece.center - longest.center) > collinear_tolerance + kEps) {
                 continue;
@@ -115,12 +108,12 @@ std::vector<std::vector<Piece>> group_into_lines(std::vector<Piece> pieces,
 
 /// Joins the pieces of each line across gaps up to min_gap into one wall; center and thickness
 /// become the means weighted by length.
-std::vector<Piece> join_collinear(std::vector<Piece> pieces, const WallParams& p) {
-    std::vector<Piece> out;
-    for (std::vector<Piece>& line : group_into_lines(std::move(pieces), p.collinear_tolerance)) {
+std::vector<WallBox> join_collinear(std::vector<WallBox> pieces, const WallParams& p) {
+    std::vector<WallBox> out;
+    for (std::vector<WallBox>& line : group_into_lines(std::move(pieces), p.collinear_tolerance)) {
         std::sort(line.begin(), line.end(),
-                  [](const Piece& a, const Piece& b) { return a.from < b.from; });
-        Piece cur = line.front();
+                  [](const WallBox& a, const WallBox& b) { return a.from < b.from; });
+        WallBox cur = line.front();
         double weight = piece_length(cur);
         double center_sum = cur.center * weight, thick_sum = cur.thickness * weight;
         auto flush = [&] {
@@ -131,7 +124,7 @@ std::vector<Piece> join_collinear(std::vector<Piece> pieces, const WallParams& p
             out.push_back(cur);
         };
         for (std::size_t k = 1; k < line.size(); ++k) {
-            const Piece& n = line[k];
+            const WallBox& n = line[k];
             // merging the close pieces
             if (n.from - cur.to <= p.min_gap + kEps) {
                 cur.to = std::max(cur.to, n.to);
@@ -157,13 +150,13 @@ std::vector<Piece> join_collinear(std::vector<Piece> pieces, const WallParams& p
 /// within corner_gap, extending or trimming them as needed. Each end snaps only to walls on its
 /// own half of the piece, so a short piece never has both ends on one wall and no length left.
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
-void close_corners(std::vector<Piece>& walls, const WallParams& p) {
-    const std::vector<Piece> before = walls;
-    for (Piece& w : walls) {
+void close_corners(std::vector<WallBox>& walls, const WallParams& p) {
+    const std::vector<WallBox> before = walls;
+    for (WallBox& w : walls) {
         const double middle = (w.from + w.to) / 2.0;
         for (double* end : {&w.from, &w.to}) {
             double best = std::numeric_limits<double>::max();
-            for (const Piece& q : before) {
+            for (const WallBox& q : before) {
                 if (q.axis == w.axis || w.center < q.from - p.corner_gap ||
                     w.center > q.to + p.corner_gap) {
                     continue;
@@ -224,7 +217,7 @@ bool is_inside_any_outline(double x, double y,
 
 /// Distance from a point to the wall body, a box thickness wide; 0 inside it. Exact up to
 /// max_distance; past it, some value above max_distance, so a far wall skips the hypot.
-double distance_from_point_to_wall(double x, double y, const Piece& w, double max_distance) {
+double distance_from_point_to_wall(double x, double y, const WallBox& w, double max_distance) {
     const double dn =
         std::max(0.0, std::abs(normal_of(w.axis, x, y) - w.center) - w.thickness / 2.0);
     // hypot(dn, du) >= dn
@@ -243,24 +236,14 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
     for (const std::vector<OutlineSide>& outline : room_outlines) {
         sides.insert(sides.end(), outline.begin(), outline.end());
     }
-    std::vector<Piece> walls = join_collinear(make_pieces(sides, p.thickness), p);
+    WallsAndFurniture out;
+    std::vector<WallBox>& walls = out.walls;
+    walls = join_collinear(make_pieces(sides, p.thickness), p);
     close_corners(walls, p);
-    std::sort(walls.begin(), walls.end(), [](const Piece& a, const Piece& b) {
+    std::sort(walls.begin(), walls.end(), [](const WallBox& a, const WallBox& b) {
         return std::tie(a.axis, a.center, a.from) < std::tie(b.axis, b.center, b.from);
     });
-
-    WallsAndFurniture out;
-    for (std::size_t i = 0; i < walls.size(); ++i) {
-        const Piece& w = walls[i];
-        Wall wall;
-        wall.id = "wall-" + std::to_string(i + 1);
-        wall.start = w.axis == Axis::X ? Eigen::Vector2d{w.center, w.from}
-                                       : Eigen::Vector2d{w.from, w.center};
-        wall.end =
-            w.axis == Axis::X ? Eigen::Vector2d{w.center, w.to} : Eigen::Vector2d{w.to, w.center};
-        wall.thickness = w.thickness;
-        out.walls.push_back(wall);
-    }
+    for (std::size_t i = 0; i < walls.size(); ++i) walls[i].id = "wall-" + std::to_string(i + 1);
 
     // band points near a wall body count for that wall; the rest inside a room are furniture
     for (const LidarPoint& pt : aligned) {
@@ -277,7 +260,7 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
             }
         }
         if (nearest < walls.size()) {
-            ++out.walls[nearest].num_points;
+            ++walls[nearest].num_points;
         } else if (is_inside_any_outline(pt.position.x(), pt.position.y(), room_outlines,
                                          p.object_clearance)) {
             out.furniture_points.push_back(pt);

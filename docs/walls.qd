@@ -221,7 +221,7 @@ All sides of all rooms go in together.
 
 ### B1. Pair the two faces of a wall
 
-**Code:** [`walls.cpp:35`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L35) `find_other_face` · [`walls.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L58) `make_pieces` · [`walls.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L17) `kPairMin` · [`walls.cpp:18`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L18) `kPairMax`
+**Code:** [`walls.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L29) `find_other_face` · [`walls.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L52) `make_pieces` · [`walls.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L20) `kPairMin` · [`walls.cpp:21`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L21) `kPairMax`
 
 A wall between two rooms is a side in **each** outline, facing back to back. Two sides make **one
 wall** when they:
@@ -240,7 +240,7 @@ Distance 0.12, so one wall: centre **1.76**, thickness **0.12**. The same face s
 
 ### B2. Join pieces on one line
 
-**Code:** [`walls.cpp:89`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L89) `join_collinear`
+**Code:** [`walls.cpp:111`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L111) `join_collinear`
 
 Pieces on one line (same axis, same side of the room, centre lines within
 `collinear_tolerance` = 10 cm) are joined across gaps up to `min_gap` = 30 cm. The centre line and
@@ -255,21 +255,26 @@ of 0.9 m they stay two walls. (Made-up numbers.)
 
 ### B3. Snap the corners
 
-**Code:** [`walls.cpp:143`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L143) `close_corners`
+**Code:** [`walls.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L153) `close_corners`
 
 Each end of a wall moves to the **centre line** of a perpendicular wall, if that one is within
 `corner_gap` = 50 cm. So the walls of a room meet exactly.
 
 ### B4. Sort and name
 
-**Code:** [`walls.cpp:211`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L211) `sort` · [`walls.cpp:218`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L218) `id`
+**Code:** [`walls.cpp:243`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L243) `sort` · [`walls.cpp:246`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L246) `id`
 
 Walls are sorted by axis (walls of constant x come first), then by centre line, then by start. They
 are numbered `wall-1`, `wall-2`, … in that order.
 
+In stage B, and in the [final rooms](rooms.qd), a wall is a `WallBox`: its axis, centre line,
+thickness, and where it starts and ends. That only works in the squared map, where every wall runs
+along x or y. At the very end `model.cpp` turns each one back to the map's own angle, as a `Wall` with
+a start and an end point.
+
 ### B5. Count the dots, and keep the furniture
 
-**Code:** [`walls.cpp:227`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L227) `dot loop` · [`walls.cpp:191`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L191) `distance_from_point_to_wall` · [`walls.cpp:178`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L178) `is_inside_any_outline`
+**Code:** [`walls.cpp:249`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L249) `dot loop` · [`walls.cpp:220`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L220) `distance_from_point_to_wall` · [`walls.cpp:202`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L202) `is_inside_any_outline`
 
 Each dot in the band (from `candidates.band_lo` = 30 cm to the wall height minus 10 cm) is sorted:
 
@@ -325,11 +330,11 @@ Every link goes to the line in the repository.
 | A5 sides | [`outline.cpp:273`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L273) `find_outline_sides` · [`outline.cpp:154`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L154) `split_into_segments` · [`outline.cpp:230`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L230) `drop_short_segments` · [`outline.cpp:172`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L172) `merge_close_segments` · [`outline.cpp:191`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L191) `bridge_dents` |
 | A6 corners | [`outline.cpp:292`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L292) `join_outline_corners` · [`outline.cpp:252`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L252) `find_corner` |
 | A all | [`outline.cpp:318`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L318) `find_room_outlines` · [`outline.cpp:303`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L303) `find_room_outline` |
-| B1 pair faces | [`walls.cpp:35`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L35) `find_other_face` · [`walls.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L58) `make_pieces` · [`walls.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L17) `kPairMin` · [`walls.cpp:18`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L18) `kPairMax` |
-| B2 join on a line | [`walls.cpp:89`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L89) `join_collinear` |
-| B3 snap corners | [`walls.cpp:143`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L143) `close_corners` |
-| B4 sort and name | [`walls.cpp:211`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L211) `sort` · [`walls.cpp:218`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L218) `id` |
-| B5 count dots | [`walls.cpp:227`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L227) `dot loop` · [`walls.cpp:191`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L191) `distance_from_point_to_wall` · [`walls.cpp:178`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L178) `is_inside_any_outline` |
+| B1 pair faces | [`walls.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L29) `find_other_face` · [`walls.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L52) `make_pieces` · [`walls.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L20) `kPairMin` · [`walls.cpp:21`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L21) `kPairMax` |
+| B2 join on a line | [`walls.cpp:111`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L111) `join_collinear` |
+| B3 snap corners | [`walls.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L153) `close_corners` |
+| B4 sort and name | [`walls.cpp:243`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L243) `sort` · [`walls.cpp:246`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L246) `id` |
+| B5 count dots | [`walls.cpp:249`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L249) `dot loop` · [`walls.cpp:220`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L220) `distance_from_point_to_wall` · [`walls.cpp:202`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L202) `is_inside_any_outline` |
 
 ## What the tests check
 

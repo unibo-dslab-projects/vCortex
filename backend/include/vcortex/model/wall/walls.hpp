@@ -1,18 +1,30 @@
 #pragma once
 
+#include <cstddef>
+#include <string>
 #include <vector>
 
-#include "vcortex/entities/building.hpp"
 #include "vcortex/entities/lidar_point.hpp"
 #include "vcortex/model/floor/floor.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 #include "vcortex/model/settings.hpp"
 #include "vcortex/model/wall/outline.hpp"
 
 namespace vcortex {
 
+/// A wall as the box it fills on the floor: parallel to x or y, so only valid in the aligned
+/// frame; metres.
+struct WallBox {
+    std::string id;
+    Axis axis = Axis::X;                   // the wall's normal: X for a wall of constant x
+    double center = 0.0, thickness = 0.0;  // centerline, and full width around it
+    double from = 0.0, to = 0.0;           // extent along the wall, from <= to
+    std::size_t num_points = 0;
+};
+
 /// What find_walls returns: the walls, and the band points that belong to no wall.
 struct WallsAndFurniture {
-    std::vector<Wall> walls;                   // ids "wall-1", "wall-2", ... in sorted order
+    std::vector<WallBox> walls;                // ids "wall-1", "wall-2", ... in sorted order
     std::vector<LidarPoint> furniture_points;  // inside a room outline, far from every wall
 };
 

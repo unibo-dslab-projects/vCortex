@@ -38,8 +38,11 @@ inline Eigen::Vector2i coordinates_of(const GridShape& grid, std::size_t index) 
     const int cell = static_cast<int>(index);
     return {cell % grid.width, cell / grid.width};
 }
-/// Takes a point and populate the ix/iy cell coordinates, returning if the point is within the grid
-bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy);
+/// Column x and row y of the cell under position (x, y), in metres. The cell may lie outside the
+/// grid: check it with is_in_grid, or move it in with clamp_to_grid, before reading it.
+Eigen::Vector2i cell_from_position(const GridShape& grid, double x, double y);
+/// The cell itself when inside the grid, else the nearest one on its edge.
+Eigen::Vector2i clamp_to_grid(const GridShape& grid, const Eigen::Vector2i& cell);
 /// Returns the coordinates covered by a disk of the given radius, centered at the origin
 std::vector<Eigen::Vector2i> disk(double radius_cells);
 /// Returns the coordinates of a square of side 2 radius_cells + 1, centered at the origin
@@ -80,8 +83,6 @@ std::vector<Cell> shrink(const std::vector<Cell>& marked_cells, const GridShape&
 /// Close holes in the grid by a growing and shrinking process
 std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_cells,
                                        const GridShape& grid);
-/// Cast a single coordinate to an index of the grid
-int cell_index(double v, double origin, double cell, int size);
 /// Returns the number of cells in a given length
 int num_cells_in_len(double length, double cell);
 /// Up to 4 cell indices; begin() to end() covers the ones found. A fixed array, not a vector:

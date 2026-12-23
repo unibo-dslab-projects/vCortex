@@ -30,10 +30,11 @@ ClassifiedCells classify_cells(const std::vector<LidarPoint>& aligned, const Pla
     cells.floor_hit.assign(cell_count, 0);
     cells.tall.assign(cell_count, 0);
     for (const LidarPoint& point : aligned) {
-        int cell_x = 0, cell_y = 0;
-        if (!cell_of(grid, point.position.x(), point.position.y(), cell_x, cell_y)) continue;
+        const Eigen::Vector2i point_cell =
+            cell_from_position(grid, point.position.x(), point.position.y());
+        if (!is_in_grid(grid, point_cell.x(), point_cell.y())) continue;
         const double height = height_above(floor, point);
-        const std::size_t cell = at(grid, cell_x, cell_y);
+        const std::size_t cell = at(grid, point_cell.x(), point_cell.y());
         if (height >= params.low_lo && height < params.low_hi &&
             low_point_counts[cell] < std::numeric_limits<std::uint16_t>::max()) {
             ++low_point_counts[cell];
@@ -89,11 +90,12 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
     std::vector<std::uint32_t> label_of_cell(allowed.size(), 0);
     std::uint32_t next_label = 1;
     for (const Pose& pose : trajectory) {
-        int cell_x = 0, cell_y = 0;
-        if (!cell_of(grid, pose.position.x(), pose.position.y(), cell_x, cell_y)) continue;
-        const std::size_t cell = at(grid, cell_x, cell_y);
+        const Eigen::Vector2i pose_cell =
+            cell_from_position(grid, pose.position.x(), pose.position.y());
+        if (!is_in_grid(grid, pose_cell.x(), pose_cell.y())) continue;
+        const std::size_t cell = at(grid, pose_cell.x(), pose_cell.y());
         if (!allowed[cell] || label_of_cell[cell] != 0) continue;
-        if (!disk_fits({cell_x, cell_y}, disk_offsets, obstacles, grid)) continue;
+        if (!disk_fits(pose_cell, disk_offsets, obstacles, grid)) continue;
         label_of_cell[cell] = next_label++;
         std::queue<std::size_t> cells_to_visit;
         cells_to_visit.push(cell);

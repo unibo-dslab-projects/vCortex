@@ -155,15 +155,14 @@ std::vector<Room> find_rooms(const std::vector<Wall>& walls, const Grid& grid,
     std::vector<Room> out;
     int k = 0;
     for (const Pose& pose : aligned_traj) {
-        const int ix =
-            static_cast<int>(std::floor((pose.position.x() - grid.origin.x()) / grid.cell));
-        const int iy =
-            static_cast<int>(std::floor((pose.position.y() - grid.origin.y()) / grid.cell));
+        const Eigen::Vector2i pose_cell =
+            cell_from_position(grid, pose.position.x(), pose.position.y());
         // a pose close to a wall can fall on its drawn cells; later poses cover the room
-        if (!is_in_grid(grid, ix, iy) || m.at(ix, iy) != 0) {
+        if (!is_in_grid(grid, pose_cell.x(), pose_cell.y()) ||
+            m.at(pose_cell.x(), pose_cell.y()) != 0) {
             continue;
         }
-        const Fill f = flood(m, ix, iy, ++k);
+        const Fill f = flood(m, pose_cell.x(), pose_cell.y(), ++k);
         if (static_cast<double>(f.cells) * grid.cell * grid.cell < p.min_area) continue;
 
         // TODO: rectilinear outline that follows the cells; the box overstates l-shaped rooms

@@ -52,9 +52,10 @@ Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, doub
     std::vector<std::uint32_t> n(cells, 0);  // column saturates, the mean must not
 
     for (const Eigen::Vector2d& v : band) {
-        const int ix = cell_index(v.x(), grid.origin.x(), cell, grid.width);
-        const int iy = cell_index(v.y(), grid.origin.y(), cell, grid.height);
-        const std::size_t i = at(grid, ix, iy);
+        // clamped: rounding can put a point on the edge one cell outside
+        const Eigen::Vector2i point_cell =
+            clamp_to_grid(grid, cell_from_position(grid, v.x(), v.y()));
+        const std::size_t i = at(grid, point_cell.x(), point_cell.y());
         std::uint16_t& count = grid.column[i];
         // saturate: a wrap to 0 would erase the densest cell
         if (count < std::numeric_limits<std::uint16_t>::max()) {

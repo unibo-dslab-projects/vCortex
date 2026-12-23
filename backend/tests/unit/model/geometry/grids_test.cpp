@@ -34,22 +34,20 @@ TEST_CASE("cells are found row by row, and only inside the grid") {
     CHECK(at(grid, 3, 2) == 23);
 }
 
-TEST_CASE("a point falls in the cell that holds it, and outside the grid it says so") {
+TEST_CASE("a position gives the cell that holds it, also outside the grid") {
     const GridShape grid = small_grid();
-    int column = 0, row = 0;
 
-    CHECK(cell_of(grid, 0.2, -0.9, column, row));
-    CHECK(column == 2);
-    CHECK(row == 0);
+    CHECK(cell_from_position(grid, 0.2, -0.9) == Eigen::Vector2i(2, 0));
     // left of the origin floors to -1, not 0
-    CHECK_FALSE(cell_of(grid, -1.2, 0.0, column, row));
-    CHECK(column == -1);
+    CHECK(cell_from_position(grid, -1.2, 0.0) == Eigen::Vector2i(-1, 2));
 }
 
-TEST_CASE("cell_index clamps a coordinate just past either end into the grid") {
-    CHECK(cell_index(0.7, 0.0, 0.5, 4) == 1);
-    CHECK(cell_index(2.0, 0.0, 0.5, 4) == 3);
-    CHECK(cell_index(-0.1, 0.0, 0.5, 4) == 0);
+TEST_CASE("a cell past either end is clamped to the edge, and one inside stays") {
+    const GridShape grid = small_grid();
+
+    CHECK(clamp_to_grid(grid, {3, 2}) == Eigen::Vector2i(3, 2));
+    CHECK(clamp_to_grid(grid, {10, 5}) == Eigen::Vector2i(9, 4));
+    CHECK(clamp_to_grid(grid, {-1, -1}) == Eigen::Vector2i(0, 0));
 }
 
 TEST_CASE("a length counts its nearest whole number of cells, never less than one") {

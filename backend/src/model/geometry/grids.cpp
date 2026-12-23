@@ -9,10 +9,13 @@ namespace {
 constexpr double kSlack = 1e-9;
 }  // namespace
 
-bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy) {
-    ix = static_cast<int>(std::floor((x - g.origin.x()) / g.cell));
-    iy = static_cast<int>(std::floor((y - g.origin.y()) / g.cell));
-    return is_in_grid(g, ix, iy);
+Eigen::Vector2i cell_from_position(const GridShape& grid, double x, double y) {
+    return {static_cast<int>(std::floor((x - grid.origin.x()) / grid.cell)),
+            static_cast<int>(std::floor((y - grid.origin.y()) / grid.cell))};
+}
+
+Eigen::Vector2i clamp_to_grid(const GridShape& grid, const Eigen::Vector2i& cell) {
+    return {std::clamp(cell.x(), 0, grid.width - 1), std::clamp(cell.y(), 0, grid.height - 1)};
 }
 
 std::vector<Eigen::Vector2i> disk(double radius_cells) {
@@ -41,11 +44,6 @@ std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_
                                        const GridShape& grid) {
     const std::vector<Eigen::Vector2i> one_cell_disk = disk(1.0);
     return shrink(grow(marked_cells, grid, one_cell_disk), grid, one_cell_disk);
-}
-
-int cell_index(double v, double origin, double cell, int size) {
-    // clamp: float rounding can put the max point one cell past the end
-    return std::clamp(static_cast<int>(std::floor((v - origin) / cell)), 0, size - 1);
 }
 
 int num_cells_in_len(double length, double cell) {

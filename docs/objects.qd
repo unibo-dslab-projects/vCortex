@@ -57,7 +57,7 @@ the walls. It is turned back to the map's own angle at the end.
 
 ## O1. The grid
 
-**Code:** [`grid.cpp:16`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L16) `build_object_grid`
+**Code:** [`grid.cpp:15`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L15) `build_object_grid`
 
 - A top view, 5 cm cells, over the furniture dots, plus a **margin** of 3 cells (15 cm) on every
   side. The margin is the widest radius (2) plus one empty cell, so the steps below never run off
@@ -69,7 +69,7 @@ the walls. It is turned back to the map's own angle at the end.
 
 ## O2. Closing: fill the gaps inside an object
 
-**Code:** [`grids.hpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L50) `grow` · [`grids.hpp:76`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L76) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing`
+**Code:** [`grids.hpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L53) `grow` · [`grids.hpp:79`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L79) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing`
 
 **Grow** by `close_radius`, then **shrink** by the same. Gaps inside a thing, left by a glass top
 or a missed return, get filled. The outside edge stays where it was.
@@ -215,8 +215,8 @@ Every link goes to the line in the repository.
 
 | Step | Code |
 |---|---|
-| O1 grid | [`grid.cpp:16`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L16) `build_object_grid` |
-| O2 closing | [`grids.hpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L50) `grow` · [`grids.hpp:76`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L76) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing` |
+| O1 grid | [`grid.cpp:15`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L15) `build_object_grid` |
+| O2 closing | [`grids.hpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L53) `grow` · [`grids.hpp:79`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L79) `shrink` · [`objects.cpp:41`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L41) `closing` |
 | O3 opening | [`objects.cpp:43`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L43) `opening` |
 | O4 label | [`labels.cpp:14`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L14) `label_objects` |
 | O5 give back | [`labels.cpp:32`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L32) `assign_non_labelled_objects` |

@@ -48,12 +48,12 @@ ClassifiedCells classify_cells(const std::vector<LidarPoint>& aligned, const Pla
     return cells;
 }
 
-/// True when a disk centred on (x, y) covers no obstacle cell; cells past the grid edge are no
+/// True when a disk centred on centre covers no obstacle cell; cells past the grid edge are no
 /// obstacle.
-bool disk_fits(int x, int y, const std::vector<Eigen::Vector2i>& disk_offsets,
+bool disk_fits(const Eigen::Vector2i& centre, const std::vector<Eigen::Vector2i>& disk_offsets,
                const std::vector<std::uint32_t>& obstacles, const Grid& grid) {
     for (const Eigen::Vector2i& offset : disk_offsets) {
-        const int covered_x = x + offset.x(), covered_y = y + offset.y();
+        const int covered_x = centre.x() + offset.x(), covered_y = centre.y() + offset.y();
         if (is_in_grid(grid, covered_x, covered_y) && obstacles[at(grid, covered_x, covered_y)]) {
             return false;
         }
@@ -64,26 +64,17 @@ bool disk_fits(int x, int y, const std::vector<Eigen::Vector2i>& disk_offsets,
 /// Breadth-first search: copies each queued cell's label onto its four neighbours that are
 /// allowed, still unlabelled, and where the disk fits clear of the obstacles. Four neighbours,
 /// so two areas touching only at a corner stay apart. Any non-zero cell of allowed is allowed.
-void spread_labels(std::queue<std::pair<int, int>> cells_to_visit,
+void spread_labels(std::queue<std::size_t> cells_to_visit,
                    std::vector<std::uint32_t>& label_of_cell,
                    const std::vector<Eigen::Vector2i>& disk_offsets,
                    const std::vector<std::uint32_t>& obstacles,
                    const std::vector<std::uint32_t>& allowed, const Grid& grid) {
-    const Eigen::Vector2i directions[4] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-    while (!cells_to_visit.empty()) {
-        const auto [cell_x, cell_y] = cells_to_visit.front();
-        cells_to_visit.pop();
-        const std::uint32_t label = label_of_cell[at(grid, cell_x, cell_y)];
-        for (const Eigen::Vector2i& direction : directions) {
-            const int neighbour_x = cell_x + direction.x(), neighbour_y = cell_y + direction.y();
-            if (!is_in_grid(grid, neighbour_x, neighbour_y)) continue;
-            const std::size_t neighbour = at(grid, neighbour_x, neighbour_y);
-            if (!allowed[neighbour] || label_of_cell[neighbour] != 0) continue;
-            if (!disk_fits(neighbour_x, neighbour_y, disk_offsets, obstacles, grid)) continue;
-            label_of_cell[neighbour] = label;
-            cells_to_visit.push({neighbour_x, neighbour_y});
-        }
-    }
+    spread(grid, std::move(cells_to_visit), [&](std::size_t from, std::size_t to) {
+        if (!allowed[to] || label_of_cell[to] != 0) return false;
+        if (!disk_fits(coordinates_of(grid, to), disk_offsets, obstacles, grid)) return false;
+        label_of_cell[to] = label_of_cell[from];
+        return true;
+    });
 }
 
 /// Numbers the areas reached from the poses, from 1; 0 = not reached. A pose on an allowed cell
@@ -102,11 +93,12 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
         if (!cell_of(grid, pose.position.x(), pose.position.y(), cell_x, cell_y)) continue;
         const std::size_t cell = at(grid, cell_x, cell_y);
         if (!allowed[cell] || label_of_cell[cell] != 0) continue;
-        if (!disk_fits(cell_x, cell_y, disk_offsets, obstacles, grid)) continue;
+        if (!disk_fits({cell_x, cell_y}, disk_offsets, obstacles, grid)) continue;
         label_of_cell[cell] = next_label++;
-        std::queue<std::pair<int, int>> cells_to_visit;
-        cells_to_visit.push({cell_x, cell_y});
-        spread_labels(cells_to_visit, label_of_cell, disk_offsets, obstacles, allowed, grid);
+        std::queue<std::size_t> cells_to_visit;
+        cells_to_visit.push(cell);
+        spread_labels(std::move(cells_to_visit), label_of_cell, disk_offsets, obstacles, allowed,
+                      grid);
     }
     return label_of_cell;
 }
@@ -116,13 +108,11 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
 void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell,
                          const std::vector<std::uint32_t>& floor_areas,
                          const std::vector<std::uint32_t>& blocked, const Grid& grid) {
-    std::queue<std::pair<int, int>> room_cells;
-    for (int y = 0; y < grid.height; ++y) {
-        for (int x = 0; x < grid.width; ++x) {
-            if (room_of_cell[at(grid, x, y)]) room_cells.push({x, y});
-        }
+    std::queue<std::size_t> room_cells;
+    for (std::size_t cell = 0; cell < room_of_cell.size(); ++cell) {
+        if (room_of_cell[cell]) room_cells.push(cell);
     }
-    spread_labels(room_cells, room_of_cell, disk(0.0), blocked, floor_areas, grid);
+    spread_labels(std::move(room_cells), room_of_cell, disk(0.0), blocked, floor_areas, grid);
 }
 
 /// Gives a new room number to each reached floor area that no room grew into: an area too

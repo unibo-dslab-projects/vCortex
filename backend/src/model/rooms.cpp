@@ -6,6 +6,7 @@
 #include <queue>
 #include <string>
 #include <tuple>
+#include <utility>
 
 #include <Eigen/Geometry>
 
@@ -104,24 +105,25 @@ struct Fill {
 Fill flood(Mask& m, int sx, int sy, int k) {
     const Grid& g = m.grid;
     Fill f;
-    std::queue<std::pair<int, int>> todo;
     // labelled when queued, not when taken out, so no cell is queued twice
-    m.at(sx, sy) = k;
-    todo.push({sx, sy});
-    while (!todo.empty()) {
-        const auto [ix, iy] = todo.front();
-        todo.pop();
+    const auto add_cell = [&](std::size_t index) {
+        m.label[index] = k;
         ++f.cells;
-        f.cell_box.extend(Eigen::Vector2i(ix, iy));
-        if (ix == 0 || iy == 0 || ix == g.width - 1 || iy == g.height - 1) f.leaked = true;
-        const int step[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (const auto& s : step) {
-            const int nx = ix + s[0], ny = iy + s[1];
-            if (!is_in_grid(g, nx, ny) || m.at(nx, ny) != 0) continue;
-            m.at(nx, ny) = k;
-            todo.push({nx, ny});
+        const Eigen::Vector2i cell = coordinates_of(g, index);
+        f.cell_box.extend(cell);
+        if (cell.x() == 0 || cell.y() == 0 || cell.x() == g.width - 1 || cell.y() == g.height - 1) {
+            f.leaked = true;
         }
-    }
+    };
+    const std::size_t start = at(g, sx, sy);
+    add_cell(start);
+    std::queue<std::size_t> to_visit;
+    to_visit.push(start);
+    spread(g, std::move(to_visit), [&](std::size_t, std::size_t to) {
+        if (m.label[to] != 0) return false;
+        add_cell(to);
+        return true;
+    });
     return f;
 }
 

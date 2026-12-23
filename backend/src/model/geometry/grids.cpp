@@ -53,13 +53,12 @@ int num_cells_in_len(double length, double cell) {
 }
 
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index) {
-    const int row = static_cast<int>(index) / grid.width;
-    const int column = static_cast<int>(index) % grid.width;
+    const Eigen::Vector2i cell = coordinates_of(grid, index);
     NeighbourIndices neighbours;
     const int steps[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     for (const auto& step : steps) {
-        const int neighbour_row = row + step[0];
-        const int neighbour_column = column + step[1];
+        const int neighbour_row = cell.y() + step[0];
+        const int neighbour_column = cell.x() + step[1];
         if (!is_in_grid(grid, neighbour_column, neighbour_row)) continue;
         neighbours.indices[neighbours.count++] = at(grid, neighbour_column, neighbour_row);
     }

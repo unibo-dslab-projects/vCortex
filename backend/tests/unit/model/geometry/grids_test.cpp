@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdint>
+#include <queue>
 #include <vector>
 
 #include <Eigen/Core>
@@ -87,6 +88,34 @@ TEST_CASE("closing fills a one-cell hole and does not grow the outer edge") {
     CHECK(closed[at(grid, 2, 2)] == 1);
     CHECK(closed[at(grid, 1, 3)] == 0);
     CHECK(closed[at(grid, 1, 1)] == 0);
+}
+
+TEST_CASE("labels spread around blocked cells, and a tie goes to the label queued first") {
+    GridShape grid;
+    grid.width = 4;
+    grid.height = 3;
+    // 9 is blocked; the 3 cells on the diagonal between 1 and 2 are 2 steps from both
+    std::vector<int> labels = {
+        1, 0, 0, 9,  //
+        0, 0, 0, 9,  //
+        0, 0, 2, 0,  //
+    };
+    const std::vector<int> spread_labels = {
+        1, 1, 1, 9,  //
+        1, 1, 2, 9,  //
+        1, 2, 2, 2,  //
+    };
+    std::queue<std::size_t> to_visit;
+    to_visit.push(at(grid, 0, 0));
+    to_visit.push(at(grid, 2, 2));
+
+    spread(grid, to_visit, [&](std::size_t from, std::size_t to) {
+        if (labels[to] != 0) return false;
+        labels[to] = labels[from];
+        return true;
+    });
+
+    CHECK(labels == spread_labels);
 }
 
 }  // namespace vcortex

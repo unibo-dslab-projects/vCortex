@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <queue>
 #include <vector>
 
 #include <Eigen/Core>
@@ -31,6 +32,11 @@ inline bool is_in_grid(const GridShape& grid, int x, int y) {
 inline std::size_t at(const GridShape& grid, int x, int y) {
     return static_cast<std::size_t>(y) * static_cast<std::size_t>(grid.width) +
            static_cast<std::size_t>(x);
+}
+/// Column x and row y of the cell at index: at undone.
+inline Eigen::Vector2i coordinates_of(const GridShape& grid, std::size_t index) {
+    const int cell = static_cast<int>(index);
+    return {cell % grid.width, cell / grid.width};
 }
 /// Takes a point and populate the ix/iy cell coordinates, returning if the point is within the grid
 bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy);
@@ -90,5 +96,19 @@ struct NeighbourIndices {
 /// Indices of the cells above, below, right and left of the cell at index, in that order;
 /// cells past the grid edge are left out.
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index);
+/// Breadth-first search from the queued cells, which the caller has already marked, over their
+/// 4 neighbours. mark_if_reachable(from, to) returns whether the search may enter cell to, and
+/// must mark it when it does: a cell left unmarked is queued again without end.
+template <typename MarkIfReachable>
+void spread(const GridShape& grid, std::queue<std::size_t> to_visit,
+            MarkIfReachable mark_if_reachable) {
+    while (!to_visit.empty()) {
+        const std::size_t cell = to_visit.front();
+        to_visit.pop();
+        for (const std::size_t neighbour : get_neighbour_indices(grid, cell)) {
+            if (mark_if_reachable(cell, neighbour)) to_visit.push(neighbour);
+        }
+    }
+}
 
 }  // namespace vcortex

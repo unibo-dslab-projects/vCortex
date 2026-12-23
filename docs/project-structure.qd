@@ -10,11 +10,12 @@ vCortex/
 │   ├── config/         start values for the model
 │   ├── include/vcortex/ what each part offers (headers)
 │   ├── src/            how each part does it (same folders as include/)
-│   ├── schema/         the shape of the twin file
+│   ├── schema/         the shape of the twin file and of the API answers
 │   └── tests/          unit tests per step, integration tests on drawn scenes
 ├── frontend/           the web page with the two views
-│   ├── public/         the logo
-│   └── src/            the page itself
+│   ├── public/         the logo, and a script that removes an old service worker
+│   ├── src/            the page itself
+│   └── tests/          unit tests
 ├── docs/               this documentation
 ├── data/               saved maps for offline mode (kept out of git)
 ├── .github/workflows/  automatic jobs on GitHub
@@ -29,7 +30,7 @@ vCortex/
 | `frontend/` | The web page: raw dots on the left, the twin on the right. Written in Vue 3 and TypeScript, drawn in 3D with TresJS (a Vue wrapper around three.js). |
 | `docs/` | This documentation, written in Quarkdown. |
 | `data/` | Saved maps to open without a robot. Only the empty folder is in git. |
-| `.github/workflows/` | The job that builds this documentation and publishes it on GitHub Pages. |
+| `.github/workflows/` | Three workflows: `tests` and `lint` check the code, `docs` builds this documentation and publishes it on GitHub Pages. |
 | `compose.yaml` | Runs both programs in containers with one command (see [Usage](usage.qd)). |
 | `.env.example` | A template for local secrets, such as the token a robot must show to send its map. |
 
@@ -57,11 +58,11 @@ Every layer is a folder under `include/vcortex/` (what it offers) and the same f
 | Folder | Layer | What it holds |
 |---|---|---|
 | `entities/` | Entities | The parts of the [domain](domain.qd) as plain data: building, level, wall, room, object; a lidar point; the map and path received so far. |
-| `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells, distances to a wall. |
+| `model/geometry/` | Helpers | Small math shared by the model: bounding boxes, grid cells and flood fill, positions across and along a wall, whether a point is inside a polygon. |
 | `model/` | Model | The core: everything that turns dots into a twin. See below. |
 | `io/formats/` | Output | One file per output format: twin JSON, DXF floor plan, PLY cloud. |
-| `io/web/` | Web | The web server, and the byte budget of each point cloud viewer (`viewer_budget`). |
-| `io/web/messages/` | Messages | The byte layout of what a robot sends in, and of the dots sent to the browser. |
+| `io/web/` | Web | The web server, the JSON answers of the API (`answers`), and the byte budget of each point cloud viewer (`viewer_budget`). |
+| `io/web/messages/` | Messages | The byte layout of what a robot sends in, and of the dots sent to the browser. Also the check that a browser request comes from our own page (`origin`). |
 | `io/files/` | Files | Reading settings and saved maps. |
 | `app/` | App | What the app keeps and decides, with no network, files or threads: the map store, who may send the map (`source`), the settings in use, and the current source (`state`). |
 | `io/` | Outside world | The thread that reruns the model every few seconds. |
@@ -91,9 +92,9 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 | Path | What it holds |
 |---|---|
 | `config/model.json` | The start values of the model: wall height, grid size, distances. You can change them while it runs. |
-| `schema/twin.schema.json` | The exact shape of the twin JSON file. The frontend builds its types from it. |
-| `tests/` | `unit/` checks one model step at a time: free floor, wall outlines, walls, object boxes. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
-| `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (entities to protocol), `vcortex_io` (the outside world) and `vcortex`. |
+| `schema/` | The exact shape of the twin JSON file and of the answers of `/api/formats`, `/api/settings` and `/api/status`. The frontend builds its types from them. |
+| `tests/` | `unit/` mirrors the folders of `src/`. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
+| `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (everything that needs no web server, file or thread), `vcortex_io` (the outside world) and `vcortex`. |
 | `Dockerfile` | Builds the backend image: one program, no shell, run as a normal user. |
 
 For what each domain type is in the code, see [Domain in code](domain-in-code.qd).
@@ -107,6 +108,7 @@ For what each domain type is in the code, see [Domain in code](domain-in-code.qd
 | `src/components/renderers/` | The 3D scene of the twin. |
 | `src/scene/` | Building the 3D shapes: dots, walls, boxes, camera. |
 | `src/services/` | Talking to the backend: the settings API and the two live connections (raw dots and twin). |
-| `src/types/` | The twin types, generated from the backend's schema. |
+| `src/types/` | The types of the twin and of the API answers, generated from the backend's schemas. |
+| `tests/` | Unit tests of the point cloud, and the saved backend answers checked against the schemas. |
 | `Caddyfile` | The small web server in the container: it serves the page and passes `/api` and `/ws` on to the backend. |
 | `Dockerfile` | Builds the frontend image. |

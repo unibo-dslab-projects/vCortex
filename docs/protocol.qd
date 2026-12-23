@@ -33,9 +33,9 @@ The backend checks it before a WebSocket opens:
 So a page from another site cannot read the map, even when it runs on a laptop in the same
 network.
 
-**Example.** The app at `http://laptop:8080` sends `Origin: http://laptop:8080` and
-`Host: laptop:8080`: accepted. A page from `https://evil.example` that opens
-`ws://laptop:8080/ws/raw` sends `Origin: https://evil.example`: refused.
+**Example.** The app at `http://laptop:8081` sends `Origin: http://laptop:8081` and
+`Host: laptop:8081`: accepted. A page from `https://evil.example` that opens
+`ws://laptop:8081/ws/raw` sends `Origin: https://evil.example`: refused.
 
 A proxy in front must pass `Host` on as it came. Caddy does by default. The Vite dev server does
 too, as long as `/ws` has no `changeOrigin`.
@@ -66,7 +66,7 @@ A source talks in two kinds of message:
 The first message must be a hello. Anything else closes the connection.
 
 ```json
-{ "type": "hello", "protocol": 2, "token": "s3cret",
+{ "type": "hello", "protocol": 2, "token": "3f9c0a7be1d24c5896ab7e20d1f4c83b",
   "voxel_size": 0.05, "source": "go2" }
 ```
 
@@ -124,7 +124,7 @@ are the **average** of everything the laser saw there; that is why `intensity` i
 | A **map** with a new `run_id` | The old cubes and poses are dropped |
 | A **map** with the same `run_id` | Each cube replaces the one in its box; cubes not sent stay |
 | **Poses** have the `run_id` of the map | Poses of another run, or sent before the first map, are dropped without a word |
-| A frame has a known kind and the right size | The connection closes with 1008 and the reason |
+| A frame has a known kind, the right size, and only finite positions and yaws | The connection closes with 1008 and the reason |
 | A frame is at most 256 MiB | The web server refuses a bigger one (a bad frame must not fill the memory) |
 
 **Send the map first, then deltas and poses.** The model needs poses: with none, it finds no room
@@ -166,14 +166,14 @@ The backend cannot see a viewer's queue. So it counts the bytes it sent.
         [*] --> Following
         Following --> Following: delta sent, bytes added to the budget
         Following --> Behind: this delta would pass 8 MiB in one second
-        Behind --> Following: next delta after a quiet second: a whole map is sent
+        Behind --> Following: first delta after that second and the catch-up delay: a whole map is sent
         Following --> Following: a whole map from the source resets the viewer
 
 - The budget is **8 MiB per second per viewer**.
 - A viewer over budget **skips** deltas. It does not lose anything for good: its next catch-up is
   a whole map.
 - A catch-up map is not counted against the budget, but it delays the next one by
-  size ÷ budget. The room above: 2,305,804 ÷ 8,388,608 = **0.27 s**.
+  size ÷ budget. The room above: 1,343,416 ÷ 8,388,608 = **0.16 s**.
 
 ## Showing the twin: `/ws/twin?format=<id>`
 
@@ -203,17 +203,17 @@ connection opens.
 ```
 
 `PUT` takes a JSON object with **any of the settings** (see [Settings](settings.qd)). Keys you
-leave out keep their value. The reply always has the four fields above. The wall height must stay strictly between
-`wall_height_min` and `wall_height_max`.
+leave out keep their value. The reply always has the four fields above. The wall height must be between
+`wall_height_min` and `wall_height_max`, both included.
 
 `PUT` needs the token in a header: `Authorization: Bearer <VCORTEX_INGEST_TOKEN>`. `GET` needs
-none.
+none. Offline mode with no token set accepts any `PUT`.
 
 | Body | Answer |
 |---|---|
 | no header, or a wrong token | 401 `{"error":"bad token"}` |
 | `{"wall_height":3.1}` | 200 `{"wall_height":3.1,"wall_height_source":"user","wall_height_min":1.5,"wall_height_max":6.0}` |
-| `{"wall_height":9}` | 400 `{"error":"wall_height must be in (1.5, 6) (got 9)"}` |
+| `{"wall_height":9}` | 400 `{"error":"wall_height must be in [1.5, 6] (got 9)"}` |
 | `{"walls":{"colour":1}}` | 400 `{"error":"walls.colour is not a setting"}` |
 | `{"walls":{"door_max":"wide"}}` | 400 `{"error":"walls.door_max must be a number"}` |
 | `{oops` | 400 `{"error":"not valid json: …"}` |
@@ -244,9 +244,9 @@ Real answer, offline mode:
 |---|---|
 | `mode` | `"live"` or `"offline"` |
 | `source`, `connected` | The source's name, and whether one is connected |
-| `run_id`, `seq` | The current survey and its last piece (`null` before the first map) |
+| `run_id`, `seq` | The current survey and its last piece. Before the first map `run_id` is `null` and `seq` is 0 |
 | `points` | Cubes in the map store |
-| `model` | The report of the last run, or `null` before the first |
+| `model` | The report of the last run, or `null` before the first run of the current source |
 | `clients` | How many viewers are connected |
 
 ### `GET /api/twin/<id>`

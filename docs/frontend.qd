@@ -114,7 +114,7 @@ What it shows, from the twin's own fields:
 | `npm run type-check` | `vue-tsc`, a type checker that also reads `.vue` files |
 | `npm run lint` | oxlint, then ESLint |
 | `npm run format` | Prettier |
-| `npm run generate-types` | Rebuild `types/twin.ts` |
+| `npm run generate-types` | Rebuild the four generated files in `types/` |
 
 **In the container**, Caddy serves the built page on port 8080 and passes `/api` and `/ws` to the
 backend. So the browser sees **one address**, and there is nothing to configure for cross-site

@@ -320,8 +320,12 @@ Every link goes to the line in the repository.
 
 Five cases in `free_space_test`: four listed in step A4, and the corridor of A6.
 
-Step B has **no test of its own**, but `model_test` runs whole drawn scenes through steps A and B
-and the walls in between:
+Step B has seven cases in `rooms_test`: a 0.9 m door gives two closed rooms, a door of exactly
+`door_max` still splits, a wider opening joins the rooms, a missing wall leaves the room open, ids
+follow the lower-left corner, a pose on a wall or off the grid finds no room, and a flood under
+`min_area` is not a room.
+
+`model_test` also runs whole drawn scenes through steps A and B and the walls in between, among them:
 
 | Scene | Result |
 |---|---|
@@ -343,4 +347,3 @@ and the walls in between:
 | Step A starts over on every run, so the room numbers of the free floor can change between two runs on a growing map | `free_space.hpp` |
 | **Two corridors joined by a door are one room.** B2 finds no gap to close in the door, so the flood runs through. Accepted: a corridor cut by a door is still one corridor | `rooms.cpp` |
 | **No path, no room.** With no poses, step A returns nothing, so there are no walls either | `free_space.cpp` |
-| Step B has no test | `backend/tests/` |

@@ -130,7 +130,8 @@ The largest rectangle is found row by row: for each column, count how many occup
 stacked up to this row; a stack of rising heights closes, at each drop, the widest rectangle of the
 height that ends.
 
-**Real test cases** (sizes in cells, 5 cm each; the tests use a minimum side of 2 cells):
+**Real test cases** (sizes in cells, 5 cm each; the tests use a minimum side of
+2 cells, the last one 1 cell):
 
 | Shape | Boxes |
 |---|---|
@@ -227,7 +228,7 @@ Every link goes to the line in the repository.
 
 | Test file | Steps | Cases |
 |---|---|---|
-| `object_grid_test` | O1 grid, and the neighbour reads behind O2 and O3 | 5 |
+| `object/grid_test` | O1 grid, and the neighbour reads behind O2 and O3 | 5 |
 | `labels_test` | O4 label, O5 give back | 2 |
 | `boxes_test` | O6 boxes, listed in O6 | 6 |
 | `objects_test` | O2 and O3 end to end (a gap filled, a bridge cut, a desk against a shelf kept as one), O7 (ids, drop rule, heights above a tilted floor) | 7 |

@@ -80,9 +80,10 @@ What vCortex does not handle yet, as a result of the problems above:
     - **Right angles only.** Walls at other angles or curved walls are not found.
     - **Objects are boxes.** Each object is a box around what was seen. It has no name yet, and its
       top is the highest point the lidar reached, which may be lower than the real top.
-    - **One floor, one room tested.** The test maps are single rooms. Walls shared by two rooms
-      are not tested yet.
-    - **No doors or windows.** A gap in a wall only marks the room as open.
+    - **One floor, one real room tested.** The real test maps are single rooms. Walls shared by two
+      rooms are tested only on drawn maps.
+    - **No doors or windows in the twin.** A gap up to `door_max` (1.2 m) splits two rooms but is not
+      recorded as a door. A longer gap joins the rooms, or marks the room as open.
     - **People leave traces.** Someone walking past the robot can show up as a small object.
     - **One robot at a time.** A second robot replaces the first; their maps are not merged.
 

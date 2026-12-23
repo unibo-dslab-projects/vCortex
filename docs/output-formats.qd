@@ -48,7 +48,7 @@ A format's `write` may **throw**. Then that format is missing from that run; the
 Covered in [Domain in code](domain-in-code.qd): the schema, a real file and every field.
 
 - Keys come out in schema order, so a person can read the file.
-- Numbers are rounded to millimetres. Angles are not.
+- Lengths in the building are rounded to millimetres. Angles and the report are not.
 - The writer **checks** the building first: ids unique, links pointing somewhere, outlines of 3
   points or more. A broken building throws rather than make a broken file.
 

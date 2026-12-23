@@ -32,7 +32,7 @@ domain, the type that holds it, the step that makes it, and the file the twin is
 | `Level` | `floor_z`, `wall_height`, `wall_height_source`, walls, rooms, objects | One level per building today |
 | `Wall` | `start`, `end`, `thickness`, `num_points` | A straight piece, seen from above |
 | `Room` | `outline`, `wall_ids`, `closed`, optional `name` | `closed` is false when the outline has a gap |
-| `Object` | `center`, `size`, `yaw`, `bottom_height`, `top_height_seen`, optional `room_id`, `kind` | `top_height_seen` says "seen", not "real top" |
+| `Object` | `center`, `size`, `yaw`, `bottom_height`, `top_height_seen`, `num_points`, optional `room_id`, `kind` | `top_height_seen` says "seen", not "real top" |
 
 The names `Wall`, `Room` and `Object` follow IFC, the open standard for building data:
 
@@ -64,7 +64,7 @@ Parts point at each other by id, as text.
 | Room | `room-1`, `room-2`, … | its walls, in `wall_ids` |
 | Object | `object-1`, `object-2`, … | its room, in `room_id` (or `null`) |
 
-- Ids are numbered in the order the step made them. Walls are numbered after sorting.
+- Walls, rooms and objects are sorted by position first, then numbered.
 - Ids are **only good inside one twin**. Run the model again and `wall-1` may be another wall.
 - The JSON writer refuses a twin where an id is empty or repeated, where a `wall_ids` or
   `room_id` points at nothing, or where a room outline has fewer than 3 points. A reader can

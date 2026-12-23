@@ -87,7 +87,7 @@ example, cube size 0.05 m, a dot at (1.23, -0.02, 0.51):
 | `take` | Copy if changed, nothing otherwise |
 | `peek` | Copy now, for a viewer that just joined |
 | `touch` | Marks the map as changed |
-| `status` | Run, `seq`, number of dots and poses |
+| `status` | Run, `seq`, number of dots |
 
 ## The model worker
 
@@ -101,10 +101,12 @@ One thread. It holds the model and every **output writer**, one after the other.
         B --> C{Anything new?}
         C -- no --> E
         C -- yes --> D[Run the model, then<br/>every output writer]
-        D --> D2{Cleared while it ran?}
-        D2 -- yes --> E
-        D2 -- no --> D3[Keep it as the latest output<br/>and tell the server]
-        D3 --> E[Sleep for the period<br/>or until new settings]
+        D --> D2[Keep it as the latest output<br/>and tell the server]
+        D2 --> D3{New source while it ran?}
+        D3 -- yes --> D4[The server drops it]
+        D3 -- no --> D5[The server sends it<br/>to the twin viewers]
+        D4 --> E[Sleep for the period<br/>or until new settings]
+        D5 --> E
         E --> B
 
 - It sleeps **one period** (3 s, from `model_period_s`) after each run, then looks again. It does
@@ -129,7 +131,7 @@ One thread. It holds the model and every **output writer**, one after the other.
 |---|---|
 | One output writer throws | That format is missing from this run; the others are kept. It is logged on `stderr` |
 | The model throws | This run gives no output; the next change runs again. The thread does **not** end, because an exception leaving the thread would end the whole server |
-| A new source joins during a run | The app state gives it the next **source number**. The running job sees its source number is old and **drops its output**: it describes the old map |
+| A new source joins during a run | The app state gives it the next **source number**. The run still ends, but its output carries the old number, so **nobody gets it**: `publish` does not send it and `latest` returns nothing. It describes the old map |
 
 ## The web server
 
@@ -177,15 +179,10 @@ store, the same worker, the same viewers.
 | Dots with `NaN` | Dropped (a gap in an organised cloud) |
 | Cube size | 0.1 mm. A saved cloud need not have one dot per 5 cm cube, so this keeps every dot apart |
 | Path | A file `trajectory.tum` **next to** the map, required: one pose per line, `time x y z qx qy qz qw`. Only the yaw is kept |
-| No path | The map loads, but the model finds **no room and so no walls**: the free floor is counted from the poses |
+| No path file | The program stops, naming the file |
+| Path file with no poses | The map loads, but the model finds **no room and so no walls**: the free floor is counted from the poses |
 | Wrong line in the path | The program stops, naming the file and the line |
 
 **Example, real.** Opening a real map with 111,950 dots and 88 poses: the model ran once, in
 1.03 s, and `/api/status` showed `"mode":"offline"`, `"points":111950`, `"poses":88`.
 The model runs again only when a setting changes, because the map never does.
-
-## Gaps found
-
-| What | Where |
-|---|---|
-| A comment in `io/files/offline.cpp` says that without a path the model uses an "outermost-line rule". In fact `find_floor_rooms` returns nothing when the path is empty | `io/files/offline.cpp`, `model/floor/free_space.cpp` |

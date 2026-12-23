@@ -14,7 +14,7 @@ How to build, test and ship vCortex. To only **run** it, see [Usage](usage.qd).
 
 PCL is the heavy one. On Fedora the packaged PCL pulls in VTK and Qt (about 2 GiB), so the
 README builds the few PCL modules needed, once, into `~/.local/opt/pcl`. The backend's
-`Dockerfile` does the same, with the same options.
+`Dockerfile` does the same, with the same options, except that FLANN is static there.
 
 ## Build and run the backend
 
@@ -22,7 +22,7 @@ README builds the few PCL modules needed, once, into `~/.local/opt/pcl`. The bac
 cd backend
 cmake --preset dev              # Debug, Ninja, PCL from ~/.local/opt/pcl
 cmake --build --preset dev
-build/vcortex --port 9002
+VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --port 9002
 ```
 
 | Option | Meaning |
@@ -41,17 +41,18 @@ The preset also writes `build/compile_commands.json`, for editors that use clang
 
 | Target | Holds | Needs |
 |---|---|---|
-| `vcortex_core` | entities, model, `io/formats`, `io/web/messages` | PCL, Eigen, nlohmann/json. No web server, no files |
-| `vcortex_io` | server, store, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
+| `vcortex_core` | entities, model, app, `io/formats`, `io/web/messages`, `io/web/answers`, `io/web/viewer_budget` | PCL, Eigen, nlohmann/json. No web server, no files |
+| `vcortex_io` | server, worker, config, offline | `vcortex_core`, PCL's file reader, Crow, threads |
 | `vcortex` | `main.cpp` | `vcortex_io` |
-| `vcortex_tests` | the tests | `vcortex_core`, doctest |
+| `vcortex_tests` | the tests | `vcortex_io` (brings `vcortex_core`), doctest |
 
-The split is the same as the layers in [Folders](project-structure.qd). The tests link only
-`vcortex_core`, so a test never touches the network or a file.
+The split is the same as the layers in [Folders](project-structure.qd). The tests link
+`vcortex_io` too, for the config and the worker. No test opens a network connection; a few read files
+saved in the repository.
 
 | Library | Version | Used for |
 |---|---|---|
-| PCL | 1.14+ (the images build 1.15.1) | Point cloud maths: dropping strays, floor plane, search |
+| PCL | 1.14+ (the images build 1.15.1) | Dropping stray dots, reading saved `.pcd` maps |
 | Eigen | any that PCL accepts | Vectors, boxes, rotations |
 | nlohmann/json | 3.11+ | JSON in and out |
 | Crow | 1.3.4, pinned by hash | HTTP and WebSocket server |
@@ -64,18 +65,18 @@ All warnings are on (`-Wall -Wextra -Wpedantic -Wshadow -Wconversion`) for our o
 
 ```sh
 cd backend
-ctest --test-dir build          # or run build/vcortex_tests
+ctest --test-dir build          # build/vcortex_tests runs only the C++ cases
 ```
 
-**Real result on this machine:** 20 test cases, 54 checks, all passed.
+`tests/unit/` mirrors the folders of `src/`. The main files, under `unit/model/`:
 
-| File | Cases | What it checks |
-|---|---|---|
-| `floor/free_space_test` | 4 | Doors split rooms; an aisle between desks does not |
-| `wall/outline_test` | 1 | Each room has its own outline; a shared wall is in both |
-| `wall/outline_steps_test` | 7 | L-shaped rooms, doors, furniture against a wall, corners |
-| `wall/walls_test` | 2 | Two faces make one wall as thick as their distance; one face makes a default-thickness wall |
-| `object/boxes_test` | 6 | A step, an L, a U, a ring: how many boxes each shape gives |
+| File | What it checks |
+|---|---|
+| `floor/free_space_test` | Doors split rooms; an aisle between desks does not |
+| `wall/outline_test` | Each room has its own outline; a shared wall is in both |
+| `wall/outline_detail_test` | L-shaped rooms, doors, furniture against a wall, corners |
+| `wall/walls_test` | Two faces make one wall as thick as their distance; one face makes a default-thickness wall |
+| `object/boxes_test` | A step, an L, a U, a ring: how many boxes each shape gives |
 
 ### Rooms drawn as text
 
@@ -87,6 +88,7 @@ One character is a 10 cm square.
 | `.` | Floor seen |
 | `#` | Wall: floor, low dots (10–30 cm) and tall dots (1.0 and 1.8 m) |
 | `d` | Desk: floor, low dots and its top at 0.75 m; nothing tall |
+| `g` | Glass wall: floor and its base (10–30 cm); the lidar sees through the rest |
 | `P` | Floor, with a robot pose in the middle |
 | (space) | Not seen |
 
@@ -123,14 +125,16 @@ to different ones.
 Each character becomes 4 × 4 dots, 2.5 cm apart, so each 5 cm square of the grid holds 2 × 2.
 No square reads as unseen floor.
 
-There are no tests yet for the server, the worker, the offline loader or the frontend.
+There are no tests yet for the server, the offline loader and the list of formats
+(`io/formats/format`). The frontend has two test files, run with `npm test`: the point cloud, and the
+saved backend answers against the schemas.
 
 ## Build and run the frontend
 
 See [Frontend](frontend.qd) for the commands. In short: `npm install`, then `npm run dev` for hot
 reload; it sends `/api` and `/ws` to the backend on port 9002.
 
-After a change to `backend/schema/twin.schema.json`, run `npm run generate-types`.
+After a change to a schema in `backend/schema/`, run `npm run generate-types`.
 
 ## Containers
 
@@ -150,8 +154,8 @@ After a change to `backend/schema/twin.schema.json`, run `npm run generate-types
 - **Distroless** means the image has no shell and no tools. There is little to attack.
 - PCL is built from source, static, and without VTK and Qt: the image stays small.
 - The program is linked as `-static-pie`: one file, with address randomisation kept.
-- The last build stage runs **offline**: Crow's source comes from an earlier stage, and tests
-  are off (`BUILD_TESTING=OFF`).
+- CMake downloads nothing in the last build stage: Crow's source comes from an earlier stage, and
+  tests are off (`BUILD_TESTING=OFF`).
 
 ### `compose.yaml`
 
@@ -176,7 +180,7 @@ The `tests` workflow runs on every pull request and on every push to `main`.
 | Job | Fails when |
 |---|---|
 | `backend` | The build or a test fails, or the tests run less than **88%** of the lines in `entities/` and `model/` |
-| `frontend` | The type check or the build fails, or `src/types/twin.ts` no longer matches the schema |
+| `frontend` | The type check, the build or a unit test fails, or a file in `src/types/` no longer matches its schema |
 
 The 88% is a floor, not a goal: raise it when tests are added, never lower it.
 
@@ -239,7 +243,7 @@ quarkdown c main.qd -o output   # the output folder is not in git
 
 | Job | When | Does |
 |---|---|---|
-| `build` | A push to `main` that touches `docs/` | Builds the HTML |
+| `build` | A push to `main` that touches `docs/` or `.github/workflows/docs.yml` | Builds the HTML |
 | `deploy` | After `build`, on the same push | Publishes it on GitHub Pages |
 
 A pull request starts no documentation job, so a broken page shows up only after the merge. Build
@@ -252,4 +256,4 @@ A tag can be moved; a hash cannot.
 
 | What | Where |
 |---|---|
-| No tests for `io/web/server`, `io/worker`, `io/files/offline` and the frontend | `backend/tests/`, `frontend/` |
+| No tests for `io/web/server`, `io/files/offline` and `io/formats/format` | `backend/tests/` |

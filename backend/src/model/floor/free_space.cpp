@@ -69,7 +69,7 @@ void spread_labels(std::queue<std::size_t> cells_to_visit,
                    const std::vector<Eigen::Vector2i>& disk_offsets,
                    const std::vector<std::uint32_t>& obstacles,
                    const std::vector<std::uint32_t>& allowed, const Grid& grid) {
-    spread(grid, std::move(cells_to_visit), [&](std::size_t from, std::size_t to) {
+    bfs(grid, std::move(cells_to_visit), [&](std::size_t from, std::size_t to) {
         if (!allowed[to] || label_of_cell[to] != 0) return false;
         if (!disk_fits(coordinates_of(grid, to), disk_offsets, obstacles, grid)) return false;
         label_of_cell[to] = label_of_cell[from];

@@ -96,12 +96,12 @@ struct NeighbourIndices {
 /// Indices of the cells above, below, right and left of the cell at index, in that order;
 /// cells past the grid edge are left out.
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index);
-/// Breadth-first search from the queued cells, which the caller has already marked, over their
+/// Starts from the queued cells, which the caller has already marked, and goes over their
 /// 4 neighbours. mark_if_reachable(from, to) returns whether the search may enter cell to, and
 /// must mark it when it does: a cell left unmarked is queued again without end.
 template <typename MarkIfReachable>
-void spread(const GridShape& grid, std::queue<std::size_t> to_visit,
-            MarkIfReachable mark_if_reachable) {
+void bfs(const GridShape& grid, std::queue<std::size_t> to_visit,
+         MarkIfReachable mark_if_reachable) {
     while (!to_visit.empty()) {
         const std::size_t cell = to_visit.front();
         to_visit.pop();

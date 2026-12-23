@@ -119,7 +119,7 @@ Fill flood(Mask& m, int sx, int sy, int k) {
     add_cell(start);
     std::queue<std::size_t> to_visit;
     to_visit.push(start);
-    spread(g, std::move(to_visit), [&](std::size_t, std::size_t to) {
+    bfs(g, std::move(to_visit), [&](std::size_t, std::size_t to) {
         if (m.label[to] != 0) return false;
         add_cell(to);
         return true;

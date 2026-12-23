@@ -109,7 +109,7 @@ TEST_CASE("labels spread around blocked cells, and a tie goes to the label queue
     to_visit.push(at(grid, 0, 0));
     to_visit.push(at(grid, 2, 2));
 
-    spread(grid, to_visit, [&](std::size_t from, std::size_t to) {
+    bfs(grid, to_visit, [&](std::size_t from, std::size_t to) {
         if (labels[to] != 0) return false;
         labels[to] = labels[from];
         return true;

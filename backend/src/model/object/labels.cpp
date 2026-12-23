@@ -20,7 +20,7 @@ std::vector<std::uint32_t> label_objects(const ObjectGrid& grid,
         labels[index] = ++object_id;
         std::queue<std::size_t> to_visit;
         to_visit.push(index);
-        spread(grid, std::move(to_visit), [&](std::size_t, std::size_t to) {
+        bfs(grid, std::move(to_visit), [&](std::size_t, std::size_t to) {
             if (!marked_cells[to] || labels[to]) return false;
             labels[to] = object_id;
             return true;
@@ -50,14 +50,14 @@ std::vector<std::uint32_t> assign_non_labelled_objects(
     for (std::size_t index = 0; index < labels.size(); ++index) {
         if (labels[index]) labelled_cells.push(index);
     }
-    spread(grid, std::move(labelled_cells), mark_if_reachable);
+    bfs(grid, std::move(labelled_cells), mark_if_reachable);
 
     for (std::size_t index = 0; index < labels.size(); ++index) {
         if (!region_of_cell[index] || filled_labels[index]) continue;
         filled_labels[index] = ++max_object_id;
         std::queue<std::size_t> to_visit;
         to_visit.push(index);
-        spread(grid, std::move(to_visit), mark_if_reachable);
+        bfs(grid, std::move(to_visit), mark_if_reachable);
     }
     return filled_labels;
 }

@@ -10,7 +10,7 @@ namespace vcortex {
 
 namespace {
 
-constexpr double kPi = 3.14159265358979323846;
+constexpr double kPi = static_cast<double>(EIGEN_PI);
 // a wall one 5 cm cell thick falls into one bin when aligned
 constexpr double kBin = 0.05;
 // angles in tenths of a degree: integer steps, so folding into [0, 90) is exact

@@ -22,7 +22,7 @@ namespace vcortex {
 
 namespace {
 
-constexpr double kRadToDeg = 180.0 / 3.14159265358979323846;
+constexpr double kRadToDeg = 180.0 / static_cast<double>(EIGEN_PI);
 
 }  // namespace
 

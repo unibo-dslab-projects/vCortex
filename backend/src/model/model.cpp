@@ -88,9 +88,9 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     std::vector<Object> objects =
         find_objects(wo.furniture_points, aligned_floor, settings.objects);
     std::vector<Room> rooms =
-        find_rooms(wo.walls, grid, aligned_traj, settings.walls.door_max, settings.rooms);
+        find_rooms(wo.walls, grid, space, aligned_traj, settings.walls, settings.rooms);
 
-    // room per object while both are still axis-aligned boxes
+    // room per object while both are still in the aligned frame
     for (Object& o : objects) {
         for (const Room& r : rooms) {
             if (r.closed && inside(o.center, r.outline)) {

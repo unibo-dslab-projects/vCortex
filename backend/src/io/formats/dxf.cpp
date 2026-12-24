@@ -1,6 +1,7 @@
 #include "vcortex/io/formats/dxf.hpp"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -113,13 +114,27 @@ void object(std::string& out, const Object& o) {
     for (int i = 0; i < 4; ++i) line(out, kObjects, corners[i], corners[(i + 1) % 4]);
 }
 
+// shortcut: the centroid can fall outside a u-shaped or very thin room; pick a point inside it
+// when such rooms show up
+Eigen::Vector2d centroid(const std::vector<Eigen::Vector2d>& polygon) {
+    // from the first corner, not the origin: far from it the products would lose digits
+    const Eigen::Vector2d& origin = polygon.front();
+    Eigen::Vector2d weighted_sum = Eigen::Vector2d::Zero();
+    double twice_area = 0.0;
+    for (std::size_t i = 1; i + 1 < polygon.size(); ++i) {
+        const Eigen::Vector2d a = polygon[i] - origin, b = polygon[i + 1] - origin;
+        const double cross = a.x() * b.y() - b.x() * a.y();
+        weighted_sum += cross * (a + b) / 3.0;
+        twice_area += cross;
+    }
+    if (twice_area == 0.0) return origin;
+    return origin + weighted_sum / twice_area;
+}
+
 void room(std::string& out, const Room& r) {
     if (r.outline.size() < 3) return;
     polyline(out, kRooms, r.outline);
-    Eigen::Vector2d mid = Eigen::Vector2d::Zero();
-    for (const Eigen::Vector2d& v : r.outline) mid += v;
-    mid /= static_cast<double>(r.outline.size());
-    text(out, kRooms, mid, r.name.value_or(r.id));
+    text(out, kRooms, centroid(r.outline), r.name.value_or(r.id));
 }
 
 }  // namespace

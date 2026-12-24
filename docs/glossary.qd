@@ -81,6 +81,8 @@ the program and its algorithm.
 | **Grid** | top view | The map seen from above and cut into squares of 5 cm on each side, called **cells**. |
 | **Height band** | band | A range of heights the step looks at, for example 0.30 m to 2.60 m. |
 | **Flood** | flood fill, spread | Like water poured on one cell: it spreads to the cells next to it until something stops it. |
+| **Tile** | | A rectangle between the lines of the walls, seen from above. The final rooms are made of tiles. |
+| **Minimum cut** | min cut, graph cut | The cheapest way to split a set of things into two groups, when each choice has a cost. It decides which tiles are inside a room. |
 | **Free floor** | free space, rough rooms | The portion of the floor that the robot can reach and occupy, split by doors. |
 | **Room core** | core | The middle of a room, where a coin a little wider than the widest door fits. Cores are grown back into rooms. |
 | **Strip** | | A row of 5 cells side by side, 25 cm wide. To find a wall, the step checks it one cell at a time, from the room outwards, until it meets 30 cm of empty cells. The last cell with dots is the wall. |

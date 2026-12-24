@@ -65,6 +65,7 @@ add_library(vcortex_core STATIC
   src/model/grid.cpp
   src/model/wall/walls.cpp
   src/model/rooms.cpp
+  src/model/min_cut.cpp
   src/model/floor/free_space.cpp
   src/model/wall/outline.cpp
   src/model/model.cpp
@@ -134,6 +135,7 @@ if(BUILD_TESTING)
     tests/unit/model/floor/floor_test.cpp
     tests/unit/model/align_test.cpp
     tests/unit/model/rooms_test.cpp
+    tests/unit/model/min_cut_test.cpp
     tests/unit/model/object/labels_test.cpp
     tests/unit/io/files/config_test.cpp
     tests/unit/model/geometry/vectors_test.cpp

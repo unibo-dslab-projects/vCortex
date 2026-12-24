@@ -284,9 +284,7 @@ fast and exact answer, the **minimum cut**. Picture water that runs from "inside
 through pipes between the tiles, each as wide as its cost. The pipes that fill up first are the
 cheapest border. The code finds them with the Edmonds-Karp algorithm [3].
 
-The costs are fixed in the code. They were checked on 600 drawn floor plans with walls missing and
-furniture: the rooms barely change when unseen floor costs from 0.1 to 0.8, or an opening from
-0.2 to 1.0.
+The costs are fixed in the code.
 
 ### B4. The room
 

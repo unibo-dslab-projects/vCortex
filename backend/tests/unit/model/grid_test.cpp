@@ -118,7 +118,7 @@ TEST_CASE("a cell keeps the mean of its points, and its count stops at the uint1
 
     REQUIRE(grid.width == 1);
     REQUIRE(grid.height == 1);
-    CHECK(grid.column[0] == std::numeric_limits<std::uint16_t>::max());
+    CHECK(grid.num_points_in_cell[0] == std::numeric_limits<std::uint16_t>::max());
     CHECK(grid.mean[0].x() == doctest::Approx(0.02));
     CHECK(grid.mean[0].y() == doctest::Approx(0.03));
 }

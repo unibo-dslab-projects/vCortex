@@ -47,16 +47,16 @@ Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, doub
     grid.height = static_cast<int>(h);
     const std::size_t cells =
         static_cast<std::size_t>(grid.width) * static_cast<std::size_t>(grid.height);
-    grid.column.assign(cells, 0);
+    grid.num_points_in_cell.assign(cells, 0);
     grid.mean.assign(cells, Eigen::Vector2d::Zero());
-    std::vector<std::uint32_t> n(cells, 0);  // column saturates, the mean must not
+    std::vector<std::uint32_t> n(cells, 0);  // the count saturates, the mean must not
 
     for (const Eigen::Vector2d& v : band) {
         // clamped: rounding can put a point on the edge one cell outside
         const Eigen::Vector2i point_cell =
             clamp_to_grid(grid, cell_from_position(grid, v.x(), v.y()));
         const std::size_t i = at(grid, point_cell.x(), point_cell.y());
-        std::uint16_t& count = grid.column[i];
+        std::uint16_t& count = grid.num_points_in_cell[i];
         // saturate: a wrap to 0 would erase the densest cell
         if (count < std::numeric_limits<std::uint16_t>::max()) {
             ++count;
@@ -75,7 +75,7 @@ std::vector<Eigen::Vector2d> band_cells(const Grid& grid, std::uint16_t min_colu
     for (int iy = 0; iy < grid.height; ++iy) {
         for (int ix = 0; ix < grid.width; ++ix) {
             const std::size_t i = at(grid, ix, iy);
-            if (grid.column[i] >= min_column) {
+            if (grid.num_points_in_cell[i] >= min_column) {
                 out.push_back(grid.mean[i]);
             }
         }

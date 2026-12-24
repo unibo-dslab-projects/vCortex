@@ -59,7 +59,8 @@ int find_outermost_room_cell(const FreeSpace& space, std::uint32_t room, const G
 bool has_band_point(const Grid& band_grid, const Strip& strip, int walk_cell) {
     if (walk_cell < 0 || walk_cell >= strip.walk_cell_count) return false;
     for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
-        if (band_grid.column[cell_at(band_grid, strip, walk_cell, row)] > 0) return true;
+        if (band_grid.num_points_in_cell[cell_at(band_grid, strip, walk_cell, row)] > 0)
+            return true;
     }
     return false;
 }
@@ -97,7 +98,7 @@ std::optional<double> find_face(const Grid& band_grid, const Strip& strip, int w
         if (walk_cell < 0 || walk_cell >= strip.walk_cell_count) continue;
         for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
             const std::size_t cell = cell_at(band_grid, strip, walk_cell, row);
-            if (!band_grid.column[cell]) continue;
+            if (!band_grid.num_points_in_cell[cell]) continue;
             const Eigen::Vector2d& mean = band_grid.mean[cell];
             positions.push_back(strip.direction.axis == Axis::X ? mean.x() : mean.y());
         }

@@ -24,7 +24,7 @@ struct ClassifiedCells {
 /// as floor hit (a point on the floor) and as tall (a point at tall_from or above).
 ClassifiedCells classify_cells(const std::vector<LidarPoint>& aligned, const Plane& floor,
                                const Grid& grid, const FreeSpaceParams& params) {
-    const std::size_t cell_count = grid.column.size();
+    const std::size_t cell_count = grid.num_points_in_cell.size();
     std::vector<std::uint16_t> low_point_counts(cell_count, 0);
     ClassifiedCells cells;
     cells.floor_hit.assign(cell_count, 0);
@@ -141,7 +141,7 @@ FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& 
                            const FreeSpaceParams& params, double door_max) {
     FreeSpace space;
     if (grid.width <= 0 || grid.height <= 0) return space;
-    space.room_of_cell.assign(grid.column.size(), 0);
+    space.room_of_cell.assign(grid.num_points_in_cell.size(), 0);
     if (aligned.empty() || trajectory.empty()) return space;
 
     const ClassifiedCells cells = classify_cells(aligned, floor, grid, params);

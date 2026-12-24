@@ -197,18 +197,18 @@ be.
 
 ## The settings of this chapter
 
-| Setting | Default | Used in |
-|---|---|---|
-| `objects.cell` | 0.05 m | O1 |
-| `objects.cell_min_points` | 1 | O1 |
-| `objects.close_radius` | 0.10 m | O2 |
-| `objects.split_radius` | 0.10 m | O3 |
-| `objects.min_box_side` | 0.20 m | O6 |
-| `objects.cluster_min_points` | 20 | O7 |
-| `walls.object_clearance` | 0.10 m | which dots are furniture |
-| `candidates.band_lo` | 0.30 m | the lowest dot that can be furniture |
+| Setting | Used in |
+|---|---|
+| `objects.cell` | O1 |
+| `objects.cell_min_points` | O1 |
+| `objects.close_radius` | O2 |
+| `objects.split_radius` | O3 |
+| `objects.min_box_side` | O6 |
+| `objects.cluster_min_points` | O7 |
+| `walls.object_clearance` | which dots are furniture |
+| `candidates.band_lo` | the lowest dot that can be furniture |
 
-Explained in [Settings](settings.qd).
+Their values, each with a comment, are in the file described in [Settings](settings.qd).
 
 ## Where it is in the code
 

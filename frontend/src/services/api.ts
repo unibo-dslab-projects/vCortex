@@ -6,7 +6,7 @@ export type { Format } from '@/types/formats'
 export type { Settings } from '@/types/settings'
 export type { ModelReport, Status } from '@/types/status'
 
-export type SettingsPatch = { wall_height?: number }
+export type SettingsPatch = { wall_height: number }
 
 const TOKEN_STORAGE_KEY = 'vcortex-token'
 

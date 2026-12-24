@@ -127,9 +127,3 @@ requests.
 
 **Why `sw.js` exists.** A browser can hold a service worker that keeps showing a saved copy of the
 page. `public/sw.js` deletes that copy and then itself.
-
-## Gaps found
-
-| What | Where |
-|---|---|
-| The page sets only the wall height; the other settings need a `PUT` by hand | `StatusBar.vue` |

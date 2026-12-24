@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "floor_drawing.hpp"
+#include "shipped_settings.hpp"
 #include "vcortex/model/floor/free_space.hpp"
 #include "vcortex/model/wall/outline.hpp"
 
@@ -33,10 +34,11 @@ std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
     rows[static_cast<std::size_t>(floor_rows / 2)][9] = 'P';
     rows.push_back(std::string(20, '#'));
     const FloorDrawing drawing = read_floor_drawing(rows);
-    const FreeSpace space = find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid,
-                                             drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
+    const FreeSpace space =
+        find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid, drawing.poses,
+                         test::shipped_settings().free_space, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
-        find_room_outlines(space, drawing.grid, OutlineParams{});
+        find_room_outlines(space, drawing.grid, test::shipped_settings().outline);
     REQUIRE(outlines.size() == 1);
     return side_facing(outlines[0], Axis::X, 1);
 }
@@ -57,10 +59,11 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
         "#................#................#", "#................#................#",
         "#................#................#", "###################################",
     });
-    const FreeSpace space = find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid,
-                                             drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
+    const FreeSpace space =
+        find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid, drawing.poses,
+                         test::shipped_settings().free_space, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
-        find_room_outlines(space, drawing.grid, OutlineParams{});
+        find_room_outlines(space, drawing.grid, test::shipped_settings().outline);
 
     REQUIRE(outlines.size() == 2);
     CHECK(outlines[0].size() == 4);

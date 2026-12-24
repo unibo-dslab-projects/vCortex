@@ -7,7 +7,7 @@ vCortex is one repository with two programs: a **backend** that builds the twin,
 ```text
 vCortex/
 ├── backend/            the C++ program that turns a map into a twin
-│   ├── config/         start values for the model
+│   ├── config/         the settings of the model
 │   ├── include/vcortex/ what each part offers (headers)
 │   ├── src/            how each part does it (same folders as include/)
 │   ├── schema/         the shape of the twin file and of the API answers
@@ -85,14 +85,14 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 | `min_cut` | A small helper: splits items into inside and outside at the lowest cost. |
 | `object/` | Groups the leftover dots into objects and fits a box around each. |
 | `median` | A small helper: the middle value of a list. |
-| `settings` | The model's parameters, and the range each one must lie in. |
+| `settings` | The names of the model's settings, and the range each one must lie in. |
 | `model` | Runs all the steps in order and reports what each one found. |
 
 ### The other backend folders
 
 | Path | What it holds |
 |---|---|
-| `config/model.json` | The start values of the model: wall height, grid size, distances. You can change them while it runs. |
+| `config/model.jsonc` | Every [setting](settings.qd) of the model, with a comment on each: wall height, grid size, distances. |
 | `schema/` | The exact shape of the twin JSON file and of the answers of `/api/formats`, `/api/settings` and `/api/status`. The frontend builds its types from them. |
 | `tests/` | `unit/` mirrors the folders of `src/`. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
 | `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (everything that needs no web server, file or thread), `vcortex_io` (the outside world) and `vcortex`. |

@@ -10,7 +10,7 @@ namespace vcortex {
 /// The model settings in use now, shared by the web server and the model worker.
 class CurrentSettings {
 public:
-    /// Starts from the given settings, usually config/model.json.
+    /// Starts from the given settings, usually config/model.jsonc.
     explicit CurrentSettings(ModelSettings initial);
 
     /// Returns a copy of the settings in use now.

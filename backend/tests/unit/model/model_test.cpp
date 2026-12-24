@@ -165,6 +165,20 @@ std::vector<std::string> two_rooms_with_door(int door_rows) {
     return rows;
 }
 
+/// A 6.0 x 6.0 m room with its upper right 3.0 x 3.0 m corner cut out, a pose in the lower left.
+std::vector<std::string> l_shaped_room() {
+    const std::string upper_row = "#" + std::string(30, '.') + "#";
+    const std::string lower_row = "#" + std::string(60, '.') + "#";
+
+    std::vector<std::string> rows{std::string(32, '#')};
+    rows.insert(rows.end(), 29, upper_row);
+    rows.push_back("#" + std::string(30, '.') + std::string(31, '#'));
+    rows.insert(rows.end(), 30, lower_row);
+    rows.back()[15] = 'P';
+    rows.push_back(std::string(62, '#'));
+    return rows;
+}
+
 /// The angle of a wall in degrees, folded into [0, 90).
 double wall_angle_degrees(const Wall& wall) {
     const Eigen::Vector2d direction = wall.end - wall.start;
@@ -259,6 +273,20 @@ TEST_CASE("two corridors joined by a door are one room") {
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 1);
     CHECK(rooms[0].closed);
+}
+
+TEST_CASE("an l-shaped room keeps its 6 corners and lists its 6 walls") {
+    const test::FloorDrawing drawing = test::read_floor_drawing(l_shaped_room());
+
+    const ModelResult result =
+        run_model(snapshot_of(drawing.points), drawing.poses, ModelSettings{});
+
+    REQUIRE(result.building.levels.size() == 1);
+    const std::vector<Room>& rooms = result.building.levels[0].rooms;
+    REQUIRE(rooms.size() == 1);
+    CHECK(rooms[0].closed);
+    CHECK(rooms[0].outline.size() == 6);
+    CHECK(rooms[0].wall_ids.size() == 6);
 }
 
 TEST_CASE("two rooms with a 1.1 m door give 2 rooms, 5 walls and no objects") {

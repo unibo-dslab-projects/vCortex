@@ -81,7 +81,8 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 | `grid` | A top view of the dots, counted in small squares. |
 | `wall/outline` | Walks out from each room to find the inner face of its walls. |
 | `wall/walls` | Turns those faces into walls with a thickness. |
-| `rooms` | Builds each room and the walls around it. |
+| `rooms` | Cuts the map along the walls and builds each room from the parts inside. |
+| `min_cut` | A small helper: splits items into inside and outside at the lowest cost. |
 | `object/` | Groups the leftover dots into objects and fits a box around each. |
 | `median` | A small helper: the middle value of a list. |
 | `settings` | The model's parameters, and the range each one must lie in. |

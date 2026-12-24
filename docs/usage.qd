@@ -108,8 +108,8 @@ Then give **the same value** to the robot (see section 4).
 
 - **A change needs a restart.** Run `docker compose up` again; compose sees the new value and
   restarts the backend.
-- **No `.env` at all** stops compose: the token is required. Only offline mode (`--map`, see
-  section 3) runs without one, because it takes no map from a source.
+- **No `.env` at all** stops compose, in offline mode too: `compose.yaml` requires the token. Only a
+  backend started by hand with `--map` runs without one, because it takes no map from a source.
 - **Without compose, `.env` is not read.** When you run the backend by hand, set the variable
   yourself: `env VCORTEX_INGEST_TOKEN=3f9c… build/vcortex`.
 - **Letters and digits only.** The robot's bridge writes the token into its hello as it is, so
@@ -128,7 +128,7 @@ The robot saves each survey in its own folder, with two files:
 | File | Holds |
 |---|---|
 | `map.pcd` | The map: one dot per 5 cm cube |
-| `trajectory.tum` | The robot's path. **Needed**: without a path the model finds no room |
+| `trajectory.tum` | The robot's path. **Needed**: without this file the backend does not start |
 
 Steps:
 

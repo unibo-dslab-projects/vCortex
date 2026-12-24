@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <queue>
 #include <vector>
 
 #include <Eigen/Core>
@@ -32,8 +33,16 @@ inline std::size_t at(const GridShape& grid, int x, int y) {
     return static_cast<std::size_t>(y) * static_cast<std::size_t>(grid.width) +
            static_cast<std::size_t>(x);
 }
-/// Takes a point and populate the ix/iy cell coordinates, returning if the point is within the grid
-bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy);
+/// Column x and row y of the cell at index: at undone.
+inline Eigen::Vector2i coordinates_of(const GridShape& grid, std::size_t index) {
+    const int cell = static_cast<int>(index);
+    return {cell % grid.width, cell / grid.width};
+}
+/// Column x and row y of the cell under position (x, y), in metres. The cell may lie outside the
+/// grid: check it with is_in_grid, or move it in with clamp_to_grid, before reading it.
+Eigen::Vector2i cell_from_position(const GridShape& grid, double x, double y);
+/// The cell itself when inside the grid, else the nearest one on its edge.
+Eigen::Vector2i clamp_to_grid(const GridShape& grid, const Eigen::Vector2i& cell);
 /// Returns the coordinates covered by a disk of the given radius, centered at the origin
 std::vector<Eigen::Vector2i> disk(double radius_cells);
 /// Returns the coordinates of a square of side 2 radius_cells + 1, centered at the origin
@@ -74,8 +83,6 @@ std::vector<Cell> shrink(const std::vector<Cell>& marked_cells, const GridShape&
 /// Close holes in the grid by a growing and shrinking process
 std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_cells,
                                        const GridShape& grid);
-/// Cast a single coordinate to an index of the grid
-int cell_index(double v, double origin, double cell, int size);
 /// Returns the number of cells in a given length
 int num_cells_in_len(double length, double cell);
 /// Up to 4 cell indices; begin() to end() covers the ones found. A fixed array, not a vector:
@@ -90,5 +97,19 @@ struct NeighbourIndices {
 /// Indices of the cells above, below, right and left of the cell at index, in that order;
 /// cells past the grid edge are left out.
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index);
+/// Starts from the queued cells, which the caller has already marked, and goes over their
+/// 4 neighbours. mark_if_reachable(from, to) returns whether the search may enter cell to, and
+/// must mark it when it does: a cell left unmarked is queued again without end.
+template <typename MarkIfReachable>
+void bfs(const GridShape& grid, std::queue<std::size_t> to_visit,
+         MarkIfReachable mark_if_reachable) {
+    while (!to_visit.empty()) {
+        const std::size_t cell = to_visit.front();
+        to_visit.pop();
+        for (const std::size_t neighbour : get_neighbour_indices(grid, cell)) {
+            if (mark_if_reachable(cell, neighbour)) to_visit.push(neighbour);
+        }
+    }
+}
 
 }  // namespace vcortex

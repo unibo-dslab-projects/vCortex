@@ -38,8 +38,8 @@ Three places take part: the **robot**, the **backend** on a laptop, and the **br
   connection, `/ingest`.
 - The backend keeps a copy of the map in the **map store**. Every 3 seconds, if the map changed,
   the **model worker** runs the model on a copy and writes the result in every format.
-- The browser gets two live streams: the **raw dots** (`/ws/raw`) and the **twin** in the chosen
-  format (`/ws/twin`).
+- The browser gets two live streams: the **raw dots** (`/ws/raw`) and the **twin** as JSON
+  (`/ws/twin`).
 - Without a robot, a **saved map** fills the map store instead.
 
 ## Clean Architecture
@@ -72,7 +72,6 @@ a file or the network. So the live robot, a saved map and the tests all run the 
         participant R as Robot bridge
         participant S as Backend server
         participant M as Map store
-        participant W as Model worker
         participant B as Browser (twin view)
         R->>S: open /ingest
         R->>S: hello (protocol 2, token, cube size)
@@ -80,7 +79,7 @@ a file or the network. So the live robot, a saved map and the tests all run the 
             S-->>R: close
         else accepted
             S->>M: reset: forget the old map
-            S->>W: clear: forget the old twin
+            S->>S: next source number: the old twin no longer counts
             S-->>B: empty message: drop the old twin
             S-->>R: welcome
         end
@@ -145,7 +144,7 @@ falls behind for good.
             MO-->>W: building and report
             W->>C: write JSON, DXF and PLY
             C-->>W: one file per format
-            W-->>B: the file in the format each viewer chose
+            W-->>B: the twin JSON
         end
 
 The worker copies the map and runs on the copy, so new map pieces keep arriving while the model
@@ -166,13 +165,11 @@ works. If many deltas arrive in 3 seconds, they cost one model run, not many.
         loop every 2 s
             B->>S: status (points, last run, what was found)
         end
-        U->>B: pick another format
-        B->>S: close the twin stream, open it again with the new format
         U->>B: type a wall height
         B->>S: new settings
         S->>W: new settings: run now
         W-->>B: a new twin
-        U->>B: export
+        U->>B: export, in a chosen format
         B->>S: download the latest twin file
 
 ## Offline mode

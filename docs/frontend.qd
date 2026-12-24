@@ -125,8 +125,8 @@ requests.
 | `/assets/*` | One year. Vite puts a hash in each name, so a changed file has a new name |
 | Everything else (`index.html`, `sw.js`) | Checked on each load, or a new release would never reach the browser |
 
-**Why `sw.js` exists.** Older versions saved a copy of the page in the browser, and the browser kept
-showing it. `public/sw.js` deletes that copy and then itself.
+**Why `sw.js` exists.** A browser can hold a service worker that keeps showing a saved copy of the
+page. `public/sw.js` deletes that copy and then itself.
 
 ## Gaps found
 

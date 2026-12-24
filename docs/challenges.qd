@@ -24,8 +24,8 @@ That is good for not tripping over things, and bad for seeing a room.
 | High things look short | A wardrobe is seen up to where the laser stops reaching | An object's top is "the highest point seen", not its real top |
 | Every distance reads a bit too long | +11.3 cm on every reading, before calibration | Fixed on the robot, before the map reaches vCortex |
 
-An old idea was to keep only the dots high up, where furniture ends and only walls remain. With
-this sensor it cannot work: between 1.1 m and 2.5 m above the floor a whole room left only 112
+Keeping only the dots high up, where furniture ends and only walls remain, cannot work with this
+sensor: between 1.1 m and 2.5 m above the floor a whole room left only 112
 small squares of 5 cm with any dot in them, and no straight line longer than 1.05 m.
 
 ## The map is not straight

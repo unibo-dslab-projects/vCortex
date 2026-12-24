@@ -14,7 +14,7 @@ bridge, which lives in the robot repository.
 compose.yaml            backend + frontend
 backend/                C++17, CMake, no ROS
   CMakeLists.txt        targets: vcortex_core, vcortex_io, vcortex, vcortex_tests
-  config/model.json     model parameters (start values)
+  config/model.jsonc    every setting of the model, with comments
   schema/               JSON contracts: the twin and the API answers
   include/vcortex/      entities/ model/ app/ io/
   src/                  the .cpp files, same folders as include/, plus main.cpp
@@ -55,7 +55,7 @@ cmake --build pcl-build && cmake --install pcl-build
 cd backend
 cmake --preset dev              # writes build/compile_commands.json for clangd (Zed: .zed/)
 cmake --build --preset dev
-VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --port 9002
+VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --config config/model.jsonc
 ```
 
 Frontend, with hot reload. Vite forwards `/api` and `/ws` to `localhost:9002`

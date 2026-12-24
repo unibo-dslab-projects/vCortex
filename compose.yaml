@@ -10,7 +10,7 @@ services:
       VCORTEX_INGEST_TOKEN: ${VCORTEX_INGEST_TOKEN:?set it in .env, see .env.example}
     volumes:
       - ./data:/data:ro,Z # saved maps for offline mode; Z relabels for SELinux (Fedora)
-    command: ["--port", "9002", "--config", "/app/config/model.json"]
+    command: ["--port", "9002", "--config", "/app/config/model.jsonc"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

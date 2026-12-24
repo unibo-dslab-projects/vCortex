@@ -45,6 +45,8 @@ namespace detail {
 constexpr double kCharacterMetres = 0.10;
 constexpr int kPointsPerCharacterSide = 4;
 constexpr double kGridCellMetres = 0.05;
+// as measured on walls, frames and furniture; weaker returns read as past a glass pane
+constexpr float kIntensity = 140.0F;
 // band of run_model's grid with the default wall height 2.70 m: outline.band_lo
 // to 2.70 - 0.10
 constexpr double kBandLowMetres = 0.10;
@@ -103,6 +105,7 @@ inline FloorDrawing read_floor_drawing(const std::vector<std::string>& rows) {
                             static_cast<float>(corner.x() + (i + 0.5) * point_spacing),
                             static_cast<float>(corner.y() + (j + 0.5) * point_spacing),
                             static_cast<float>(height)};
+                        point.intensity = kIntensity;
                         drawing.points.push_back(point);
                     }
                 }

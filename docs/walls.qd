@@ -316,7 +316,8 @@ the **squared** map, worked back from the twin file (centre lines, in metres).
 | `candidates` | `band_lo`, `band_top_margin` | B5 and the band of stage A |
 
 `walls.door_max` is not used in this chapter; the free floor and the final rooms use it, both in
-[Rooms](rooms.qd). All the values are in [Settings](settings.qd).
+[Rooms](rooms.qd). Their values, each with a comment, are in
+the file described in [Settings](settings.qd).
 
 ## Where it is in the code
 

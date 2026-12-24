@@ -3,6 +3,7 @@
 #include <optional>
 #include <vector>
 
+#include "shipped_settings.hpp"
 #include "vcortex/model/wall/outline_detail.hpp"
 
 namespace vcortex {
@@ -44,8 +45,9 @@ void check_side(const OutlineSide& side, double face, double from, double to) {
 }  // namespace
 
 TEST_CASE("an L-shaped room has two walls facing the same way") {
-    const auto sides = detail::find_outline_sides(
-        samples_along(joined({repeated(4.0, 6), repeated(2.0, 6)})), kEast, OutlineParams{});
+    const auto sides =
+        detail::find_outline_sides(samples_along(joined({repeated(4.0, 6), repeated(2.0, 6)})),
+                                   kEast, test::shipped_settings().outline);
 
     REQUIRE(sides.size() == 2);
     check_side(sides[0], 4.0, 0.0, 1.5);
@@ -57,7 +59,7 @@ TEST_CASE("a door does not split the wall it is in") {
         samples_along(joined({repeated(4.0, 4),
                               {std::nullopt, std::nullopt, std::nullopt, std::nullopt},
                               repeated(4.0, 4)})),
-        kEast, OutlineParams{});
+        kEast, test::shipped_settings().outline);
 
     REQUIRE(sides.size() == 1);
     check_side(sides[0], 4.0, 0.0, 3.0);
@@ -67,7 +69,7 @@ TEST_CASE("a short thing against the wall is covered by the wall and does not mo
     // 0.75 m long, 0.30 m in front of the wall
     const auto sides = detail::find_outline_sides(
         samples_along(joined({repeated(4.0, 4), repeated(3.7, 3), repeated(4.0, 4)})), kEast,
-        OutlineParams{});
+        test::shipped_settings().outline);
 
     REQUIRE(sides.size() == 1);
     check_side(sides[0], 4.0, 0.0, 2.75);
@@ -76,7 +78,7 @@ TEST_CASE("a short thing against the wall is covered by the wall and does not mo
 TEST_CASE("two parts of a wall 11 cm apart, split by a stray strip, are one wall") {
     const auto sides = detail::find_outline_sides(
         samples_along(joined({repeated(3.0, 20), repeated(3.30, 1), repeated(3.114, 3)})), kEast,
-        OutlineParams{});
+        test::shipped_settings().outline);
 
     REQUIRE(sides.size() == 1);
     check_side(sides[0], 3.0, 0.0, 6.0);
@@ -86,7 +88,7 @@ TEST_CASE("a thing longer than dent_length against the wall stays a wall of its 
     // 2.5 m long, over the 2.0 m dent_length
     const auto sides = detail::find_outline_sides(
         samples_along(joined({repeated(4.0, 4), repeated(3.7, 10), repeated(4.0, 4)})), kEast,
-        OutlineParams{});
+        test::shipped_settings().outline);
 
     CHECK(sides.size() == 3);
 }
@@ -96,7 +98,7 @@ TEST_CASE("two walls that stop short of their corner are stretched to meet") {
         {kEast, 4.0, 0.3, 2.7},
         {kNorth, 3.0, 0.2, 3.6},
     };
-    detail::join_outline_corners(sides, OutlineParams{});
+    detail::join_outline_corners(sides, test::shipped_settings().outline);
 
     CHECK(sides[0].to == doctest::Approx(3.0));
     CHECK(sides[1].to == doctest::Approx(4.0));
@@ -110,7 +112,7 @@ TEST_CASE("a wall that pokes past its corner by less than corner_overshoot is tr
         {kEast, 4.0, 0.3, 3.4},
         {kNorth, 3.0, 0.2, 3.6},
     };
-    detail::join_outline_corners(sides, OutlineParams{});
+    detail::join_outline_corners(sides, test::shipped_settings().outline);
 
     CHECK(sides[0].to == doctest::Approx(3.0));
 }
@@ -121,7 +123,7 @@ TEST_CASE("a perpendicular wall that runs on far past the side is not its corner
         {kEast, 4.0, 0.3, 1.7},
         {kNorth, 2.0, 0.2, 6.0},
     };
-    detail::join_outline_corners(sides, OutlineParams{});
+    detail::join_outline_corners(sides, test::shipped_settings().outline);
 
     CHECK(sides[0].to == doctest::Approx(1.7));
 }
@@ -135,7 +137,7 @@ TEST_CASE("where a corridor opens into a room, each side stops at the first wall
         {kWest, 2.7, 0.0, 1.0},   // room west wall, south of the corridor
         {kEast, 5.8, 0.0, 1.0},   // room east wall
     };
-    detail::join_outline_corners(sides, OutlineParams{});
+    detail::join_outline_corners(sides, test::shipped_settings().outline);
 
     CHECK(sides[0].to == doctest::Approx(2.7));  // not on to the far east wall
     CHECK(sides[2].to == doctest::Approx(1.2));  // the way into the corridor stays open

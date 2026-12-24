@@ -1,0 +1,5 @@
+overrides:
+  - files: "*.jsonc"
+    options:
+      # the backend's JSON reader accepts comments, not trailing commas
+      trailingComma: none

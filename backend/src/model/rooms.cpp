@@ -203,8 +203,8 @@ void cut_at_floor_ends(Tiles& tiles, const Grid& grid, const std::vector<TileFlo
     for (std::size_t i = 0; i < floor.size(); ++i) {
         if (floor[i].num_cells == 0) continue;
         const Eigen::AlignedBox2d box = box_of_cells(grid, floor[i].cells);
-        const Eigen::Vector2d low = box.min(), high = box.max();
-        const std::array<double, 4> floor_ends = {low.y(), high.x(), high.y(), low.x()};
+        const std::array<double, 4> floor_ends = {box.min().y(), box.max().x(), box.max().y(),
+                                                  box.min().x()};
         const Eigen::Vector2i tile = coordinates_of(tiles.shape, i);
         for (const Heading heading : kHeadings) {
             const Side side = side_of(tiles, tile, heading);
@@ -262,6 +262,25 @@ std::vector<bool> choose_inside_tiles(const Tiles& tiles, const std::vector<Tile
         }
     }
     return find_inside(inside_cost, outside_cost, pairs);
+}
+
+/// Gives room k the inside tiles reached from start, through sides with an opening.
+void join_tiles(const Tiles& tiles, const std::vector<bool>& is_inside, std::size_t start, int k,
+                std::vector<int>& room_of_tile) {
+    room_of_tile[start] = k;
+    std::queue<std::size_t> to_visit;
+    to_visit.push(start);
+    bfs(tiles.shape, std::move(to_visit), [&](std::size_t from, std::size_t to) {
+        if (!is_inside[to] || room_of_tile[to] != 0) return false;
+        const Eigen::Vector2i tile = coordinates_of(tiles.shape, from);
+        const Eigen::Vector2i neighbour = coordinates_of(tiles.shape, to);
+        for (const Heading heading : kHeadings) {
+            const Side side = side_of(tiles, tile, heading);
+            if (side.neighbour == neighbour && opening_on(side) == 0.0) return false;
+        }
+        room_of_tile[to] = k;
+        return true;
+    });
 }
 
 /// The outline of the tiles of room k, counter-clockwise from its lower-left corner, on the
@@ -348,6 +367,20 @@ bool touches(const WallBox& w, const Eigen::Vector2d& a, const Eigen::Vector2d& 
     return std::abs(face - normal_of(axis, a.x(), a.y())) <= d + kRoundingMargin;
 }
 
+std::vector<std::string> walls_around(const std::vector<Eigen::Vector2d>& outline,
+                                      const std::vector<WallBox>& walls, double touch_distance) {
+    std::vector<std::string> wall_ids;
+    for (const WallBox& wall : walls) {
+        for (std::size_t i = 0; i < outline.size(); ++i) {
+            const Eigen::Vector2d& next = outline[(i + 1) % outline.size()];
+            if (!touches(wall, outline[i], next, touch_distance)) continue;
+            wall_ids.push_back(wall.id);
+            break;
+        }
+    }
+    return wall_ids;
+}
+
 }  // namespace
 
 // cut the plane along the wall lines, choose the tiles that are inside with a min cut, then
@@ -370,34 +403,13 @@ std::vector<Room> find_rooms(const std::vector<WallBox>& walls, const Grid& grid
         const std::size_t start_index = at(tiles.shape, start.x(), start.y());
         if (!is_inside[start_index] || room_of_tile[start_index] != 0) continue;
 
-        room_of_tile[start_index] = ++k;
-        std::queue<std::size_t> to_visit;
-        to_visit.push(start_index);
-        bfs(tiles.shape, std::move(to_visit), [&](std::size_t from, std::size_t to) {
-            if (!is_inside[to] || room_of_tile[to] != 0) return false;
-            const Eigen::Vector2i tile = coordinates_of(tiles.shape, from);
-            const Eigen::Vector2i neighbour = coordinates_of(tiles.shape, to);
-            for (const Heading heading : kHeadings) {
-                const Side side = side_of(tiles, tile, heading);
-                if (side.neighbour == neighbour && opening_on(side) == 0.0) return false;
-            }
-            room_of_tile[to] = k;
-            return true;
-        });
-
+        join_tiles(tiles, is_inside, start_index, ++k, room_of_tile);
         Outline outline = trace_outline(tiles, room_of_tile, k);
         if (area_of(outline.corners) < room_params.min_area) continue;
         Room r;
         r.closed = outline.is_covered;
         r.outline = std::move(outline.corners);
-        for (const WallBox& wall : walls) {
-            for (std::size_t i = 0; i < r.outline.size(); ++i) {
-                const Eigen::Vector2d& next = r.outline[(i + 1) % r.outline.size()];
-                if (!touches(wall, r.outline[i], next, room_params.wall_touch_distance)) continue;
-                r.wall_ids.push_back(wall.id);
-                break;
-            }
-        }
+        r.wall_ids = walls_around(r.outline, walls, room_params.wall_touch_distance);
         out.push_back(r);
     }
     // ids by lower-left corner, not by pose order: the same map gives the same ids however

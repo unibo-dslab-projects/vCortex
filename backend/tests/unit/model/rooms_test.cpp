@@ -61,15 +61,15 @@ Eigen::AlignedBox2d floor_from(double x0, double y0, double x1, double y1) {
 
 FreeSpace seen_floor(const Grid& grid, const std::vector<Eigen::AlignedBox2d>& boxes) {
     FreeSpace space;
-    space.room_count = 1;
-    space.room_of_cell.assign(
+    space.zone_count = 1;
+    space.zone_of_cell.assign(
         static_cast<std::size_t>(grid.width) * static_cast<std::size_t>(grid.height), 0);
-    for (std::size_t i = 0; i < space.room_of_cell.size(); ++i) {
+    for (std::size_t i = 0; i < space.zone_of_cell.size(); ++i) {
         const Eigen::Vector2d middle =
             grid.origin +
             grid.cell * (coordinates_of(grid, i).cast<double>() + Eigen::Vector2d(0.5, 0.5));
         for (const Eigen::AlignedBox2d& box : boxes) {
-            if (box.contains(middle)) space.room_of_cell[i] = 1;
+            if (box.contains(middle)) space.zone_of_cell[i] = 1;
         }
     }
     return space;

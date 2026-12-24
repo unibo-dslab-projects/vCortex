@@ -144,7 +144,7 @@ until the robot walks in.
 
 ### A5. Grow the rooms
 
-**Code:** [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_rooms_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
+**Code:** [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_zone_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
 
 The cores are smaller than the rooms: the disk keeps them away from walls and door frames. So all
 cores grow together, one cell at a time, over `floor_areas` that are not `blocked`. Two rooms meet
@@ -154,7 +154,7 @@ cores grow together, one cell at a time, over `floor_areas` that are not `blocke
 
 ### A6. Floor with no core is a room of its own
 
-**Code:** [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_room` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call`
+**Code:** [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_zone` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call`
 
 The disk never fits in a corridor narrower than the disk (1.35 m). When the robot walks such a
 corridor on its own, its piece of `floor_areas` gets no core, and A5 has nothing to grow there. With no room, the
@@ -163,7 +163,7 @@ corridor on its own, its piece of `floor_areas` gets no core, and A5 has nothing
 So every piece of `floor_areas` that A5 left without a room gets the next room number.
 
 - A5 spreads over the same cells as A3, so a piece is either all room or no room at all, never half.
-- Each such piece is one new room, numbered after the cores: `room_count` + 1, + 2, …
+- Each such piece is one new room, numbered after the cores: `zone_count` + 1, + 2, …
 
 **Example, a real test** (the `narrow_corridor` scene): a corridor of 4.0 × 0.9 m, walked on its
 own.
@@ -182,7 +182,7 @@ the way in like a door.
 
 ### A7. Area
 
-**Code:** [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_rooms`
+**Code:** [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_zones`
 
 Area = (cells with a room number) × 0.05 × 0.05.
 
@@ -379,9 +379,9 @@ Every link goes to the line in the repository.
 | A2 fill one-cell holes | [`grids.cpp:42`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/geometry/grids.cpp#L42) `close_holes` · [`free_space.cpp:148`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L148) `call` |
 | A3 floor reached | [`free_space.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L85) `label_area_reached` · [`free_space.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L68) `spread_labels` · [`free_space.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L54) `disk_fits` · [`free_space.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L153) `call` |
 | A4 room cores | [`free_space.cpp:151`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L151) `door disk` · [`free_space.cpp:154`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L154) `call` |
-| A5 grow the rooms | [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_rooms_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
-| A6 floor with no core | [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_room` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call` |
-| A7 area | [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_rooms` |
+| A5 grow the rooms | [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_zone_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
+| A6 floor with no core | [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_zone` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call` |
+| A7 area | [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_zones` |
 | B1 cut along the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:100`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L100) `wall_lines` · [`rooms.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L113) `door rule` · [`rooms.cpp:130`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L130) `add_floor_ends` · [`rooms.cpp:146`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L146) `cut_plane` |
 | B2 cut where the floor ends | [`rooms.cpp:200`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L200) `cut_at_floor_ends` · [`rooms.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L219) `furniture rule` |
 | B3 choose the tiles inside | [`rooms.cpp:242`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L242) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:59`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L59) `find_inside` |

@@ -146,8 +146,8 @@ Eigen::AlignedBox2d box_of_cells(const Grid& grid, const Eigen::AlignedBox2i& ce
 Tiles cut_plane(const std::vector<WallBox>& walls, const Grid& grid, const FreeSpace& space,
                 const WallParams& p) {
     Eigen::AlignedBox2i floor_cells;
-    for (std::size_t i = 0; i < space.room_of_cell.size(); ++i) {
-        if (space.room_of_cell[i] != 0) floor_cells.extend(coordinates_of(grid, i));
+    for (std::size_t i = 0; i < space.zone_of_cell.size(); ++i) {
+        if (space.zone_of_cell[i] != 0) floor_cells.extend(coordinates_of(grid, i));
     }
     Tiles tiles;
     if (floor_cells.isEmpty()) return tiles;
@@ -181,8 +181,8 @@ struct TileFloor {
 std::vector<TileFloor> floor_on_tiles(const Tiles& tiles, const Grid& grid,
                                       const FreeSpace& space) {
     std::vector<TileFloor> floor(tiles.count());
-    for (std::size_t i = 0; i < space.room_of_cell.size(); ++i) {
-        if (space.room_of_cell[i] == 0) continue;
+    for (std::size_t i = 0; i < space.zone_of_cell.size(); ++i) {
+        if (space.zone_of_cell[i] == 0) continue;
         const Eigen::Vector2i cell = coordinates_of(grid, i);
         const Eigen::Vector2d middle =
             grid.origin + grid.cell * (cell.cast<double>() + Eigen::Vector2d::Constant(0.5));

@@ -81,7 +81,7 @@ void spread_labels(std::queue<std::size_t> cells_to_visit,
 /// Numbers the areas reached from the poses, from 1; 0 = not reached. A pose on an allowed cell
 /// where the disk fits, and not reached yet, opens a new area, which spreads as spread_labels
 /// does. With a one-cell disk and the low obstacles this finds the floor; with the door disk and
-/// the tall cells it finds the room cores, split at doors.
+/// the tall cells it finds the zone cores, split at doors.
 std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
                                               const std::vector<Eigen::Vector2i>& disk_offsets,
                                               const std::vector<std::uint32_t>& obstacles,
@@ -105,61 +105,61 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
     return label_of_cell;
 }
 
-/// Grows all rooms together, cell by cell, over the rest of the floor, so two rooms meet
+/// Grows all zones together, cell by cell, over the rest of the floor, so two zones meet
 /// halfway through the door between them.
-void expand_rooms_labels(std::vector<std::uint32_t>& room_of_cell,
-                         const std::vector<std::uint32_t>& floor_areas,
-                         const std::vector<std::uint32_t>& blocked, const Grid& grid) {
-    std::queue<std::size_t> room_cells;
-    for (std::size_t cell = 0; cell < room_of_cell.size(); ++cell) {
-        if (room_of_cell[cell]) room_cells.push(cell);
+void expand_zone_labels(std::vector<std::uint32_t>& zone_of_cell,
+                        const std::vector<std::uint32_t>& floor_areas,
+                        const std::vector<std::uint32_t>& blocked, const Grid& grid) {
+    std::queue<std::size_t> zone_cells;
+    for (std::size_t cell = 0; cell < zone_of_cell.size(); ++cell) {
+        if (zone_of_cell[cell]) zone_cells.push(cell);
     }
-    spread_labels(std::move(room_cells), room_of_cell, disk(0.0), blocked, floor_areas, grid);
+    spread_labels(std::move(zone_cells), zone_of_cell, disk(0.0), blocked, floor_areas, grid);
 }
 
-/// Gives a new room number to each reached floor area that no room grew into: an area too
-/// narrow for the door disk anywhere, such as a lone corridor, is still a room, so its walls
-/// are searched. Growth follows the same floor as floor_areas, so an area is either all room or
+/// Gives a new zone number to each reached floor area that no zone grew into: an area too
+/// narrow for the door disk anywhere, such as a lone corridor, is still a zone, so its walls
+/// are searched. Growth follows the same floor as floor_areas, so an area is either all zone or
 /// none of it.
-void number_floor_areas_without_room(FreeSpace& space,
+void number_floor_areas_without_zone(FreeSpace& space,
                                      const std::vector<std::uint32_t>& floor_areas) {
     const std::uint32_t floor_area_count =
         *std::max_element(floor_areas.begin(), floor_areas.end());
-    std::vector<std::uint32_t> room_of_floor_area(floor_area_count + 1, 0);
+    std::vector<std::uint32_t> zone_of_floor_area(floor_area_count + 1, 0);
     for (std::size_t cell = 0; cell < floor_areas.size(); ++cell) {
-        if (floor_areas[cell] == 0 || space.room_of_cell[cell] != 0) continue;
-        std::uint32_t& room = room_of_floor_area[floor_areas[cell]];
-        if (room == 0) room = static_cast<std::uint32_t>(++space.room_count);
-        space.room_of_cell[cell] = room;
+        if (floor_areas[cell] == 0 || space.zone_of_cell[cell] != 0) continue;
+        std::uint32_t& zone = zone_of_floor_area[floor_areas[cell]];
+        if (zone == 0) zone = static_cast<std::uint32_t>(++space.zone_count);
+        space.zone_of_cell[cell] = zone;
     }
 }
 
 }  // namespace
 
-FreeSpace find_floor_rooms(const std::vector<LidarPoint>& aligned, const Plane& floor,
+FreeSpace find_floor_zones(const std::vector<LidarPoint>& aligned, const Plane& floor,
                            const Grid& grid, const Trajectory& trajectory,
                            const FreeSpaceParams& params, double door_max) {
     FreeSpace space;
     if (grid.width <= 0 || grid.height <= 0) return space;
-    space.room_of_cell.assign(grid.num_points_in_cell.size(), 0);
+    space.zone_of_cell.assign(grid.num_points_in_cell.size(), 0);
     if (aligned.empty() || trajectory.empty()) return space;
 
     const ClassifiedCells cells = classify_cells(aligned, floor, grid, params);
     const std::vector<std::uint32_t> seen = close_holes(cells.floor_hit, grid);
     // a cell wider than door_max: tall cells and wall lines can measure a gap one cell apart,
-    // and a floor step that joins rooms the final rooms split loses the wall between them
+    // and a zone that spans two final rooms can lose the wall between them
     const std::vector<Eigen::Vector2i> door_disk = disk(door_max / grid.cell / 2.0 + 1.0);
     const std::vector<std::uint32_t> floor_areas =
         label_area_reached(trajectory, disk(0.0), cells.blocked, seen, grid);
-    space.room_of_cell = label_area_reached(trajectory, door_disk, cells.tall, floor_areas, grid);
-    space.room_count = *std::max_element(space.room_of_cell.begin(), space.room_of_cell.end());
-    expand_rooms_labels(space.room_of_cell, floor_areas, cells.blocked, grid);
-    number_floor_areas_without_room(space, floor_areas);
+    space.zone_of_cell = label_area_reached(trajectory, door_disk, cells.tall, floor_areas, grid);
+    space.zone_count = *std::max_element(space.zone_of_cell.begin(), space.zone_of_cell.end());
+    expand_zone_labels(space.zone_of_cell, floor_areas, cells.blocked, grid);
+    number_floor_areas_without_zone(space, floor_areas);
     // TODO: tell a closed room from one still open toward floor not seen yet
 
-    const auto room_cell_count = std::count_if(space.room_of_cell.begin(), space.room_of_cell.end(),
-                                               [](std::uint32_t room) { return room != 0; });
-    space.area = static_cast<double>(room_cell_count) * grid.cell * grid.cell;
+    const auto zone_cell_count = std::count_if(space.zone_of_cell.begin(), space.zone_of_cell.end(),
+                                               [](std::uint32_t zone) { return zone != 0; });
+    space.area = static_cast<double>(zone_cell_count) * grid.cell * grid.cell;
     return space;
 }
 

@@ -21,7 +21,6 @@ std::uint32_t zone_under(const FreeSpace& space, const FloorDrawing& drawing, in
     return space.zone_of_cell[drawing.cell_under(row, column)];
 }
 
-// 1.6 x 1.8 m rooms, 0.9 m door in the wall between them
 const std::vector<std::string> kTwoRoomsWalkedBoth = {
     "###################################", "#................#................#",
     "#................#................#", "#................#................#",

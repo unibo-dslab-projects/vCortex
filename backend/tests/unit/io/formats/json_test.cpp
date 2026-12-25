@@ -10,7 +10,6 @@
 namespace vcortex {
 namespace {
 
-/// One square room bounded by one wall, with the wall id the room lists.
 ModelResult one_room_result(const std::string& listed_wall_id) {
     ModelResult result;
     Level level;

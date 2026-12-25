@@ -15,7 +15,6 @@ constexpr double kSpacingMetres = 0.05;
 constexpr double kHeightToleranceMetres = 0.01;
 constexpr double kSlopeTolerance = 1e-3;
 
-/// Points every 5 cm over x in [0, width) and y in [0, depth), lying on the plane.
 // integer steps, so no rounding drift moves a point into the next tile
 std::vector<LidarPoint> points_on(const Plane& plane, double width_metres, double depth_metres) {
     std::vector<LidarPoint> points;

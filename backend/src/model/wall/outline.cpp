@@ -17,23 +17,19 @@ namespace vcortex {
 
 namespace {
 
-// the four ways out of a room, one per wall direction once the map is squared
 constexpr Direction kWaysOut[4] = {{Axis::X, 1}, {Axis::X, -1}, {Axis::Y, 1}, {Axis::Y, -1}};
 
-/// A band of row_count grid rows from first_row, walked out of the room together.
-/// Walk cells run along the walk direction, from 0 to walk_cell_count; rows run along the wall.
-/// For an X direction a walk cell is a grid x index and a row a grid y index; for Y, swapped.
+// walk cells run out of the room, rows along the wall: for an X direction a walk cell is a grid x
+// index and a row a grid y index; for Y, swapped
 struct Strip {
     Direction direction;
     int first_row = 0, row_count = 0, walk_cell_count = 0;
 };
 
-/// Grid index of the cell at walk_cell and row of the strip.
 std::size_t cell_at(const Grid& grid, const Strip& strip, int walk_cell, int row) {
     return strip.direction.axis == Axis::X ? at(grid, walk_cell, row) : at(grid, row, walk_cell);
 }
 
-/// Whether any row of the strip at walk_cell belongs to room.
 bool has_room_cell(const FreeSpace& space, std::uint32_t room, const Grid& grid, const Strip& strip,
                    int walk_cell) {
     for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
@@ -42,9 +38,8 @@ bool has_room_cell(const FreeSpace& space, std::uint32_t room, const Grid& grid,
     return false;
 }
 
-/// Walk cell of the room cell farthest out in the strip, or -1 when the strip misses the room.
-/// The search starts at the outer edge of the grid and goes in, so the first room cell met is
-/// the farthest out, and holes in the room floor (under a table) never stop it early.
+// from the outer edge of the grid inwards, so holes in the room floor (under a table) never stop it
+// early; -1 when the strip misses the room
 int find_outermost_room_cell(const FreeSpace& space, std::uint32_t room, const Grid& grid,
                              const Strip& strip) {
     for (int step = 0; step < strip.walk_cell_count; ++step) {
@@ -54,8 +49,7 @@ int find_outermost_room_cell(const FreeSpace& space, std::uint32_t room, const G
     return -1;
 }
 
-/// Whether any row of the strip at walk_cell holds a band point; false outside the grid.
-/// One row is enough: the rows fill each other's holes on a sparsely seen wall.
+// one row is enough: the rows fill each other's holes on a sparsely seen wall
 bool has_band_point(const Grid& band_grid, const Strip& strip, int walk_cell) {
     if (walk_cell < 0 || walk_cell >= strip.walk_cell_count) return false;
     for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
@@ -65,10 +59,8 @@ bool has_band_point(const Grid& band_grid, const Strip& strip, int walk_cell) {
     return false;
 }
 
-/// Walk cell of the wall, walking out from outermost_cell: the last cell with band points
-/// before max_gap_cells empty cells in a row. -1 when max_reach_cells runs out first, or when
-/// nothing is met. Furniture against the wall leaves shorter gaps, so the walk goes through
-/// it to the wall behind.
+// furniture against the wall leaves gaps under max_gap_cells, so the walk goes through it to the
+// wall behind; -1 when it finds none
 int find_wall_cell(const Grid& band_grid, const Strip& strip, int outermost_cell,
                    int max_reach_cells, int max_gap_cells) {
     int last_occupied_step = 0, empty_cells = 0;
@@ -86,10 +78,8 @@ int find_wall_cell(const Grid& band_grid, const Strip& strip, int outermost_cell
     return -1;
 }
 
-/// Position of the wall face on the walk axis (metres): the median of the band point means in
-/// the face_depth_cells cells up to wall_cell, over all rows of the strip. The lidar sees only
-/// the inner face of a wall, so those points are the face; the narrow window keeps furniture in
-/// front of it out. Empty when the window holds no point.
+// the lidar sees only the inner face of a wall; the narrow window keeps furniture in front of it
+// out
 std::optional<double> find_face(const Grid& band_grid, const Strip& strip, int wall_cell,
                                 int face_depth_cells) {
     std::vector<double> positions;
@@ -107,11 +97,6 @@ std::optional<double> find_face(const Grid& band_grid, const Strip& strip, int w
     return median(std::move(positions));
 }
 
-/// The wall faces of room seen in direction, as one WallFaceSample per strip, in order along
-/// the wall. The grid is cut into strips of parameters.strip across the walls, the last one
-/// shorter when the grid is not a whole number of strips; each strip that touches the room gives
-/// one sample, with or without a face. Strips that miss the room give none. Neighbouring samples
-/// are joined into outline sides afterwards.
 std::vector<detail::WallFaceSample> sample_wall_faces(const FreeSpace& space, std::uint32_t room,
                                                       const Grid& band_grid, Direction direction,
                                                       const OutlineParams& parameters) {
@@ -119,7 +104,6 @@ std::vector<detail::WallFaceSample> sample_wall_faces(const FreeSpace& space, st
     const int walk_cell_count = direction.axis == Axis::X ? band_grid.width : band_grid.height;
     const double along_start =
         direction.axis == Axis::X ? band_grid.origin.y() : band_grid.origin.x();
-    // from meters to cells
     const int cells_per_strip = num_cells_in_len(parameters.strip, band_grid.cell);
     const int max_gap_cells = num_cells_in_len(parameters.max_gap, band_grid.cell);
     const int max_reach_cells = num_cells_in_len(parameters.max_reach, band_grid.cell);
@@ -142,7 +126,6 @@ std::vector<detail::WallFaceSample> sample_wall_faces(const FreeSpace& space, st
     return samples;
 }
 
-// neighbouring strips that agree on one position
 struct Segment {
     double from = 0.0, to = 0.0;
     std::vector<double> faces;
@@ -150,8 +133,6 @@ struct Segment {
 
 double segment_length(const Segment& segment) { return segment.to - segment.from; }
 
-/// Takes samples of wall faces and splits them into segments and merge them
-/// into a single segment if they are close enough.
 std::vector<Segment> split_into_segments(const std::vector<detail::WallFaceSample>& samples,
                                          double segment_jump) {
     std::vector<Segment> segments;
@@ -168,8 +149,6 @@ std::vector<Segment> split_into_segments(const std::vector<detail::WallFaceSampl
     return segments;
 }
 
-/// Merges close segments by extending them to cover the gap, so they are treated as a single
-/// segment.
 void merge_close_segments(std::vector<Segment>& segments, double merge_distance) {
     std::vector<Segment> merged;
     for (Segment& segment : segments) {
@@ -186,9 +165,8 @@ void merge_close_segments(std::vector<Segment>& segments, double merge_distance)
     segments = std::move(merged);
 }
 
-// a short segment lying a little inward of a neighbour is furniture against the wall: the neighbour
-// grows over it and the strips of the dent do not vote
-// repeated until nothing changes, because removing one dent can expose the next
+// a short segment a little inward of a neighbour is furniture against the wall, so its strips do
+// not vote; repeated, because removing one dent can expose the next
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 void bridge_dents(std::vector<Segment>& segments, int outward, const OutlineParams& parameters) {
     bool bridged_one = true;
@@ -199,14 +177,12 @@ void bridge_dents(std::vector<Segment>& segments, int outward, const OutlinePara
             const Segment& dent = segments[static_cast<std::size_t>(dent_index)];
             if (segment_length(dent) > parameters.dent_length + kRoundingMargin) continue;
 
-            // closer to the real-possible value
             const double dent_face = median(dent.faces);
             int host_index = -1;
             for (const int neighbour_index : {dent_index - 1, dent_index + 1}) {
                 if (neighbour_index < 0 || neighbour_index >= segment_count) continue;
                 const Segment& neighbour = segments[static_cast<std::size_t>(neighbour_index)];
                 const double outward_offset = (median(neighbour.faces) - dent_face) * outward;
-                // the dent is already part of the allignment || the dent is too deep
                 if (outward_offset <= parameters.merge_distance ||
                     outward_offset > parameters.dent_depth + kRoundingMargin) {
                     continue;
@@ -228,7 +204,6 @@ void bridge_dents(std::vector<Segment>& segments, int outward, const OutlinePara
     }
 }
 
-// too few strips agree to call it a wall
 void drop_short_segments(std::vector<Segment>& segments, int min_strips_per_segment) {
     segments.erase(std::remove_if(segments.begin(), segments.end(),
                                   [&](const Segment& segment) {
@@ -238,17 +213,13 @@ void drop_short_segments(std::vector<Segment>& segments, int min_strips_per_segm
                    segments.end());
 }
 
-// the end of side that heads towards heading: -1 from, +1 to
+// heading: -1 for from, +1 for to
 double end_towards(const OutlineSide& side, int heading) {
     return heading < 0 ? side.from : side.to;
 }
 
-/// Where the end of side heading towards end_heading meets a perpendicular wall: the face of the
-/// nearest wall, facing either way, when each of the two reaches the other's face (short of it
-/// by up to corner_max_extension, past it by up to corner_overshoot). Either end of the wall may
-/// reach the side, so a wall that the side's face crosses in its middle is a T, not a corner.
-/// The nearest wins, so a corridor side stops at the room wall it runs into, not at the far
-/// wall of the room. The end itself when no wall fits, so the end stays where it was seen.
+// the nearest wall wins, so a corridor side stops at the room wall it runs into, not at the far
+// one; a wall that the side's face crosses in its middle is a T, not a corner
 double find_corner(const OutlineSide& side, int end_heading, const std::vector<OutlineSide>& sides,
                    const OutlineParams& parameters) {
     // signed gap along the way an end heads: positive = stretch, negative = trim back

@@ -17,7 +17,6 @@
 
 namespace vcortex {
 
-/// Struct representing a single model run output, already written in every format
 struct ModelOutput {
     std::uint32_t seq = 0;
     std::uint64_t source_number = 0;  // the source it was computed for
@@ -25,39 +24,33 @@ struct ModelOutput {
     std::map<std::string, std::string> by_format;  // format id -> bytes
 };
 
-/// One thread running run_model and every format writer when the map store changed
-/// wakes on period, not per delta: a burst costs one run; new settings wake it at once
+/// Wakes on period, not per delta: a burst costs one run. New settings wake it at once.
 class ModelWorker {
 public:
-    // called on the worker thread after each run; a slow listener delays the next run
+    /// Called on the worker thread after each run; a slow listener delays the next run.
     using Listener = std::function<void(const std::shared_ptr<const ModelOutput>&)>;
 
-    /// Creates the worker without starting its thread; each run reads the settings in use then,
-    /// and on_output is called after each run.
+    /// Does not start the thread. Each run reads the settings in use then.
     ModelWorker(MapStore& store, const CurrentSettings& settings, const AppState& state,
                 double period_s, Listener on_output);
-    /// Stops the thread before the worker goes away.
     ~ModelWorker();
     ModelWorker(const ModelWorker&) = delete;
     ModelWorker& operator=(const ModelWorker&) = delete;
 
-    /// Starts the worker thread. Kept out of the constructor because the listener
-    /// may use its owner, which is still being built.
+    /// Not done by the constructor: the listener may use its owner, which is still being built.
     void start();
-    /// Stops the worker thread and waits for it to end.
+    /// Waits for the run in progress to end.
     void stop();
 
-    /// Runs the model again on the same map at once, e.g. after new settings.
+    /// Runs the model at once on the same map, e.g. after new settings.
     void rerun();
 
-    /// Returns the last output of the current source, shared and not copied, so a download and a
-    /// broadcast read the same bytes; nothing before the first run or once a new source began.
+    /// Shared, not copied, so a download and a broadcast read the same bytes. Null before the first
+    /// run and once a new source began.
     std::shared_ptr<const ModelOutput> latest() const;
 
 private:
-    /// Runs the model once at start, then again on each period or wake-up, until stop.
     void loop();
-    /// Runs the model and every format writer on the map, if the map changed since the last run.
     void run_once(const ModelSettings& settings);
 
     MapStore& store_;

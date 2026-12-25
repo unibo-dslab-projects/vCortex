@@ -11,7 +11,6 @@
 namespace vcortex {
 namespace {
 
-// one pose at (x, 2, 0) facing yaw, laid out as the robot sends it
 std::string one_pose_frame(float x, float yaw) {
     std::string bytes(kFrameHeaderSize + kPoseRecordSize, '\0');
     bytes[0] = static_cast<char>(FrameKind::Poses);

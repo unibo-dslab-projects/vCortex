@@ -19,49 +19,42 @@ struct StoreStatus {
     std::size_t points = 0;
 };
 
-// the backend's copy of the source's map: one point per voxel, keyed like the source keys it
-// one mutex for everything: take() copies out, so the model runs unlocked and ingest never
-// waits for it
+// one mutex for everything: take() copies out, so the model runs unlocked and ingest never waits
 class MapStore {
 public:
-    /// Forgets the old map and trajectory, ready for a new source with the given voxel size.
     void reset(double voxel_size);
 
-    /// Stores a full map. A new run_id drops the old points and poses; the same run_id
-    /// replaces each point in its voxel.
+    /// A new run_id drops the old points and poses; the same one replaces each point in its voxel.
     void put_map(std::uint32_t run_id, std::uint32_t seq, const std::vector<LidarPoint>& points);
 
-    /// Stores a delta and returns where each point landed in the point list (new voxels go at the
-    /// end). Returns nothing, and stores nothing, if seq does not follow the last one of this run.
+    /// Returns where each point landed in the point list. Returns nothing, and stores nothing, if
+    /// seq does not follow the last one of this run.
     std::optional<std::vector<std::uint32_t>> put_delta(std::uint32_t run_id, std::uint32_t seq,
                                                         const std::vector<LidarPoint>& points);
 
-    /// Adds the poses to the trajectory, or drops them if they belong to another run.
+    /// Drops the poses if they belong to another run.
     void put_poses(std::uint32_t run_id, const std::vector<Pose>& poses);
 
-    /// Returns a copy of the map if it changed since the last take, nothing otherwise.
+    /// Returns nothing if the map did not change since the last take.
     std::optional<Survey> take();
 
-    /// Returns a copy of the map without marking it as taken, for a viewer that just joined.
+    /// Unlike take, leaves the map marked as changed: for a viewer that just joined.
     std::optional<Survey> peek() const;
 
-    /// Marks the map as changed, so the model runs again on it (e.g. after new settings).
+    /// Marks the map as changed, so the model runs again on it, e.g. after new settings.
     void touch();
 
-    /// Returns the current run, seq and the number of points.
     StoreStatus status() const;
 
 private:
     struct KeyHash {
-        /// Returns the hash of a voxel index.
         std::size_t operator()(const Eigen::Vector3i& k) const;
     };
 
-    /// Returns the voxel index in x, y and z of the given point.
     Eigen::Vector3i key_of(const LidarPoint& p) const;
-    /// Inserts the point, or replaces the one already in its voxel, returning its index in points_.
+    // returns the index in points_
     std::size_t upsert(const LidarPoint& p);
-    /// Returns a copy of the map; the caller must already hold mutex_.
+    // the caller must already hold mutex_
     Survey copy_locked() const;
 
     mutable std::mutex mutex_;

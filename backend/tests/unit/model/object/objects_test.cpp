@@ -12,7 +12,6 @@ namespace {
 constexpr double kCellMetres = 0.05;  // objects.cell
 constexpr float kPointSpacingMetres = 0.025F;
 
-/// Points 2.5 cm apart over the rectangle from (x0, y0) to (x1, y1), one layer per height.
 void add_block(std::vector<LidarPoint>& points, float x0, float y0, float x1, float y1,
                const std::vector<float>& heights_metres) {
     const auto columns = static_cast<int>(std::lround((x1 - x0) / kPointSpacingMetres));

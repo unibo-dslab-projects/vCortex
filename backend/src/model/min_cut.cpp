@@ -31,8 +31,7 @@ struct Network {
 
 constexpr std::size_t kNotReached = std::numeric_limits<std::size_t>::max();
 
-// the pipe that first reached each node, walking from start through pipes with room left
-std::vector<std::size_t> reach(const Network& network, std::size_t start) {
+std::vector<std::size_t> find_pipe_into_each_node(const Network& network, std::size_t start) {
     std::vector<std::size_t> pipe_into(network.pipes_from.size(), kNotReached);
     std::vector<bool> reached(network.pipes_from.size(), false);
     reached[start] = true;
@@ -71,7 +70,7 @@ std::vector<bool> find_inside(const std::vector<double>& inside_cost,
         network.connect(pair.first, pair.second, pair.split_cost, pair.split_cost);
     }
 
-    std::vector<std::size_t> pipe_into = reach(network, source);
+    std::vector<std::size_t> pipe_into = find_pipe_into_each_node(network, source);
     while (pipe_into[sink] != kNotReached) {
         double flow = std::numeric_limits<double>::infinity();
         for (std::size_t node = sink; node != source;
@@ -83,7 +82,7 @@ std::vector<bool> find_inside(const std::vector<double>& inside_cost,
             network.pipes[pipe_into[node]].capacity_left -= flow;
             network.pipes[pipe_into[node] ^ 1].capacity_left += flow;
         }
-        pipe_into = reach(network, source);
+        pipe_into = find_pipe_into_each_node(network, source);
     }
 
     std::vector<bool> is_inside(item_count);

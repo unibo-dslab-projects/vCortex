@@ -20,7 +20,6 @@ std::vector<Eigen::Vector2i> disk(double radius_cells) {
     const int reach = static_cast<int>(std::floor(radius_cells + kRoundingMargin));
     std::vector<Eigen::Vector2i> out;
 
-    // keeping only the points within the circle
     for (int dy = -reach; dy <= reach; ++dy) {
         for (int dx = -reach; dx <= reach; ++dx) {
             if (dx * dx + dy * dy <= radius_cells * radius_cells + kRoundingMargin)

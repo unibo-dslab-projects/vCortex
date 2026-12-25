@@ -22,9 +22,7 @@ constexpr double kPairMax = 0.35;
 
 double piece_length(const WallBox& piece) { return piece.to - piece.from; }
 
-/// Index of the side in sides that is the other face of the wall behind side, or sides.size():
-/// a side of the same axis facing back, kPairMin to kPairMax behind side's face, overlapping it.
-/// The nearest wins.
+// sides.size() when no side is the other face
 std::size_t find_other_face(const OutlineSide& side, const std::vector<OutlineSide>& sides,
                             const std::vector<bool>& is_paired) {
     std::size_t other_face = sides.size();
@@ -47,8 +45,6 @@ std::size_t find_other_face(const OutlineSide& side, const std::vector<OutlineSi
     return other_face;
 }
 
-/// One piece per wall: two faces of one wall between two rooms make one piece as thick as their
-/// distance; a side alone makes a piece wall_thickness thick, half of it behind the face.
 std::vector<WallBox> make_pieces(const std::vector<OutlineSide>& sides, double wall_thickness) {
     std::vector<WallBox> pieces;
     std::vector<bool> is_paired(sides.size(), false);
@@ -77,10 +73,8 @@ std::vector<WallBox> make_pieces(const std::vector<OutlineSide>& sides, double w
     return pieces;
 }
 
-/// The pieces split into lines: the longest piece left opens a line, and every piece left with
-/// its axis, and its center within collinear_tolerance of the longest's, joins it.
-/// The longest leads because it was seen over the most metres: a short stray piece never
-/// decides where a line is, and a chain of pieces each near the next never grows past it.
+// the longest leads, as it was seen over the most metres: a short stray piece never decides where a
+// line is, and pieces each near the next never chain past it
 std::vector<std::vector<WallBox>> group_into_lines(std::vector<WallBox> pieces,
                                                    double collinear_tolerance) {
     std::stable_sort(pieces.begin(), pieces.end(), [](const WallBox& a, const WallBox& b) {
@@ -106,8 +100,6 @@ std::vector<std::vector<WallBox>> group_into_lines(std::vector<WallBox> pieces,
     return lines;
 }
 
-/// Joins the pieces of each line across gaps up to min_gap into one wall; center and thickness
-/// become the means weighted by length.
 std::vector<WallBox> join_collinear(std::vector<WallBox> pieces, const WallParams& p) {
     std::vector<WallBox> out;
     for (std::vector<WallBox>& line : group_into_lines(std::move(pieces), p.collinear_tolerance)) {
@@ -125,7 +117,6 @@ std::vector<WallBox> join_collinear(std::vector<WallBox> pieces, const WallParam
         };
         for (std::size_t k = 1; k < line.size(); ++k) {
             const WallBox& n = line[k];
-            // merging the close pieces
             if (n.from - cur.to <= p.min_gap + kRoundingMargin) {
                 cur.to = std::max(cur.to, n.to);
                 const double nw = piece_length(n);
@@ -146,9 +137,7 @@ std::vector<WallBox> join_collinear(std::vector<WallBox> pieces, const WallParam
     return out;
 }
 
-/// Closes corners of wall pieces by snapping their ends to the centerline of a perpendicular wall
-/// within corner_gap, extending or trimming them as needed. Each end snaps only to walls on its
-/// own half of the piece, so a short piece never has both ends on one wall and no length left.
+// each end snaps only to walls on its own half, so a short piece never has both ends on one wall
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 void close_corners(std::vector<WallBox>& walls, const WallParams& p) {
     const std::vector<WallBox> before = walls;
@@ -171,7 +160,6 @@ void close_corners(std::vector<WallBox>& walls, const WallParams& p) {
     }
 }
 
-// true when a point lies beyond a side of this axis whose span holds its position along the wall;
 // a negative margin only counts points more than -margin past the face
 bool is_out_outline_side(Axis axis, double normal_coordinate, double along_coordinate,
                          const std::vector<OutlineSide>& outline, double margin) {
@@ -186,7 +174,6 @@ bool is_out_outline_side(Axis axis, double normal_coordinate, double along_coord
     return false;
 }
 
-// the box around every side's ends, grown by clearance; empty for an empty outline
 Eigen::AlignedBox2d find_outline_box(const std::vector<OutlineSide>& outline, double clearance) {
     Eigen::AlignedBox2d box;
     for (const OutlineSide& side : outline) {
@@ -199,8 +186,7 @@ Eigen::AlignedBox2d find_outline_box(const std::vector<OutlineSide>& outline, do
     return {box.min() - grow, box.max() + grow};
 }
 
-// inside when within the outline's box, already grown by clearance, and past no side by more
-// than it; the box catches points past a corner, where no side faces them
+// the box catches points past a corner, where no side faces them
 bool is_inside_any_outline(double x, double y,
                            const std::vector<std::vector<OutlineSide>>& room_outlines,
                            const std::vector<Eigen::AlignedBox2d>& outline_boxes,
@@ -215,12 +201,10 @@ bool is_inside_any_outline(double x, double y,
     return false;
 }
 
-/// Distance from a point to the wall body, a box thickness wide; 0 inside it. Exact up to
-/// max_distance; past it, some value above max_distance, so a far wall skips the hypot.
+// exact up to max_distance; past it, some value above it, so a far wall skips the hypot
 double distance_from_point_to_wall(double x, double y, const WallBox& w, double max_distance) {
     const double dn =
         std::max(0.0, std::abs(normal_of(w.axis, x, y) - w.center) - w.thickness / 2.0);
-    // hypot(dn, du) >= dn
     if (dn > max_distance) return dn;
     const double u = along_of(w.axis, x, y);
     const double du = std::max({0.0, w.from - u, u - w.to});
@@ -247,7 +231,6 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
     });
     for (std::size_t i = 0; i < walls.size(); ++i) walls[i].id = "wall-" + std::to_string(i + 1);
 
-    // band points near a wall body count for that wall; the rest inside a room are furniture
     for (const LidarPoint& pt : aligned) {
         const double h = height_above(floor, pt);
         if (h < band_lo || h >= band_hi) continue;

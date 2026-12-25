@@ -9,7 +9,6 @@
 
 namespace vcortex {
 
-/// Top view of the band points: how many fall in each square cell, and where on average.
 // built twice per run (raw for dominant_yaw, then aligned): turning moves points into other cells
 struct Grid : GridShape {
     // band points per cell, indexed by at(); saturates at the type's maximum
@@ -19,16 +18,13 @@ struct Grid : GridShape {
     std::vector<Eigen::Vector2d> mean;
 };
 
-/// Counts the points between band_lo and band_hi, metres above the floor, per cell of a grid
-/// that covers those points only: floor, ceiling and stray points outside the band neither
-/// fill it nor grow it. Points with intensity below min_intensity are left out the same way, so a
-/// weak return past glass never counts as wall. Throws when the band would be too large for one
-/// level.
+/// Counts the points from band_lo to band_hi, metres above the floor, with at least min_intensity:
+/// weak returns past glass are not wall. Throws when they span too much for one level.
 Grid build_grid(const std::vector<LidarPoint>& aligned, const Plane& floor, double band_lo,
                 double band_hi, double cell, double min_intensity = 0.0);
 
-/// Returns the mean point of every cell holding at least min_column points.
-// min_column keeps one-voxel specks from voting in dominant_yaw
+/// Mean point of each cell with at least min_column points, so one-voxel specks do not vote in
+/// dominant_yaw.
 std::vector<Eigen::Vector2d> band_cells(const Grid& grid, std::uint16_t min_column);
 
 }  // namespace vcortex

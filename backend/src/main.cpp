@@ -22,6 +22,9 @@ using namespace vcortex;
 // a saved pcd need not hold one point per 5 cm voxel: 0.1 mm keeps its points apart
 constexpr double kOfflineVoxel = 0.0001;
 
+// port 0 would let the system pick a random one
+constexpr int kLowestPort = 1;
+
 constexpr const char* kUsage =
     "usage: vcortex --config model.jsonc [--port 9002] [--map map.pcd]\n";
 
@@ -63,9 +66,8 @@ int main(int argc, char** argv) {
         for (int i = 1; i < argc; ++i) {
             const std::string_view arg = argv[i];
             if (arg == "--port" && i + 1 < argc) {
-                // port 0 would let the system pick a random one
                 const int requested_port = std::stoi(argv[++i]);
-                if (requested_port < 1 ||
+                if (requested_port < kLowestPort ||
                     requested_port > std::numeric_limits<std::uint16_t>::max()) {
                     std::cerr << kUsage;
                     return EXIT_FAILURE;

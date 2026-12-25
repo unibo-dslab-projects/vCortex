@@ -16,7 +16,9 @@ namespace {
 constexpr const char* kWalls = "WALLS";
 constexpr const char* kRooms = "ROOMS";
 constexpr const char* kObjects = "OBJECTS";
-constexpr double kTextHeight = 0.25;  // metres
+constexpr double kTextHeightMetres = 0.25;
+constexpr const char* kClosedPolyline = "1";
+constexpr const char* kUnitMetres = "6";
 
 // ascii dxf is a list of pairs: group code on one line, value on the next
 void pair(std::string& out, int code, const std::string& value) {
@@ -61,7 +63,7 @@ void polyline(std::string& out, const char* layer, const std::vector<Eigen::Vect
     pair(out, 8, layer);
     pair(out, 100, "AcDbPolyline");
     pair(out, 90, std::to_string(vertices.size()));
-    pair(out, 70, "1");  // closed: the last vertex joins the first
+    pair(out, 70, kClosedPolyline);
     for (const Eigen::Vector2d& v : vertices) {
         pair(out, 10, v.x());
         pair(out, 20, v.y());
@@ -77,7 +79,7 @@ void text(std::string& out, const char* layer, const Eigen::Vector2d& at, const 
     pair(out, 10, at.x());
     pair(out, 20, at.y());
     pair(out, 30, 0.0);
-    pair(out, 40, kTextHeight);
+    pair(out, 40, kTextHeightMetres);
     pair(out, 1, one_line(s));
     pair(out, 72, "1");
     pair(out, 11, at.x());
@@ -148,7 +150,7 @@ std::string to_dxf(const ModelResult& result) {
     pair(out, 9, "$ACADVER");
     pair(out, 1, "AC1015");  // r2000, the first version with LWPOLYLINE
     pair(out, 9, "$INSUNITS");
-    pair(out, 70, "6");  // metres
+    pair(out, 70, kUnitMetres);
     pair(out, 0, "ENDSEC");
 
     pair(out, 0, "SECTION");

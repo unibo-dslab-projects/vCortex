@@ -70,6 +70,8 @@ npm run dev
 After a change to a schema in `backend/schema/`, run `npm run generate-types` in
 `frontend/` to rebuild the types in `src/types/`.
 
+The rule for comments is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Images
 
 | Image              | Base                                        | Contents                                                          |

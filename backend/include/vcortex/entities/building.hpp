@@ -10,12 +10,11 @@
 
 namespace vcortex {
 
-/// Who set a level's wall height: the default value, or a person.
 enum class HeightSource { Default, User };
 
-// mirrors schema/twin.schema.json; ifc (open bim standard) names
+// mirrors schema/twin.schema.json; the names follow ifc, the open bim standard: IfcWall, IfcSpace,
+// IfcBuildingElementProxy
 
-// IfcWall
 struct Wall {
     std::string id;
     Eigen::Vector2d start = Eigen::Vector2d::Zero();
@@ -24,7 +23,6 @@ struct Wall {
     std::size_t num_points = 0;
 };
 
-// IfcSpace
 struct Room {
     std::string id;
     std::optional<std::string> name;
@@ -33,7 +31,6 @@ struct Room {
     bool closed = false;
 };
 
-// IfcBuildingElementProxy
 struct Object {
     std::string id;
     std::string kind = "unknown";

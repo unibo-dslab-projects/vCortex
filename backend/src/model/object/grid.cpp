@@ -20,7 +20,6 @@ ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, do
 
     const Eigen::AlignedBox3f bounds = get_points_bounding_box(furniture_points);
 
-    // adding padding to support spatial algorithms boundary conditions
     const double padding_metres = padding_cells * cell;
     grid.origin = {bounds.min().x() - padding_metres, bounds.min().y() - padding_metres};
     // as doubles: a huge span would overflow an int before the size check
@@ -42,7 +41,6 @@ ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, do
     grid.cell_of_point.reserve(furniture_points.size());
     std::vector<std::uint32_t> point_count(cell_count, 0);
 
-    // voxeling the points cloud in a 2D grid, counting points per cell
     for (const LidarPoint& point : furniture_points) {
         // clamped: rounding can push a point on the max edge one cell past the data
         const Eigen::Vector2i point_cell =

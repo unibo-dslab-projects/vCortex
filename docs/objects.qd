@@ -69,7 +69,7 @@ the walls. It is turned back to the map's own angle at the end.
 
 ## O2. Closing: fill the gaps inside an object
 
-**Code:** [`grids.hpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L53) `grow` · [`grids.hpp:79`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L79) `shrink` · [`objects.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L29) `closing`
+**Code:** [`grids.hpp:48`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L48) `grow` · [`grids.hpp:71`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L71) `shrink` · [`objects.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L29) `closing`
 
 **Grow** by `close_radius`, then **shrink** by the same. Gaps inside a thing, left by a glass top
 or a missed return, get filled. The outside edge stays where it was.
@@ -115,7 +115,7 @@ Opening cut away cells that belong to an object: the bridge above, the thin edge
 
 ## O6. Cut each piece into boxes
 
-**Code:** [`boxes.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L60) `split_into_boxes` · [`boxes.cpp:19`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L19) `find_largest_full_rectangle` · [`boxes.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L54) `is_too_thin`
+**Code:** [`boxes.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L58) `split_into_boxes` · [`boxes.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L17) `find_largest_full_rectangle` · [`boxes.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L52) `is_too_thin`
 
 A piece is not always a rectangle: an L, a U, a ring. Each piece is cut into boxes.
 
@@ -147,7 +147,7 @@ So one **L-shaped** desk gives **two objects**.
 
 ## O7. Make the objects
 
-**Code:** [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:82`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L82) `yaw`
+**Code:** [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:81`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L81) `yaw`
 
 For each box:
 
@@ -217,12 +217,12 @@ Every link goes to the line in the repository.
 | Step | Code |
 |---|---|
 | O1 grid | [`grid.cpp:15`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/grid.cpp#L15) `build_object_grid` |
-| O2 closing | [`grids.hpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L53) `grow` · [`grids.hpp:79`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L79) `shrink` · [`objects.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L29) `closing` |
+| O2 closing | [`grids.hpp:48`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L48) `grow` · [`grids.hpp:71`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/geometry/grids.hpp#L71) `shrink` · [`objects.cpp:29`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L29) `closing` |
 | O3 opening | [`objects.cpp:31`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L31) `opening` |
 | O4 label | [`labels.cpp:14`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L14) `label_objects` |
 | O5 give back | [`labels.cpp:32`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L32) `assign_non_labelled_objects` |
-| O6 boxes | [`boxes.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L60) `split_into_boxes` · [`boxes.cpp:19`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L19) `find_largest_full_rectangle` · [`boxes.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L54) `is_too_thin` |
-| O7 objects | [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:82`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L82) `yaw` |
+| O6 boxes | [`boxes.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L58) `split_into_boxes` · [`boxes.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L17) `find_largest_full_rectangle` · [`boxes.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L52) `is_too_thin` |
+| O7 objects | [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:81`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L81) `yaw` |
 
 ## What the tests check
 

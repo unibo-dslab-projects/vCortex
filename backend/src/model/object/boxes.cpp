@@ -12,10 +12,8 @@ namespace vcortex {
 
 namespace {
 
-/// Largest rectangle whose cells are all set in is_unboxed; an empty box when none is.
-/// Row by row, each column holds how many unboxed cells stack up to that row, and a stack of
-/// rising heights closes, on every drop, the widest rectangle of the height that ends.
-// shortcut: scans the whole grid for every box; bound it to the piece if many pieces slow it
+// a stack of rising column heights closes, at each drop, the widest rectangle of the height that
+// ends shortcut: scans the whole grid for every box; bound it to the piece if many pieces slow it
 Eigen::AlignedBox2i find_largest_full_rectangle(const ObjectGrid& grid,
                                                 const std::vector<std::uint8_t>& is_unboxed) {
     // one extra column of height 0 closes every rectangle still open at the row end

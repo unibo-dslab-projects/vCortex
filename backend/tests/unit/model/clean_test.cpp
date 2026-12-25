@@ -12,7 +12,6 @@ constexpr int kMeanNeighbours = 20;
 constexpr double kStddevMultiplier = 2.0;
 constexpr float kIntensity = 120.0F;
 
-/// A 10 x 10 x 10 block of points 5 cm apart, then one point 10 m away from it.
 std::vector<LidarPoint> block_and_far_point() {
     std::vector<LidarPoint> points;
     for (int x = 0; x < 10; ++x) {

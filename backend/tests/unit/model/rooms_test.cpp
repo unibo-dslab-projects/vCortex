@@ -14,7 +14,6 @@ namespace {
 
 constexpr double kWallThicknessMetres = 0.10;
 
-/// A wall of constant x (Axis::X) or constant y (Axis::Y), at center.
 WallBox wall_at(const std::string& id, Axis axis, double center, double from, double to) {
     WallBox wall;
     wall.id = id;
@@ -39,7 +38,6 @@ std::vector<WallBox> two_rooms_with_door(double door_width_metres) {
     };
 }
 
-/// 5 cm cells with half a metre spare around the two rooms.
 Grid grid_around_two_rooms() {
     Grid grid;
     grid.cell = 0.05;
@@ -55,7 +53,6 @@ Pose pose_at(double x, double y) {
     return pose;
 }
 
-/// The floor seen from (x0, y0) to (x1, y1), in metres.
 Eigen::AlignedBox2d floor_from(double x0, double y0, double x1, double y1) {
     return {Eigen::Vector2d(x0, y0), Eigen::Vector2d(x1, y1)};
 }
@@ -93,7 +90,6 @@ std::vector<Room> find_two_rooms(const std::vector<WallBox>& walls, const Trajec
     return find_rooms_on({floor_from(0.05, 0.05, 5.95, 3.95)}, walls, poses, parameters);
 }
 
-/// A 6 x 4 m room with its upper right 3 x 2 m corner cut out.
 std::vector<WallBox> l_shaped_walls() {
     return {
         wall_at("bottom", Axis::Y, 0.0, 0.0, 6.0),      wall_at("left", Axis::X, 0.0, 0.0, 4.0),

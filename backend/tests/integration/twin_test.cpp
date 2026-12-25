@@ -26,7 +26,6 @@ constexpr double kToleranceMetres = 0.001 + 1e-9;
 constexpr double kRadiansPerDegree = 3.14159265358979323846 / 180.0;
 const std::string kTurnPrefix = "turn_degrees: ";
 
-/// A drawn floor, turned about the map origin before the model sees it.
 struct Scene {
     double turn_radians = 0.0;
     std::vector<std::string> rows;
@@ -49,7 +48,6 @@ Scene read_scene(const std::filesystem::path& path) {
     return scene;
 }
 
-/// Runs the model on the scene and returns its twin, without the run time that changes each run.
 Json twin_of(const Scene& scene) {
     const test::FloorDrawing drawing = test::read_floor_drawing(scene.rows);
     const Eigen::Rotation2Dd turn(scene.turn_radians);
@@ -70,7 +68,6 @@ Json twin_of(const Scene& scene) {
     return twin;
 }
 
-/// Appends one line per field that differs, named by its path, such as `levels[0].walls[2].end[0]`.
 void collect_differences(const Json& expected, const Json& actual, const std::string& path,
                          std::vector<std::string>& differences) {
     const std::string mismatch = path + ": expected " + expected.dump() + ", got " + actual.dump();

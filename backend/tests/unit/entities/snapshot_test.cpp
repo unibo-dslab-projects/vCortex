@@ -20,7 +20,7 @@ TEST_CASE("the first pose is always kept") {
     CHECK(trajectory.size() == 1);
 }
 
-TEST_CASE("a pose closer than kPoseSpacing to the last one is dropped") {
+TEST_CASE("a pose closer than kPoseSpacingMetres to the last one is dropped") {
     Trajectory trajectory = {pose_at(0.0, 0.0)};
 
     CHECK_FALSE(append_pose(trajectory, pose_at(0.1, 0.1)));
@@ -29,11 +29,11 @@ TEST_CASE("a pose closer than kPoseSpacing to the last one is dropped") {
     CHECK(trajectory.size() == 1);
 }
 
-TEST_CASE("a pose kPoseSpacing or more from the last one is kept") {
+TEST_CASE("a pose kPoseSpacingMetres or more from the last one is kept") {
     Trajectory trajectory = {pose_at(0.0, 0.0)};
 
-    CHECK(append_pose(trajectory, pose_at(kPoseSpacing, 0.0)));
-    CHECK(append_pose(trajectory, pose_at(kPoseSpacing, 1.0)));
+    CHECK(append_pose(trajectory, pose_at(kPoseSpacingMetres, 0.0)));
+    CHECK(append_pose(trajectory, pose_at(kPoseSpacingMetres, 1.0)));
     CHECK(trajectory.size() == 3);
 }
 

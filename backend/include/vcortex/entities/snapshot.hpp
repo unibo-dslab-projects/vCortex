@@ -24,19 +24,18 @@ struct Pose {
 
 using Trajectory = std::vector<Pose>;
 
-/// One survey as received so far: the map, and the path the robot walked.
 struct Survey {
     Snapshot snapshot;
     Trajectory trajectory;
 };
 
-// min distance between poses in the trajectory in meters
-inline constexpr double kPoseSpacing = 0.2;
+inline constexpr double kPoseSpacingMetres = 0.2;
 
-/// Appends a pose to the trajectory if it is far enough from the last pose
+/// Returns false, and drops the pose, when it is under kPoseSpacingMetres from the last one.
 inline bool append_pose(Trajectory& traj, const Pose& p) {
-    if (!traj.empty() && std::hypot(p.position.x() - traj.back().position.x(),
-                                    p.position.y() - traj.back().position.y()) < kPoseSpacing) {
+    if (!traj.empty() &&
+        std::hypot(p.position.x() - traj.back().position.x(),
+                   p.position.y() - traj.back().position.y()) < kPoseSpacingMetres) {
         return false;
     }
     traj.push_back(p);

@@ -12,17 +12,8 @@
 
 namespace vcortex::test {
 
-/// A floor drawn as text, turned into the points a lidar would return over it.
-///
-/// One character is a 10 cm square, row 0 on top, the floor flat at z = 0:
-///   '.'  floor seen
-///   '#'  wall: floor, low points (10-30 cm) and tall points (1.0, 1.8 m)
-///   'd'  desk: floor, low points and its top (0.75 m), nothing tall
-///   'g'  glass wall: floor and its base (10-30 cm); the lidar sees through the rest
-///   'P'  floor seen, with a robot pose in the middle
-///   ' '  nothing seen
-/// Each character gets 4 x 4 points 2.5 cm apart, so every 5 cm grid cell holds
-/// 2 x 2 of them and none reads as unseen floor.
+/// A floor drawn as text, turned into the points a lidar would return over it. One character is a
+/// 10 cm square; docs/development.qd lists the characters.
 struct FloorDrawing {
     std::vector<LidarPoint> points;
     Trajectory poses;
@@ -30,15 +21,13 @@ struct FloorDrawing {
                 // run_model
     int row_count = 0;
 
-    /// Index of the grid cell under the middle of the character at (row, column).
+    /// The cell under the middle of the character.
     std::size_t cell_under(int row, int column) const;
 };
 
 inline const Plane kFlatFloor{};
 
 FloorDrawing read_floor_drawing(const std::vector<std::string>& rows);
-
-// ---
 
 namespace detail {
 

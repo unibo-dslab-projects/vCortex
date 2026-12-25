@@ -1,6 +1,4 @@
-// /ws/raw frame: kind u8, 3 zero bytes, run_id u32, seq u32, count u32 (little endian),
-// then count records in the map frame, z up. map: x y z float32, the n-th record is voxel n.
-// delta: x y z float32 then the voxel's index u32: replace that point, or extend the list
+// byte layout in docs/protocol.qd
 const HEADER_BYTES = 16
 const KIND_MAP = 1
 const KIND_DELTA = 2

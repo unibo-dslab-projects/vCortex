@@ -15,13 +15,11 @@ namespace {
 
 using Json = nlohmann::json;
 
-/// The shipped file, to change one thing in it.
 Json shipped_file() {
     std::ifstream input(VCORTEX_MODEL_CONFIG_FILE);
     return Json::parse(input, nullptr, true, true);
 }
 
-/// Loads a file with the given text and returns the error, without the name of the file.
 std::string error_of(const std::string& text) {
     const std::filesystem::path path =
         std::filesystem::temp_directory_path() / "vcortex_config_test.jsonc";

@@ -46,7 +46,7 @@ std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
 }  // namespace
 
 TEST_CASE("each room gets its own outline, and the wall between them is in both") {
-    // 1.6 x 1.8 m rooms, 0.9 m door in the wall between them, whose middle is at x = 1.75 m
+    // the middle of the wall between the rooms is at x = 1.75 m
     const FloorDrawing drawing = read_floor_drawing({
         "###################################", "#................#................#",
         "#................#................#", "#................#................#",

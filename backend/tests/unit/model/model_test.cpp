@@ -16,7 +16,6 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-// 3.0 x 2.0 m room with a 0.8 x 0.6 m desk
 const std::vector<std::string> kRoomWithDesk = {
     "##############################", "#............................#",
     "#............................#", "#....dddddddd................#",
@@ -40,7 +39,6 @@ const std::vector<std::string> kNarrowCorridor = {
     "##########################################",
 };
 
-// 3.0 x 3.0 m room with a 2.5 x 0.9 m corridor entering each side wall
 const std::vector<std::string> kCorridorRoomCorridor = {
     "                          ################################",
     "                          #..............................#",
@@ -76,7 +74,6 @@ const std::vector<std::string> kCorridorRoomCorridor = {
     "                          ################################",
 };
 
-// two 2.5 x 0.9 m corridors in line, a 0.8 m door between them
 const std::vector<std::string> kCorridorDoorCorridor = {
     "#####################################################",
     "#...................................................#",
@@ -91,7 +88,6 @@ const std::vector<std::string> kCorridorDoorCorridor = {
     "#####################################################",
 };
 
-// 3.0 x 3.0 m room with a 2.5 x 0.9 m corridor entering its west wall only
 const std::vector<std::string> kCorridorRoom = {
     "                          ################################",
     "                          #..............................#",
@@ -135,15 +131,14 @@ Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
     return snapshot;
 }
 
-/// Whether the room's outline is 3.0 x 3.0 m, give or take a cell; the map may come out turned.
+// one side after the other, not x and y: the map may come out turned
 bool is_three_by_three(const Room& room) {
     const double first_side_metres = (room.outline[1] - room.outline[0]).norm();
     const double second_side_metres = (room.outline[2] - room.outline[1]).norm();
     return std::abs(first_side_metres - 3.0) < 0.15 && std::abs(second_side_metres - 3.0) < 0.15;
 }
 
-/// Two 4.0 x 4.0 m rooms side by side, a pose in each, and a door door_rows cells high (0.1 m
-/// each) in the middle of the wall between them: the two_rooms scene with a door to choose.
+// the two_rooms scene with a door to choose, in rows of 0.1 m
 std::vector<std::string> two_rooms_with_door(int door_rows) {
     constexpr int kColumns = 83;
     constexpr int kRows = 42;
@@ -166,7 +161,6 @@ std::vector<std::string> two_rooms_with_door(int door_rows) {
     return rows;
 }
 
-/// A 6.0 x 6.0 m room with its upper right 3.0 x 3.0 m corner cut out, a pose in the lower left.
 std::vector<std::string> l_shaped_room() {
     const std::string upper_row = "#" + std::string(30, '.') + "#";
     const std::string lower_row = "#" + std::string(60, '.') + "#";
@@ -180,7 +174,7 @@ std::vector<std::string> l_shaped_room() {
     return rows;
 }
 
-/// The angle of a wall in degrees, folded into [0, 90).
+// folded into [0, 90), as a wall has no front
 double wall_angle_degrees(const Wall& wall) {
     const Eigen::Vector2d direction = wall.end - wall.start;
     const double degrees = std::atan2(direction.y(), direction.x()) * 180.0 / kPi;

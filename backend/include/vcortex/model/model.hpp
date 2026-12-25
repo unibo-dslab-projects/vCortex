@@ -9,7 +9,6 @@
 
 namespace vcortex {
 
-/// Diagnostics of one model run: what each step found, to judge a map without opening it.
 struct ModelReport {
     std::size_t points_in = 0, after_outliers = 0;
     // floor slope from horizontal; a few degrees means a tilted sensor
@@ -26,16 +25,14 @@ struct ModelReport {
     double duration_ms = 0.0;
 };
 
-/// Everything one run produces.
 struct ModelResult {
     Building building;
-    std::vector<LidarPoint> cleaned;  // after drop_outliers, for the ply format
+    std::vector<LidarPoint> cleaned;  // for the ply format
     ModelReport report;
 };
 
-/// Turns one map and the robot's trajectory into a building: floor, walls, rooms and objects.
-// pure, no i/o: live, offline and tests run the same code
-// building returned in the source map frame, not aligned, so it overlays the raw cloud as is
+/// Pure, no i/o: live, offline and tests run the same code. The building is in the source's map
+/// frame, not aligned, so it overlays the raw cloud as is.
 ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelSettings& settings);
 
 }  // namespace vcortex

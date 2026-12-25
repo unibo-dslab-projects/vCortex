@@ -66,7 +66,7 @@ struct OutlineParams {
     double min_intensity = 0.0;
 };
 
-/// The values of the model. All zero, which is not valid, until load_config fills them.
+/// All zero, which is not valid, until load_config fills them.
 struct ModelSettings {
     double wall_height = 0.0;
     HeightSource wall_height_source = HeightSource::Default;
@@ -80,8 +80,7 @@ struct ModelSettings {
     OutlineParams outline;
 };
 
-/// One setting: its key in the file, the field it fills, and the range of its value, both ends
-/// included.
+/// minimum and maximum are part of the range.
 struct Setting {
     using Field = std::variant<double*, int*, std::uint16_t*>;
 
@@ -90,15 +89,14 @@ struct Setting {
     double minimum, maximum;
 };
 
-/// Lists every setting, with fields that point into settings. A range may depend on other values,
-/// so it holds only for the values settings has during the call.
+/// The fields point into settings. A range may depend on other values, so it holds only for the
+/// values settings has during the call.
 std::vector<Setting> list_settings(ModelSettings& settings);
 
 inline constexpr double kWallHeightMin = 1.5;
 inline constexpr double kWallHeightMax = 6.0;
 
-/// Returns the first value out of its range, as a message that names its key; nothing if all are
-/// good.
+/// Returns a message that names the first setting out of its range.
 std::optional<std::string> validate(ModelSettings settings);
 
 }  // namespace vcortex

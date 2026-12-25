@@ -30,7 +30,6 @@ struct Interval {
     double from = 0.0, to = 0.0;
 };
 
-/// A line the plane is cut along: a line of walls, or the end of the seen floor.
 struct CutLine {
     double position = 0.0, half_thickness = 0.0;
     std::vector<Interval> covered;  // where a wall or a closed door stands
@@ -88,8 +87,7 @@ Side side_of(const Tiles& tiles, const Eigen::Vector2i& tile, Heading heading) {
     }
 }
 
-/// Metres of the side with neither a wall nor a closed door on it.
-double opening_on(const Side& side) {
+double uncovered_length(const Side& side) {
     double opening = side.to - side.from;
     for (const Interval& wall : side.line.covered) {
         opening -= std::max(0.0, std::min(side.to, wall.to) - std::max(side.from, wall.from));
@@ -136,7 +134,6 @@ void add_floor_ends(std::vector<CutLine>& lines, const Interval& floor, double m
     if (is_end_open) lines.push_back({floor.to, 0.0, {}});
 }
 
-/// The ground under a box of cells, in metres.
 Eigen::AlignedBox2d box_of_cells(const Grid& grid, const Eigen::AlignedBox2i& cells) {
     const Eigen::Vector2i past_last = cells.max() + Eigen::Vector2i::Ones();
     return {grid.origin + grid.cell * cells.min().cast<double>(),
@@ -161,7 +158,7 @@ Tiles cut_plane(const std::vector<WallBox>& walls, const Grid& grid, const FreeS
     return tiles;
 }
 
-/// Column x and row y of the tile at a position; may lie past the first or last tile.
+// may lie past the first or last tile
 Eigen::Vector2i tile_at(const Tiles& tiles, const Eigen::Vector2d& position) {
     const auto slot = [](const std::vector<CutLine>& lines, double value) {
         const auto next =
@@ -172,7 +169,6 @@ Eigen::Vector2i tile_at(const Tiles& tiles, const Eigen::Vector2d& position) {
     return {slot(tiles.x_lines, position.x()), slot(tiles.y_lines, position.y())};
 }
 
-/// The seen floor on one tile.
 struct TileFloor {
     std::size_t num_cells = 0;
     Eigen::AlignedBox2i cells;
@@ -195,8 +191,8 @@ std::vector<TileFloor> floor_on_tiles(const Tiles& tiles, const Grid& grid,
     return floor;
 }
 
-// a tile whose floor ends well before a side with no wall on it: the room may end there too,
-// unless walls run on past the floor on both flanks, as furniture then hides the rest
+// where a tile's floor ends well before a side with no wall, the room may end too, unless walls run
+// on past the floor on both flanks: furniture then hides the rest
 void cut_at_floor_ends(Tiles& tiles, const Grid& grid, const std::vector<TileFloor>& floor,
                        double min_gap) {
     std::vector<double> x_ends, y_ends;
@@ -208,13 +204,13 @@ void cut_at_floor_ends(Tiles& tiles, const Grid& grid, const std::vector<TileFlo
         const Eigen::Vector2i tile = coordinates_of(tiles.shape, i);
         for (const Heading heading : kHeadings) {
             const Side side = side_of(tiles, tile, heading);
-            if (opening_on(side) == 0.0) continue;
+            if (uncovered_length(side) == 0.0) continue;
             const double floor_end = floor_ends[heading];
             const auto is_walled_past_floor = [&](Heading flank_heading) {
                 Side flank = side_of(tiles, tile, flank_heading);
                 flank.from = std::min(floor_end, side.line.position);
                 flank.to = std::max(floor_end, side.line.position);
-                return opening_on(flank) < (flank.to - flank.from) / 2.0;
+                return uncovered_length(flank) < (flank.to - flank.from) / 2.0;
             };
             if (std::abs(side.line.position - floor_end) <= kFurnitureDepth &&
                 is_walled_past_floor(left_of(heading)) && is_walled_past_floor(right_of(heading))) {
@@ -252,7 +248,7 @@ std::vector<bool> choose_inside_tiles(const Tiles& tiles, const std::vector<Tile
         inside_cost[index] = kUnseenFloorCost * std::max(0.0, area - seen);
         for (const Heading heading : kHeadings) {
             const Side side = side_of(tiles, tile, heading);
-            const double cost = kMissingWallCost * opening_on(side);
+            const double cost = kMissingWallCost * uncovered_length(side);
             if (!is_in_grid(tiles.shape, side.neighbour.x(), side.neighbour.y())) {
                 inside_cost[index] += cost;  // past the last line everything is outside
             } else if (heading == kEast || heading == kNorth) {  // each pair once
@@ -264,7 +260,6 @@ std::vector<bool> choose_inside_tiles(const Tiles& tiles, const std::vector<Tile
     return find_inside(inside_cost, outside_cost, pairs);
 }
 
-/// Gives room k the inside tiles reached from start, through sides with an opening.
 void join_tiles(const Tiles& tiles, const std::vector<bool>& is_inside, std::size_t start, int k,
                 std::vector<int>& room_of_tile) {
     room_of_tile[start] = k;
@@ -276,15 +271,14 @@ void join_tiles(const Tiles& tiles, const std::vector<bool>& is_inside, std::siz
         const Eigen::Vector2i neighbour = coordinates_of(tiles.shape, to);
         for (const Heading heading : kHeadings) {
             const Side side = side_of(tiles, tile, heading);
-            if (side.neighbour == neighbour && opening_on(side) == 0.0) return false;
+            if (side.neighbour == neighbour && uncovered_length(side) == 0.0) return false;
         }
         room_of_tile[to] = k;
         return true;
     });
 }
 
-/// The outline of the tiles of room k, counter-clockwise from its lower-left corner, on the
-/// room side of the walls. A hole in the room is left out.
+// on the room side of the walls, counter-clockwise from the lower-left corner; holes are left out
 struct Outline {
     std::vector<Eigen::Vector2d> corners;
     bool is_covered = true;  // walls and doors all the way round
@@ -305,7 +299,6 @@ Outline trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, 
         }
     }
 
-    // the wall face on the room side, for a walk in this heading
     const auto face = [](const CutLine& line, Heading heading) {
         const bool is_room_past_line = heading == kEast || heading == kSouth;
         return line.position + (is_room_past_line ? line.half_thickness : -line.half_thickness);
@@ -315,7 +308,7 @@ Outline trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, 
     Heading heading = kEast;
     do {
         const Side side = side_of(tiles, tile, heading);
-        if (opening_on(side) > 0.0) outline.is_covered = false;
+        if (uncovered_length(side) > 0.0) outline.is_covered = false;
         const Eigen::Vector2i ahead = side_of(tiles, tile, left_of(heading)).neighbour;
         const Eigen::Vector2i ahead_right = ahead + (side.neighbour - tile);
         Heading next = heading;
@@ -351,9 +344,8 @@ double area_of(const std::vector<Eigen::Vector2d>& polygon) {
     return twice_area / 2.0;
 }
 
-// the face on the room side lies within wall_touch_distance of the side a-b of the outline, and
-// the wall runs along that side
-bool touches(const WallBox& w, const Eigen::Vector2d& a, const Eigen::Vector2d& b, double d) {
+bool touches(const WallBox& w, const Eigen::Vector2d& a, const Eigen::Vector2d& b,
+             double touch_distance) {
     const Axis axis = a.x() == b.x() ? Axis::X : Axis::Y;
     if (w.axis != axis) return false;
     const double a_along = along_of(axis, a.x(), a.y()), b_along = along_of(axis, b.x(), b.y());
@@ -364,7 +356,7 @@ bool touches(const WallBox& w, const Eigen::Vector2d& a, const Eigen::Vector2d& 
     // counter-clockwise: the room is above a side that goes right, and left of one that goes up
     const bool is_room_past_wall = axis == Axis::X ? b.y() < a.y() : b.x() > a.x();
     const double face = w.center + (is_room_past_wall ? w.thickness : -w.thickness) / 2.0;
-    return std::abs(face - normal_of(axis, a.x(), a.y())) <= d + kRoundingMargin;
+    return std::abs(face - normal_of(axis, a.x(), a.y())) <= touch_distance + kRoundingMargin;
 }
 
 std::vector<std::string> walls_around(const std::vector<Eigen::Vector2d>& outline,
@@ -383,8 +375,6 @@ std::vector<std::string> walls_around(const std::vector<Eigen::Vector2d>& outlin
 
 }  // namespace
 
-// cut the plane along the wall lines, choose the tiles that are inside with a min cut, then
-// join the inside tiles with no wall between them
 std::vector<Room> find_rooms(const std::vector<WallBox>& walls, const Grid& grid,
                              const FreeSpace& space, const Trajectory& aligned_traj,
                              const WallParams& wall_params, const RoomParams& room_params) {

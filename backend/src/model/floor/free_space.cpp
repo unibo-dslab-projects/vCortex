@@ -13,15 +13,12 @@ namespace vcortex {
 
 namespace {
 
-/// What the points say about each cell, one flag per cell.
 struct ClassifiedCells {
     std::vector<std::uint32_t> blocked;    // enough points in the low band: furniture or wall
     std::vector<std::uint32_t> floor_hit;  // at least one point on the floor
     std::vector<std::uint32_t> tall;       // a point at door height or above: wall, not desk
 };
 
-/// Marks each cell as blocked (enough points in the low band, meaning an object is in),
-/// as floor hit (a point on the floor) and as tall (a point at tall_from or above).
 ClassifiedCells classify_cells(const std::vector<LidarPoint>& aligned, const Plane& floor,
                                const Grid& grid, const FreeSpaceParams& params) {
     const std::size_t cell_count = grid.num_points_in_cell.size();
@@ -49,8 +46,7 @@ ClassifiedCells classify_cells(const std::vector<LidarPoint>& aligned, const Pla
     return cells;
 }
 
-/// True when a disk centred on centre covers no obstacle cell; cells past the grid edge are no
-/// obstacle.
+// cells past the grid edge are no obstacle
 bool disk_fits(const Eigen::Vector2i& centre, const std::vector<Eigen::Vector2i>& disk_offsets,
                const std::vector<std::uint32_t>& obstacles, const Grid& grid) {
     for (const Eigen::Vector2i& offset : disk_offsets) {
@@ -62,9 +58,7 @@ bool disk_fits(const Eigen::Vector2i& centre, const std::vector<Eigen::Vector2i>
     return true;
 }
 
-/// Breadth-first search: copies each queued cell's label onto its four neighbours that are
-/// allowed, still unlabelled, and where the disk fits clear of the obstacles. Four neighbours,
-/// so two areas touching only at a corner stay apart. Any non-zero cell of allowed is allowed.
+// four neighbours, so two areas touching only at a corner stay apart
 void spread_labels(std::queue<std::size_t> cells_to_visit,
                    std::vector<std::uint32_t>& label_of_cell,
                    const std::vector<Eigen::Vector2i>& disk_offsets,
@@ -78,10 +72,8 @@ void spread_labels(std::queue<std::size_t> cells_to_visit,
     });
 }
 
-/// Numbers the areas reached from the poses, from 1; 0 = not reached. A pose on an allowed cell
-/// where the disk fits, and not reached yet, opens a new area, which spreads as spread_labels
-/// does. With a one-cell disk and the low obstacles this finds the floor; with the door disk and
-/// the tall cells it finds the zone cores, split at doors.
+// a one-cell disk and the low obstacles give the floor; the door disk and the tall cells give the
+// zone cores, split at doors
 std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
                                               const std::vector<Eigen::Vector2i>& disk_offsets,
                                               const std::vector<std::uint32_t>& obstacles,
@@ -105,8 +97,7 @@ std::vector<std::uint32_t> label_area_reached(const Trajectory& trajectory,
     return label_of_cell;
 }
 
-/// Grows all zones together, cell by cell, over the rest of the floor, so two zones meet
-/// halfway through the door between them.
+// all zones grow together, so two of them meet halfway through the door between them
 void expand_zone_labels(std::vector<std::uint32_t>& zone_of_cell,
                         const std::vector<std::uint32_t>& floor_areas,
                         const std::vector<std::uint32_t>& blocked, const Grid& grid) {
@@ -117,10 +108,8 @@ void expand_zone_labels(std::vector<std::uint32_t>& zone_of_cell,
     spread_labels(std::move(zone_cells), zone_of_cell, disk(0.0), blocked, floor_areas, grid);
 }
 
-/// Gives a new zone number to each reached floor area that no zone grew into: an area too
-/// narrow for the door disk anywhere, such as a lone corridor, is still a zone, so its walls
-/// are searched. Growth follows the same floor as floor_areas, so an area is either all zone or
-/// none of it.
+// an area too narrow for the door disk anywhere, such as a lone corridor, needs a zone too, or its
+// walls are never searched
 void number_floor_areas_without_zone(FreeSpace& space,
                                      const std::vector<std::uint32_t>& floor_areas) {
     const std::uint32_t floor_area_count =

@@ -250,9 +250,12 @@ bool is_low_furniture(const OutlineSide& side, const FreeSpace& space, const Gri
                       double strip) {
     if (side.to - side.from > kMaxFurnitureLength) return false;
     std::set<int> tall_strips;
-    for (double along = side.from + grid.cell / 2.0; along < side.to; along += grid.cell) {
-        for (double across = side.face - kTallReach; across <= side.face + kTallReach;
-             across += grid.cell) {
+    const int length_cells = num_cells_in_len(side.to - side.from, grid.cell);
+    const int reach_cells = num_cells_in_len(kTallReach, grid.cell);
+    for (int step = 0; step < length_cells; ++step) {
+        const double along = side.from + (step + 0.5) * grid.cell;
+        for (int depth = -reach_cells; depth <= reach_cells; ++depth) {
+            const double across = side.face + depth * grid.cell;
             const Eigen::Vector2i cell = side.direction.axis == Axis::X
                                              ? cell_from_position(grid, across, along)
                                              : cell_from_position(grid, along, across);

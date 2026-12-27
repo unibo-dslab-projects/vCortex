@@ -233,14 +233,18 @@ TEST_CASE("a room seen through its door but never walked is not returned") {
     CHECK(rooms[0].outline[2].x() == doctest::Approx(2.95));
 }
 
-TEST_CASE("room ids follow the lower-left corner, not the order the robot walked") {
-    const Trajectory right_room_first = {pose_at(4.5, 2.0), pose_at(1.5, 2.0)};
+TEST_CASE("a room keeps its id when the robot enters another one") {
+    const std::vector<WallBox> walls = two_rooms_with_door(0.9);
+    const Pose in_left_room = pose_at(1.5, 2.0), in_right_room = pose_at(4.5, 2.0);
 
-    const std::vector<Room> rooms = find_two_rooms(two_rooms_with_door(0.9), right_room_first);
+    const std::vector<Room> before = find_two_rooms(walls, {in_right_room});
+    const std::vector<Room> after = find_two_rooms(walls, {in_right_room, in_left_room});
 
-    REQUIRE(rooms.size() == 2);
-    CHECK(rooms[0].id == "room-1");
-    CHECK(rooms[0].outline[0].x() == doctest::Approx(0.05));
+    REQUIRE(before.size() == 1);
+    REQUIRE(after.size() == 2);
+    CHECK(after[0].id == before[0].id);
+    CHECK(after[0].outline == before[0].outline);
+    CHECK(after[1].id == "room-2");
 }
 
 TEST_CASE("a pose outside the walls, or no floor seen, gives no room") {

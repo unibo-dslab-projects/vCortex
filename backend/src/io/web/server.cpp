@@ -193,6 +193,7 @@ void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     // a new source came after this run ended: the output shows the old map
     if (!state_.is_current(output->source_number)) return;
+    if (ingest_ != nullptr) ingest_->send_text(output->rooms_message);
     for (const Format& format : formats()) {
         const auto bytes = output->by_format.find(format.id);
         const auto subscribers = twin_.find(format.id);

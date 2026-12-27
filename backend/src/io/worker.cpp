@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "vcortex/io/formats/format.hpp"
+#include "vcortex/io/web/messages/ingest.hpp"
 
 namespace vcortex {
 
@@ -77,6 +78,7 @@ void ModelWorker::run_once(const ModelSettings& settings) {
         out->seq = result.building.seq;
         out->source_number = source_number;
         out->report = result.report;
+        out->rooms_message = encode_rooms(result.building);
         for (const Format& format : formats()) {
             try {
                 out->by_format.emplace(format.id, format.write(result));

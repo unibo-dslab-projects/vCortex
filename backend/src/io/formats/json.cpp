@@ -76,7 +76,7 @@ Json level_json(const Level& level) {
         for (const Eigen::Vector2d& v : r.outline) outline.push_back(xy(v));
         rooms.push_back({{"id", r.id},
                          {"name", text(r.name)},
-                         {"closed", r.closed},
+                         {"closed", r.closed()},
                          {"outline", std::move(outline)},
                          {"wall_ids", r.wall_ids}});
     }

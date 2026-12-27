@@ -110,6 +110,12 @@ void check_outline(const Room& room, const std::vector<Eigen::Vector2d>& expecte
     }
 }
 
+void check_only_gap(const Room& room, const Eigen::Vector2d& start, const Eigen::Vector2d& end) {
+    REQUIRE(room.gaps.size() == 1);
+    CHECK((room.gaps[0].first - start).norm() < 1e-9);
+    CHECK((room.gaps[0].second - end).norm() < 1e-9);
+}
+
 }  // namespace
 
 TEST_CASE("two rooms with a 0.9 m door give 2 closed rooms") {
@@ -118,8 +124,8 @@ TEST_CASE("two rooms with a 0.9 m door give 2 closed rooms") {
     REQUIRE(rooms.size() == 2);
     CHECK(rooms[0].id == "room-1");
     CHECK(rooms[1].id == "room-2");
-    CHECK(rooms[0].closed);
-    CHECK(rooms[1].closed);
+    CHECK(rooms[0].closed());
+    CHECK(rooms[1].closed());
     // the outline is the inside of the walls, 5 cm in from each wall line
     CHECK(rooms[0].outline[0].x() == doctest::Approx(0.05));
     CHECK(rooms[0].outline[0].y() == doctest::Approx(0.05));
@@ -139,7 +145,7 @@ TEST_CASE("an opening wider than door_max joins the two rooms into one") {
     const std::vector<Room> rooms = find_two_rooms(two_rooms_with_door(1.5), kWalkedBothRooms);
 
     REQUIRE(rooms.size() == 1);
-    CHECK(rooms[0].closed);
+    CHECK(rooms[0].closed());
     CHECK(rooms[0].outline[2].x() == doctest::Approx(5.95));
 }
 
@@ -151,9 +157,32 @@ TEST_CASE("a room with a missing wall is open") {
 
     // the open room ends where the seen floor ends
     REQUIRE(rooms.size() == 2);
-    CHECK(rooms[0].closed);
-    CHECK_FALSE(rooms[1].closed);
+    CHECK(rooms[0].closed());
+    CHECK_FALSE(rooms[1].closed());
     check_outline(rooms[1], {{3.05, 0.05}, {5.95, 0.05}, {5.95, 3.95}, {3.05, 3.95}});
+    check_only_gap(rooms[1], {5.95, 0.05}, {5.95, 3.95});
+}
+
+TEST_CASE("a wall seen in part leaves a gap where it stops") {
+    std::vector<WallBox> walls = two_rooms_with_door(0.9);
+    walls[3] = wall_at("right", Axis::X, 6.0, 0.0, 1.5);
+
+    const std::vector<Room> rooms = find_two_rooms(walls, kWalkedBothRooms);
+
+    REQUIRE(rooms.size() == 2);
+    // min_gap = 0.3 m past the end of the wall
+    check_only_gap(rooms[1], {5.95, 1.8}, {5.95, 3.95});
+}
+
+TEST_CASE("a gap stays in one piece where the line of another wall meets it") {
+    std::vector<WallBox> walls = two_rooms_with_door(0.9);
+    walls.erase(walls.begin() + 3);  // the right wall
+    walls.push_back(wall_at("stub", Axis::Y, 2.0, 3.0, 3.5));
+
+    const std::vector<Room> rooms = find_two_rooms(walls, kWalkedBothRooms);
+
+    REQUIRE(rooms.size() == 2);
+    check_only_gap(rooms[1], {5.95, 0.05}, {5.95, 3.95});
 }
 
 TEST_CASE("an l-shaped room has 6 corners and lists its 6 walls") {
@@ -161,7 +190,7 @@ TEST_CASE("an l-shaped room has 6 corners and lists its 6 walls") {
         find_rooms_on(kLShapedFloor, l_shaped_walls(), {pose_at(1.0, 1.0)});
 
     REQUIRE(rooms.size() == 1);
-    CHECK(rooms[0].closed);
+    CHECK(rooms[0].closed());
     check_outline(
         rooms[0],
         {{0.05, 0.05}, {5.95, 0.05}, {5.95, 1.95}, {2.95, 1.95}, {2.95, 3.95}, {0.05, 3.95}});
@@ -176,7 +205,7 @@ TEST_CASE("an l-shaped room with a missing wall keeps its shape and is open") {
     const std::vector<Room> rooms = find_rooms_on(kLShapedFloor, walls, {pose_at(1.0, 1.0)});
 
     REQUIRE(rooms.size() == 1);
-    CHECK_FALSE(rooms[0].closed);
+    CHECK_FALSE(rooms[0].closed());
     CHECK(rooms[0].outline.size() == 6);
 }
 
@@ -190,8 +219,8 @@ TEST_CASE("an open room ends with its own floor, not with the taller room next t
                       walls, {pose_at(1.5, 2.0), pose_at(4.5, 2.0)});
 
     REQUIRE(rooms.size() == 2);
-    CHECK(rooms[0].closed);
-    CHECK_FALSE(rooms[1].closed);
+    CHECK(rooms[0].closed());
+    CHECK_FALSE(rooms[1].closed());
     check_outline(rooms[1], {{3.05, 0.05}, {5.95, 0.05}, {5.95, 2.5}, {3.05, 2.5}});
 }
 
@@ -209,7 +238,7 @@ TEST_CASE("hidden floor between two walls stays in an open room") {
                       walls, {pose_at(1.0, 1.0)});
 
     REQUIRE(rooms.size() == 1);
-    CHECK_FALSE(rooms[0].closed);
+    CHECK_FALSE(rooms[0].closed());
     check_outline(rooms[0], {{0.05, 0.05}, {5.95, 0.05}, {5.95, 3.95}, {0.05, 3.95}});
 }
 
@@ -222,7 +251,7 @@ TEST_CASE("floor hidden by furniture stays in the room") {
         {pose_at(1.0, 1.0)});
 
     REQUIRE(rooms.size() == 1);
-    CHECK(rooms[0].closed);
+    CHECK(rooms[0].closed());
     check_outline(rooms[0], {{0.05, 0.05}, {5.95, 0.05}, {5.95, 3.95}, {0.05, 3.95}});
 }
 

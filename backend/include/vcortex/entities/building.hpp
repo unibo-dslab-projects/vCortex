@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Eigen/Core>
@@ -28,7 +29,10 @@ struct Room {
     std::optional<std::string> name;
     std::vector<Eigen::Vector2d> outline;
     std::vector<std::string> wall_ids;
-    bool closed = false;
+    // start and end of each part of the outline with no wall or door on it; not in the twin
+    std::vector<std::pair<Eigen::Vector2d, Eigen::Vector2d>> gaps;
+
+    bool closed() const { return gaps.empty(); }
 };
 
 struct Object {

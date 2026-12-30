@@ -31,7 +31,7 @@ domain, the type that holds it, the step that makes it, and the file the twin is
 | `Pose` | time, position, `yaw` | Where the robot was, and which way it faced |
 | `Level` | `floor_z`, `wall_height`, `wall_height_source`, walls, rooms, objects | One level per building today |
 | `Wall` | `start`, `end`, `thickness`, `num_points` | A straight piece, seen from above |
-| `Room` | `outline`, `wall_ids`, `closed`, optional `name` | `closed` is false when the outline has a gap |
+| `Room` | `outline`, `wall_ids`, `gaps`, optional `name` | `closed()` is true when there are no `gaps` |
 | `Object` | `center`, `size`, `yaw`, `bottom_height`, `top_height_seen`, `num_points`, optional `room_id`, `kind` | `top_height_seen` says "seen", not "real top" |
 
 The names `Wall`, `Room` and `Object` follow IFC, the open standard for building data:
@@ -48,7 +48,7 @@ The names `Wall`, `Room` and `Object` follow IFC, the open standard for building
 |---|---|
 | A wall height belongs to the level | It is a field of `Level`, not of `Wall` |
 | A twin says where the wall height came from | `wall_height_source` is always set |
-| A room may be open | `Room::closed` |
+| A room may be open | `Room::gaps` |
 | An object belongs to at most one room | `Object::room_id` is optional; empty means the level |
 | What was not seen stays unknown | `top_height_seen`, not `top_height` |
 | Furniture is not a wall | `find_objects` only receives the dots that are left after the walls and the floor |

@@ -263,7 +263,7 @@ one. So the walls of a room meet exactly.
 
 ### B4. Sort and name
 
-**Code:** [`walls.cpp:244`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L244) `sort` · [`walls.cpp:247`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L247) `id`
+**Code:** [`walls.cpp:245`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L245) `sort` · [`walls.cpp:248`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L248) `id`
 
 Walls are sorted by axis (walls of constant x come first), then by centre line, then by start. They
 are numbered `wall-1`, `wall-2`, … in that order.
@@ -275,7 +275,7 @@ a start and an end point.
 
 ### B5. Count the dots, and keep the furniture
 
-**Code:** [`walls.cpp:250`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L250) `dot loop` · [`walls.cpp:221`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L221) `distance_from_point_to_wall` · [`walls.cpp:203`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L203) `is_inside_any_outline`
+**Code:** [`walls.cpp:251`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L251) `dot loop` · [`walls.cpp:220`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L220) `distance_from_point_to_wall` · [`walls.cpp:204`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L204) `is_inside_any_outline`
 
 Each dot in the band (from `candidates.band_lo` = 30 cm to the wall height minus 10 cm) is sorted:
 
@@ -334,8 +334,8 @@ Every link goes to the line in the repository.
 | B1 pair faces | [`walls.cpp:28`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L28) `find_other_face` · [`walls.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L52) `make_pieces` · [`walls.cpp:20`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L20) `kPairMin` · [`walls.cpp:21`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L21) `kPairMax` |
 | B2 join on a line | [`walls.cpp:111`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L111) `join_collinear` |
 | B3 snap corners | [`walls.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L153) `close_corners` |
-| B4 sort and name | [`walls.cpp:244`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L244) `sort` · [`walls.cpp:247`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L247) `id` |
-| B5 count dots | [`walls.cpp:250`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L250) `dot loop` · [`walls.cpp:221`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L221) `distance_from_point_to_wall` · [`walls.cpp:203`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L203) `is_inside_any_outline` |
+| B4 sort and name | [`walls.cpp:245`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L245) `sort` · [`walls.cpp:248`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L248) `id` |
+| B5 count dots | [`walls.cpp:251`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L251) `dot loop` · [`walls.cpp:220`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L220) `distance_from_point_to_wall` · [`walls.cpp:204`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L204) `is_inside_any_outline` |
 
 ## What the tests check
 

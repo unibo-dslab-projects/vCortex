@@ -186,8 +186,8 @@ bool is_out_outline_side(Axis axis, double normal_coordinate, double along_coord
     return false;
 }
 
-// the box around every side's ends; empty for an empty outline
-Eigen::AlignedBox2d find_outline_box(const std::vector<OutlineSide>& outline) {
+// the box around every side's ends, grown by clearance; empty for an empty outline
+Eigen::AlignedBox2d find_outline_box(const std::vector<OutlineSide>& outline, double clearance) {
     Eigen::AlignedBox2d box;
     for (const OutlineSide& side : outline) {
         for (const double along : {side.from, side.to}) {
@@ -195,21 +195,20 @@ Eigen::AlignedBox2d find_outline_box(const std::vector<OutlineSide>& outline) {
                                                       : Eigen::Vector2d{along, side.face});
         }
     }
-    return box;
+    const Eigen::Vector2d grow = Eigen::Vector2d::Constant(clearance);
+    return {box.min() - grow, box.max() + grow};
 }
 
-// inside when within the outline's box grown by clearance and past no side by more than it;
-// the box catches points past a corner, where no side faces them
+// inside when within the outline's box, already grown by clearance, and past no side by more
+// than it; the box catches points past a corner, where no side faces them
 bool is_inside_any_outline(double x, double y,
                            const std::vector<std::vector<OutlineSide>>& room_outlines,
+                           const std::vector<Eigen::AlignedBox2d>& outline_boxes,
                            double clearance) {
-    for (const std::vector<OutlineSide>& outline : room_outlines) {
-        const Eigen::AlignedBox2d box = find_outline_box(outline);
-        const Eigen::Vector2d grow = Eigen::Vector2d::Constant(clearance);
-        const Eigen::AlignedBox2d grown_box(box.min() - grow, box.max() + grow);
-        if (grown_box.contains(Eigen::Vector2d{x, y}) &&
-            !is_out_outline_side(Axis::X, x, y, outline, -clearance) &&
-            !is_out_outline_side(Axis::Y, y, x, outline, -clearance)) {
+    for (std::size_t i = 0; i < room_outlines.size(); ++i) {
+        if (outline_boxes[i].contains(Eigen::Vector2d{x, y}) &&
+            !is_out_outline_side(Axis::X, x, y, room_outlines[i], -clearance) &&
+            !is_out_outline_side(Axis::Y, y, x, room_outlines[i], -clearance)) {
             return true;
         }
     }
@@ -234,8 +233,10 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
                              const std::vector<LidarPoint>& aligned, const Plane& floor,
                              double band_lo, double band_hi, const WallParams& p) {
     std::vector<OutlineSide> sides;
+    std::vector<Eigen::AlignedBox2d> outline_boxes;
     for (const std::vector<OutlineSide>& outline : room_outlines) {
         sides.insert(sides.end(), outline.begin(), outline.end());
+        outline_boxes.push_back(find_outline_box(outline, p.object_clearance));
     }
     WallsAndFurniture out;
     std::vector<WallBox>& walls = out.walls;
@@ -263,7 +264,7 @@ WallsAndFurniture find_walls(const std::vector<std::vector<OutlineSide>>& room_o
         if (nearest < walls.size()) {
             ++walls[nearest].num_points;
         } else if (is_inside_any_outline(pt.position.x(), pt.position.y(), room_outlines,
-                                         p.object_clearance)) {
+                                         outline_boxes, p.object_clearance)) {
             out.furniture_points.push_back(pt);
         }
     }

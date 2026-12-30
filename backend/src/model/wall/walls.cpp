@@ -16,7 +16,8 @@ namespace vcortex {
 
 namespace {
 
-// one wall seen from two rooms gives two faces this far apart (5 cm cells, 5-35 cm walls)
+// one wall seen from two rooms gives two faces this far apart (5 cm cells, 5-35 cm walls); either
+// may be the outer one, as each room reads a thin wall through to its far side
 constexpr double kPairMin = 0.05;
 constexpr double kPairMax = 0.35;
 
@@ -34,7 +35,7 @@ std::size_t find_other_face(const OutlineSide& side, const std::vector<OutlineSi
             !overlaps(side.from, side.to, other.from, other.to)) {
             continue;
         }
-        const double distance = (other.face - side.face) * side.direction.outward;
+        const double distance = std::abs(other.face - side.face);
         if (distance < kPairMin - kRoundingMargin || distance > kPairMax + kRoundingMargin)
             continue;
         if (distance < nearest_distance) {

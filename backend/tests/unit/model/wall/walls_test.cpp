@@ -40,6 +40,20 @@ TEST_CASE("the faces of a wall seen from two rooms make one wall as thick as the
     CHECK(result.walls[0].thickness == doctest::Approx(0.12));
 }
 
+TEST_CASE("a thin wall read through to its far side from both rooms is one wall") {
+    // wall from x = 1.70 to 1.82: the left room reads its far side, 1.82, the right room 1.70
+    const std::vector<std::vector<OutlineSide>> room_outlines = {
+        {{kEast, 1.82, 0.0, 3.0}},
+        {{kWest, 1.70, 0.0, 3.0}},
+    };
+    const WallsAndFurniture result =
+        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, test::shipped_settings().walls);
+
+    REQUIRE(result.walls.size() == 1);
+    CHECK(result.walls[0].center == doctest::Approx(1.76));
+    CHECK(result.walls[0].thickness == doctest::Approx(0.12));
+}
+
 TEST_CASE("a corridor face paired with one of two rooms makes one wall, not two") {
     // corridor east face at x = 5.0 pairs with room B (y 0-5); room C (y 6-10) is left alone,
     // its 0.10 m piece centered at 5.15 lies on the same line as the paired one at 5.10

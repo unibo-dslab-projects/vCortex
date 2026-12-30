@@ -17,6 +17,44 @@
 
 namespace vcortex {
 
+namespace {
+
+// closing fills the gaps inside an object, opening cuts the thin bridges between two;
+// the cut cells then go back to the nearest piece
+std::vector<std::uint32_t> label_pieces(const ObjectGrid& grid, int close_radius_cells,
+                                        int split_radius_cells) {
+    const std::vector<Eigen::Vector2i> close_square = square(close_radius_cells);
+    const std::vector<Eigen::Vector2i> split_square = square(split_radius_cells);
+    const std::vector<std::uint8_t> closed =
+        shrink(grow(grid.is_occupied, grid, close_square), grid, close_square);
+    const std::vector<std::uint8_t> cores =
+        grow(shrink(closed, grid, split_square), grid, split_square);
+    return assign_non_labelled_objects(grid, label_objects(grid, cores),
+                                       std::vector<std::uint32_t>(closed.begin(), closed.end()));
+}
+
+Object measure_object(const std::vector<LidarPoint>& points, const Eigen::AlignedBox2i& cells,
+                      const ObjectGrid& grid, const Plane& floor) {
+    // a box spans its cells whole, so the far corner is one cell past its last cell
+    const Eigen::Vector2d near_corner = grid.origin + cells.min().cast<double>() * grid.cell;
+    const Eigen::Vector2d far_corner =
+        grid.origin + (cells.max() + Eigen::Vector2i::Ones()).cast<double>() * grid.cell;
+
+    Object object;
+    object.center = (near_corner + far_corner) / 2.0;
+    object.size = far_corner - near_corner;
+    const auto is_lower = [&floor](const LidarPoint& point, const LidarPoint& other_point) {
+        return height_above(floor, point) < height_above(floor, other_point);
+    };
+    const auto [lowest, highest] = std::minmax_element(points.begin(), points.end(), is_lower);
+    object.bottom_height = height_above(floor, *lowest);
+    object.top_height_seen = height_above(floor, *highest);
+    object.num_points = points.size();
+    return object;
+}
+
+}  // namespace
+
 std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points,
                                  const Plane& floor, const ObjectParams& parameters) {
     std::vector<Object> objects;
@@ -33,17 +71,8 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
     const ObjectGrid grid = build_object_grid(furniture_points, parameters.cell, padding_cells,
                                               parameters.cell_min_points);
 
-    // closing fills the gaps inside an object, opening cuts the thin bridges between two;
-    // the cut cells then go back to the nearest piece
-    const std::vector<Eigen::Vector2i> close_square = square(close_radius_cells);
-    const std::vector<Eigen::Vector2i> split_square = square(split_radius_cells);
-    const std::vector<std::uint8_t> closed =
-        shrink(grow(grid.is_occupied, grid, close_square), grid, close_square);
-    const std::vector<std::uint8_t> cores =
-        grow(shrink(closed, grid, split_square), grid, split_square);
-    const std::vector<std::uint32_t> labels = assign_non_labelled_objects(
-        grid, label_objects(grid, cores), std::vector<std::uint32_t>(closed.begin(), closed.end()));
-
+    const std::vector<std::uint32_t> labels =
+        label_pieces(grid, close_radius_cells, split_radius_cells);
     const BoxPieces boxes = split_into_boxes(grid, labels, min_box_side_cells);
 
     // label 0 holds the points of cells under cell_min_points: noise, never an object
@@ -68,24 +97,7 @@ std::vector<Object> find_objects(const std::vector<LidarPoint>& furniture_points
                                   static_cast<std::size_t>(parameters.cluster_min_points)) {
             continue;
         }
-
-        // a box spans its cells whole, so the far corner is one cell past its last cell
-        const Eigen::AlignedBox2i& cells = boxes.boxes[box_label - 1];
-        const Eigen::Vector2d near_corner = grid.origin + cells.min().cast<double>() * grid.cell;
-        const Eigen::Vector2d far_corner =
-            grid.origin + (cells.max() + Eigen::Vector2i::Ones()).cast<double>() * grid.cell;
-
-        Object object;
-        object.center = (near_corner + far_corner) / 2.0;
-        object.size = far_corner - near_corner;
-        const auto is_lower = [&floor](const LidarPoint& point, const LidarPoint& other_point) {
-            return height_above(floor, point) < height_above(floor, other_point);
-        };
-        const auto [lowest, highest] = std::minmax_element(points.begin(), points.end(), is_lower);
-        object.bottom_height = height_above(floor, *lowest);
-        object.top_height_seen = height_above(floor, *highest);
-        object.num_points = points.size();
-        objects.push_back(object);
+        objects.push_back(measure_object(points, boxes.boxes[box_label - 1], grid, floor));
     }
 
     std::sort(objects.begin(), objects.end(), [](const Object& a, const Object& b) {

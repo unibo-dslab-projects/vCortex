@@ -31,8 +31,6 @@ struct Tile {
     std::vector<float> z;
 };
 
-}  // namespace
-
 /// Returns a vector containing the coordinates that better approximate/represent the floor tiles.
 std::vector<Eigen::Vector3d> find_tiles_centroids(const std::vector<LidarPoint>& input_points) {
     std::map<std::pair<long long, long long>, Tile> tiles;
@@ -125,6 +123,8 @@ double find_peak_shift_between(const std::vector<LidarPoint>& input_points, cons
 
     return (static_cast<double>(peak_bin) + 0.5) * kPeakBin - kPeakRange;
 }
+
+}  // namespace
 
 Plane find_floor(const std::vector<LidarPoint>& in) {
     if (in.empty()) {

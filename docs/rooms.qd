@@ -307,7 +307,7 @@ if the robot stood in it.
 
 ### B5. Objects join a room
 
-**Code:** [`model.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L97) `room_id`
+**Code:** [`model.cpp:55`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L55) `room_id`
 
 Back in the model, an object gets a `room_id` when its centre lies inside the outline of a
 **closed** room. The first closed room that holds it wins.
@@ -384,7 +384,7 @@ Every link goes to the line in the repository.
 | B2 cut where the floor ends | [`rooms.cpp:200`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L200) `cut_at_floor_ends` · [`rooms.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L219) `furniture rule` |
 | B3 choose the tiles inside | [`rooms.cpp:242`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L242) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:59`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L59) `find_inside` |
 | B4 the room | [`rooms.cpp:268`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L268) `join_tiles` · [`rooms.cpp:293`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L293) `trace_outline` · [`rooms.cpp:408`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L408) `min_area` · [`rooms.cpp:356`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L356) `touches` · [`rooms.cpp:415`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L415) `ids by corner` |
-| B5 objects join a room | [`model.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L97) `room_id` |
+| B5 objects join a room | [`model.cpp:55`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L55) `room_id` |
 
 ## What the tests check
 

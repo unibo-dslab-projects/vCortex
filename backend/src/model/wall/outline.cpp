@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include "vcortex/model/geometry/grids.hpp"
@@ -16,6 +17,10 @@
 namespace vcortex {
 
 namespace {
+
+constexpr double kMinTallShare = 0.25;
+constexpr double kTallReach = 0.20;          // metres from the face, each way
+constexpr double kMaxFurnitureLength = 3.0;  // metres, above a bed or a sofa
 
 constexpr Direction kWaysOut[4] = {{Axis::X, 1}, {Axis::X, -1}, {Axis::Y, 1}, {Axis::Y, -1}};
 
@@ -240,6 +245,44 @@ double find_corner(const OutlineSide& side, int end_heading, const std::vector<O
     return corner;
 }
 
+// check if the side found is low furniture and not a wall: too few tall points and too short
+bool is_low_furniture(const OutlineSide& side, const FreeSpace& space, const Grid& grid,
+                      double strip) {
+    if (side.to - side.from > kMaxFurnitureLength) return false;
+    std::set<int> tall_strips;
+    const int length_cells = num_cells_in_len(side.to - side.from, grid.cell);
+    const int reach_cells = num_cells_in_len(kTallReach, grid.cell);
+    for (int step = 0; step < length_cells; ++step) {
+        const double along = side.from + (step + 0.5) * grid.cell;
+        for (int depth = -reach_cells; depth <= reach_cells; ++depth) {
+            const double across = side.face + depth * grid.cell;
+            const Eigen::Vector2i cell = side.direction.axis == Axis::X
+                                             ? cell_from_position(grid, across, along)
+                                             : cell_from_position(grid, along, across);
+            if (is_in_grid(grid, cell.x(), cell.y()) &&
+                space.tall_cells[at(grid, cell.x(), cell.y())]) {
+                tall_strips.insert(static_cast<int>((along - side.from) / strip));
+            }
+        }
+    }
+    return static_cast<double>(tall_strips.size()) * strip < kMinTallShare * (side.to - side.from);
+}
+
+std::vector<OutlineSide> find_room_outline(const FreeSpace& space, std::uint32_t room,
+                                           const Grid& band_grid, const OutlineParams& parameters) {
+    std::vector<OutlineSide> outline;
+    for (const Direction direction : kWaysOut) {
+        for (const OutlineSide& side : detail::find_outline_sides(
+                 sample_wall_faces(space, room, band_grid, direction, parameters), direction,
+                 parameters)) {
+            if (!is_low_furniture(side, space, band_grid, parameters.strip))
+                outline.push_back(side);
+        }
+    }
+    detail::join_outline_corners(outline, parameters);
+    return outline;
+}
+
 }  // namespace
 
 std::vector<OutlineSide> detail::find_outline_sides(
@@ -271,23 +314,6 @@ void detail::join_outline_corners(std::vector<OutlineSide>& sides,
         sides[i].to = std::max(from, to);
     }
 }
-
-namespace {
-
-std::vector<OutlineSide> find_room_outline(const FreeSpace& space, std::uint32_t room,
-                                           const Grid& band_grid, const OutlineParams& parameters) {
-    std::vector<OutlineSide> outline;
-    for (const Direction direction : kWaysOut) {
-        const std::vector<OutlineSide> sides = detail::find_outline_sides(
-            sample_wall_faces(space, room, band_grid, direction, parameters), direction,
-            parameters);
-        outline.insert(outline.end(), sides.begin(), sides.end());
-    }
-    detail::join_outline_corners(outline, parameters);
-    return outline;
-}
-
-}  // namespace
 
 std::vector<std::vector<OutlineSide>> find_room_outlines(const FreeSpace& space, const Grid& grid,
                                                          const OutlineParams& parameters) {

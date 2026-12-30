@@ -133,7 +133,7 @@ FreeSpace find_floor_zones(const std::vector<LidarPoint>& aligned, const Plane& 
     space.zone_of_cell.assign(grid.num_points_in_cell.size(), 0);
     if (aligned.empty() || trajectory.empty()) return space;
 
-    const ClassifiedCells cells = classify_cells(aligned, floor, grid, params);
+    ClassifiedCells cells = classify_cells(aligned, floor, grid, params);
     const std::vector<std::uint32_t> seen = close_holes(cells.floor_hit, grid);
     // a cell wider than door_max: tall cells and wall lines can measure a gap one cell apart,
     // and a zone that spans two final rooms can lose the wall between them
@@ -144,6 +144,7 @@ FreeSpace find_floor_zones(const std::vector<LidarPoint>& aligned, const Plane& 
     space.zone_count = *std::max_element(space.zone_of_cell.begin(), space.zone_of_cell.end());
     expand_zone_labels(space.zone_of_cell, floor_areas, cells.blocked, grid);
     number_floor_areas_without_zone(space, floor_areas);
+    space.tall_cells = std::move(cells.tall);
     // TODO: tell a closed room from one still open toward floor not seen yet
 
     const auto zone_cell_count = std::count_if(space.zone_of_cell.begin(), space.zone_of_cell.end(),

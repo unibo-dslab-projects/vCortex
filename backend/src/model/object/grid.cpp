@@ -1,6 +1,5 @@
 #include "vcortex/model/object/grid.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -46,13 +45,9 @@ ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, do
     // voxeling the points cloud in a 2D grid, counting points per cell
     for (const LidarPoint& point : furniture_points) {
         // clamped: rounding can push a point on the max edge one cell past the data
-        const int column =
-            std::clamp(static_cast<int>(std::floor((point.position.x() - grid.origin.x()) / cell)),
-                       0, grid.width - 1);
-        const int row =
-            std::clamp(static_cast<int>(std::floor((point.position.y() - grid.origin.y()) / cell)),
-                       0, grid.height - 1);
-        const std::size_t index = at(grid, column, row);
+        const Eigen::Vector2i point_cell =
+            clamp_to_grid(grid, cell_from_position(grid, point.position.x(), point.position.y()));
+        const std::size_t index = at(grid, point_cell.x(), point_cell.y());
         ++point_count[index];
         grid.cell_of_point.push_back(index);
     }

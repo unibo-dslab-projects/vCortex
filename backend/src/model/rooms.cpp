@@ -6,34 +6,16 @@
 #include <queue>
 #include <string>
 #include <tuple>
+#include <utility>
 
 #include <Eigen/Geometry>
 
 #include "vcortex/model/geometry/grids.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 
 namespace vcortex {
 
 namespace {
-
-constexpr double kEps = 1e-9;
-
-/// A wall as the box it fills on the floor.
-// walls leave find_walls parallel to x or y, so each is a box
-struct Body {
-    bool vertical = false;  // runs along y, constant x
-    double center = 0.0, half = 0.0;
-    double from = 0.0, to = 0.0;
-};
-
-Body body_of(const Wall& w) {
-    Body b;
-    b.vertical = std::abs(w.start.x() - w.end.x()) < kEps;
-    b.center = b.vertical ? w.start.x() : w.start.y();
-    b.half = w.thickness / 2.0;
-    b.from = b.vertical ? std::min(w.start.y(), w.end.y()) : std::min(w.start.x(), w.end.x());
-    b.to = b.vertical ? std::max(w.start.y(), w.end.y()) : std::max(w.start.x(), w.end.x());
-    return b;
-}
 
 /// Room label per grid cell: walls and closed doors are drawn in, then each room is flooded.
 struct Mask {
@@ -50,10 +32,10 @@ struct Mask {
     // fall between two centers and leave a leak
     void block(double x0, double x1, double y0, double y1) {
         const auto first = [&](double v, double o) {
-            return static_cast<int>(std::floor((v - o) / grid.cell + kEps));
+            return static_cast<int>(std::floor((v - o) / grid.cell + kRoundingMargin));
         };
         const auto last = [&](double v, double o) {
-            return static_cast<int>(std::ceil((v - o) / grid.cell - kEps)) - 1;
+            return static_cast<int>(std::ceil((v - o) / grid.cell - kRoundingMargin)) - 1;
         };
         const int ix0 = std::max(0, first(x0, grid.origin.x()));
         const int ix1 = std::min(grid.width - 1, last(x1, grid.origin.x()));
@@ -64,28 +46,29 @@ struct Mask {
         }
     }
 
-    void block(const Body& b) {
-        if (b.vertical) {
-            block(b.center - b.half, b.center + b.half, b.from, b.to);
+    void block(const WallBox& w) {
+        const double half = w.thickness / 2.0;
+        if (w.axis == Axis::X) {
+            block(w.center - half, w.center + half, w.from, w.to);
         } else {
-            block(b.from, b.to, b.center - b.half, b.center + b.half);
+            block(w.from, w.to, w.center - half, w.center + half);
         }
     }
 };
 
 // two pieces of one wall line with a short gap between them: a door, closed so the fill stops
-void close_doors(const std::vector<Body>& bodies, double door_max, Mask& m) {
-    for (const Body& a : bodies) {
-        for (const Body& b : bodies) {
+void close_doors(const std::vector<WallBox>& walls, double door_max, Mask& m) {
+    for (const WallBox& a : walls) {
+        for (const WallBox& b : walls) {
             const double gap = b.from - a.to;
-            if (&a == &b || a.vertical != b.vertical || gap <= 0.0 || gap > door_max + kEps ||
-                std::abs(a.center - b.center) > a.half + b.half) {
+            if (&a == &b || a.axis != b.axis || gap <= 0.0 || gap > door_max + kRoundingMargin ||
+                std::abs(a.center - b.center) > (a.thickness + b.thickness) / 2.0) {
                 continue;
             }
-            Body door;
-            door.vertical = a.vertical;
+            WallBox door;
+            door.axis = a.axis;
             door.center = (a.center + b.center) / 2.0;
-            door.half = std::min(a.half, b.half);
+            door.thickness = std::min(a.thickness, b.thickness);
             door.from = a.to;
             door.to = b.from;
             m.block(door);
@@ -104,64 +87,61 @@ struct Fill {
 Fill flood(Mask& m, int sx, int sy, int k) {
     const Grid& g = m.grid;
     Fill f;
-    std::queue<std::pair<int, int>> todo;
     // labelled when queued, not when taken out, so no cell is queued twice
-    m.at(sx, sy) = k;
-    todo.push({sx, sy});
-    while (!todo.empty()) {
-        const auto [ix, iy] = todo.front();
-        todo.pop();
+    const auto add_cell = [&](std::size_t index) {
+        m.label[index] = k;
         ++f.cells;
-        f.cell_box.extend(Eigen::Vector2i(ix, iy));
-        if (ix == 0 || iy == 0 || ix == g.width - 1 || iy == g.height - 1) f.leaked = true;
-        const int step[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (const auto& s : step) {
-            const int nx = ix + s[0], ny = iy + s[1];
-            if (!is_in_grid(g, nx, ny) || m.at(nx, ny) != 0) continue;
-            m.at(nx, ny) = k;
-            todo.push({nx, ny});
+        const Eigen::Vector2i cell = coordinates_of(g, index);
+        f.cell_box.extend(cell);
+        if (cell.x() == 0 || cell.y() == 0 || cell.x() == g.width - 1 || cell.y() == g.height - 1) {
+            f.leaked = true;
         }
-    }
+    };
+    const std::size_t start = at(g, sx, sy);
+    add_cell(start);
+    std::queue<std::size_t> to_visit;
+    to_visit.push(start);
+    bfs(g, std::move(to_visit), [&](std::size_t, std::size_t to) {
+        if (m.label[to] != 0) return false;
+        add_cell(to);
+        return true;
+    });
     return f;
 }
 
 // the face on the room side lies within wall_touch_distance of the outline, and the wall
 // runs along that side
-bool touches(const Body& b, double x0, double x1, double y0, double y1, double d) {
-    if (b.vertical) {
-        if (std::min(b.to, y1) - std::max(b.from, y0) <= 0.0) return false;
-        return std::abs(b.center + b.half - x0) <= d + kEps ||
-               std::abs(b.center - b.half - x1) <= d + kEps;
+bool touches(const WallBox& w, double x0, double x1, double y0, double y1, double d) {
+    const double half = w.thickness / 2.0;
+    if (w.axis == Axis::X) {
+        if (std::min(w.to, y1) - std::max(w.from, y0) <= 0.0) return false;
+        return std::abs(w.center + half - x0) <= d + kRoundingMargin ||
+               std::abs(w.center - half - x1) <= d + kRoundingMargin;
     }
-    if (std::min(b.to, x1) - std::max(b.from, x0) <= 0.0) return false;
-    return std::abs(b.center + b.half - y0) <= d + kEps ||
-           std::abs(b.center - b.half - y1) <= d + kEps;
+    if (std::min(w.to, x1) - std::max(w.from, x0) <= 0.0) return false;
+    return std::abs(w.center + half - y0) <= d + kRoundingMargin ||
+           std::abs(w.center - half - y1) <= d + kRoundingMargin;
 }
 
 }  // namespace
 
-std::vector<Room> find_rooms(const std::vector<Wall>& walls, const Grid& grid,
+std::vector<Room> find_rooms(const std::vector<WallBox>& walls, const Grid& grid,
                              const Trajectory& aligned_traj, double door_max, const RoomParams& p) {
-    std::vector<Body> bodies;
-    bodies.reserve(walls.size());
-    for (const Wall& w : walls) bodies.push_back(body_of(w));
-
     Mask m(grid);
-    for (const Body& b : bodies) m.block(b);
-    close_doors(bodies, door_max, m);
+    for (const WallBox& w : walls) m.block(w);
+    close_doors(walls, door_max, m);
 
     std::vector<Room> out;
     int k = 0;
     for (const Pose& pose : aligned_traj) {
-        const int ix =
-            static_cast<int>(std::floor((pose.position.x() - grid.origin.x()) / grid.cell));
-        const int iy =
-            static_cast<int>(std::floor((pose.position.y() - grid.origin.y()) / grid.cell));
+        const Eigen::Vector2i pose_cell =
+            cell_from_position(grid, pose.position.x(), pose.position.y());
         // a pose close to a wall can fall on its drawn cells; later poses cover the room
-        if (!is_in_grid(grid, ix, iy) || m.at(ix, iy) != 0) {
+        if (!is_in_grid(grid, pose_cell.x(), pose_cell.y()) ||
+            m.at(pose_cell.x(), pose_cell.y()) != 0) {
             continue;
         }
-        const Fill f = flood(m, ix, iy, ++k);
+        const Fill f = flood(m, pose_cell.x(), pose_cell.y(), ++k);
         if (static_cast<double>(f.cells) * grid.cell * grid.cell < p.min_area) continue;
 
         // TODO: rectilinear outline that follows the cells; the box overstates l-shaped rooms
@@ -173,7 +153,7 @@ std::vector<Room> find_rooms(const std::vector<Wall>& walls, const Grid& grid,
         r.outline = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
         r.closed = !f.leaked;
         for (std::size_t i = 0; i < walls.size(); ++i) {
-            if (touches(bodies[i], x0, x1, y0, y1, p.wall_touch_distance)) {
+            if (touches(walls[i], x0, x1, y0, y1, p.wall_touch_distance)) {
                 r.wall_ids.push_back(walls[i].id);
             }
         }

@@ -20,7 +20,7 @@ namespace vcortex {
 /// to it until the robot walks in. Reached floor where the disk fits nowhere, such as a lone
 /// narrow corridor, is a room of its own, so every reached cell has a room.
 struct FreeSpace {
-    std::vector<std::uint32_t> room_of_cell;  // same index as Grid::column; 0 = no room
+    std::vector<std::uint32_t> room_of_cell;  // same index as Grid::num_points_in_cell; 0 = no room
     std::size_t room_count = 0;               // rooms are numbered 1..room_count
     double area = 0.0;                        // square metres, all rooms together
 };

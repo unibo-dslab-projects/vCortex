@@ -33,7 +33,9 @@ TEST_CASE("the faces of a wall seen from two rooms make one wall as thick as the
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
 
     REQUIRE(result.walls.size() == 1);
-    CHECK(result.walls[0].start.x() == doctest::Approx(1.76));
+    CHECK(result.walls[0].id == "wall-1");
+    CHECK(result.walls[0].axis == Axis::X);
+    CHECK(result.walls[0].center == doctest::Approx(1.76));
     CHECK(result.walls[0].thickness == doctest::Approx(0.12));
 }
 
@@ -51,7 +53,7 @@ TEST_CASE("a corridor face paired with one of two rooms makes one wall, not two"
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, parameters);
 
     REQUIRE(result.walls.size() == 1);
-    CHECK(result.walls[0].start.x() == doctest::Approx((5.1 * 10.0 + 5.15 * 4.0) / 14.0));
+    CHECK(result.walls[0].center == doctest::Approx((5.1 * 10.0 + 5.15 * 4.0) / 14.0));
 }
 
 TEST_CASE("a face seen from one room only makes a wall of default thickness behind it") {
@@ -62,7 +64,7 @@ TEST_CASE("a face seen from one room only makes a wall of default thickness behi
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, parameters);
 
     REQUIRE(result.walls.size() == 1);
-    CHECK(result.walls[0].start.x() == doctest::Approx(1.75));
+    CHECK(result.walls[0].center == doctest::Approx(1.75));
     CHECK(result.walls[0].thickness == doctest::Approx(0.10));
 }
 
@@ -74,8 +76,8 @@ TEST_CASE("two pieces on one line with a gap wider than min_gap stay two walls")
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
 
     REQUIRE(result.walls.size() == 2);
-    CHECK(result.walls[0].end.y() == doctest::Approx(2.0));
-    CHECK(result.walls[1].start.y() == doctest::Approx(3.0));
+    CHECK(result.walls[0].to == doctest::Approx(2.0));
+    CHECK(result.walls[1].from == doctest::Approx(3.0));
 }
 
 TEST_CASE("pieces each near the next do not chain into one wall") {
@@ -84,8 +86,8 @@ TEST_CASE("pieces each near the next do not chain into one wall") {
         walls_behind({{kEast, 1.70, 0.0, 2.0}, {kEast, 1.79, 2.0, 3.0}, {kEast, 1.88, 3.0, 4.0}});
 
     REQUIRE(result.walls.size() == 2);
-    CHECK(result.walls[0].start.x() == doctest::Approx((1.75 * 2.0 + 1.84) / 3.0));
-    CHECK(result.walls[1].start.x() == doctest::Approx(1.93));
+    CHECK(result.walls[0].center == doctest::Approx((1.75 * 2.0 + 1.84) / 3.0));
+    CHECK(result.walls[1].center == doctest::Approx(1.93));
 }
 
 TEST_CASE("a short stray piece at the end of a line does not split the wall") {
@@ -97,8 +99,7 @@ TEST_CASE("a short stray piece at the end of a line does not split the wall") {
                                                    {kEast, 1.79, 3.3, 4.3}});
 
     REQUIRE(result.walls.size() == 1);
-    CHECK(result.walls[0].start.x() ==
-          doctest::Approx((1.71 * 0.3 + 1.76 + 1.80 * 2.0 + 1.84) / 4.3));
+    CHECK(result.walls[0].center == doctest::Approx((1.71 * 0.3 + 1.76 + 1.80 * 2.0 + 1.84) / 4.3));
 }
 
 TEST_CASE("a short wall near a corner keeps its length") {
@@ -108,10 +109,10 @@ TEST_CASE("a short wall near a corner keeps its length") {
         walls_behind({{kEast, 1.70, 0.0, 0.6}, {kNorth, 0.40, 0.0, 1.70}});
 
     REQUIRE(result.walls.size() == 2);
-    const Wall& short_wall =
-        result.walls[0].start.x() == doctest::Approx(1.75) ? result.walls[0] : result.walls[1];
-    CHECK(short_wall.start.y() == doctest::Approx(0.0));
-    CHECK(short_wall.end.y() == doctest::Approx(0.45));
+    const WallBox& short_wall = result.walls[0].axis == Axis::X ? result.walls[0] : result.walls[1];
+    CHECK(short_wall.center == doctest::Approx(1.75));
+    CHECK(short_wall.from == doctest::Approx(0.0));
+    CHECK(short_wall.to == doctest::Approx(0.45));
 }
 
 TEST_CASE("a point diagonally past a room corner is not furniture") {
@@ -140,9 +141,8 @@ TEST_CASE("a band point near a later wall counts for that wall, not for a far on
         find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, WallParams{});
 
     std::size_t east_wall_points = 0, other_walls_points = 0;
-    for (const Wall& wall : result.walls) {
-        const bool is_east_wall =
-            wall.start.x() == doctest::Approx(4.05) && wall.end.x() == doctest::Approx(4.05);
+    for (const WallBox& wall : result.walls) {
+        const bool is_east_wall = wall.axis == Axis::X && wall.center == doctest::Approx(4.05);
         (is_east_wall ? east_wall_points : other_walls_points) += wall.num_points;
     }
     CHECK(east_wall_points == 1);

@@ -83,7 +83,7 @@ the program and its algorithm.
 | **Flood** | flood fill, spread | Like water poured on one cell: it spreads to the cells next to it until something stops it. |
 | **Free floor** | free space, rough rooms | The portion of the floor that the robot can reach and occupy, split by doors. |
 | **Room core** | core | The middle of a room, where a coin a little wider than the widest door fits. Cores are grown back into rooms. |
-| **Strip** | | A row of 5 cells side by side, 25 cm wide. To find a wall, the step checks it one cell at a time, from the room outwards, and stops at the first cell with wall dots. |
+| **Strip** | | A row of 5 cells side by side, 25 cm wide. To find a wall, the step checks it one cell at a time, from the room outwards, until it meets 30 cm of empty cells. The last cell with dots is the wall. |
 | **Face** | inner face | Where the inner surface of a wall lies. |
 | **Side** | outline side | One straight line of a room outline. |
 | **Outline** | | The sides around one room. |

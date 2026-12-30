@@ -3,26 +3,28 @@
 #include <algorithm>
 #include <cmath>
 
+#include "vcortex/model/geometry/vectors.hpp"
+
 namespace vcortex {
 
-namespace {
-constexpr double kSlack = 1e-9;
-}  // namespace
+Eigen::Vector2i cell_from_position(const GridShape& grid, double x, double y) {
+    return {static_cast<int>(std::floor((x - grid.origin.x()) / grid.cell)),
+            static_cast<int>(std::floor((y - grid.origin.y()) / grid.cell))};
+}
 
-bool cell_of(const GridShape& g, double x, double y, int& ix, int& iy) {
-    ix = static_cast<int>(std::floor((x - g.origin.x()) / g.cell));
-    iy = static_cast<int>(std::floor((y - g.origin.y()) / g.cell));
-    return is_in_grid(g, ix, iy);
+Eigen::Vector2i clamp_to_grid(const GridShape& grid, const Eigen::Vector2i& cell) {
+    return {std::clamp(cell.x(), 0, grid.width - 1), std::clamp(cell.y(), 0, grid.height - 1)};
 }
 
 std::vector<Eigen::Vector2i> disk(double radius_cells) {
-    const int reach = static_cast<int>(std::floor(radius_cells + kSlack));
+    const int reach = static_cast<int>(std::floor(radius_cells + kRoundingMargin));
     std::vector<Eigen::Vector2i> out;
 
     // keeping only the points within the circle
     for (int dy = -reach; dy <= reach; ++dy) {
         for (int dx = -reach; dx <= reach; ++dx) {
-            if (dx * dx + dy * dy <= radius_cells * radius_cells + kSlack) out.push_back({dx, dy});
+            if (dx * dx + dy * dy <= radius_cells * radius_cells + kRoundingMargin)
+                out.push_back({dx, dy});
         }
     }
 
@@ -43,23 +45,17 @@ std::vector<std::uint32_t> close_holes(const std::vector<std::uint32_t>& marked_
     return shrink(grow(marked_cells, grid, one_cell_disk), grid, one_cell_disk);
 }
 
-int cell_index(double v, double origin, double cell, int size) {
-    // clamp: float rounding can put the max point one cell past the end
-    return std::clamp(static_cast<int>(std::floor((v - origin) / cell)), 0, size - 1);
-}
-
 int num_cells_in_len(double length, double cell) {
     return std::max(1, static_cast<int>(std::lround(length / cell)));
 }
 
 NeighbourIndices get_neighbour_indices(const GridShape& grid, std::size_t index) {
-    const int row = static_cast<int>(index) / grid.width;
-    const int column = static_cast<int>(index) % grid.width;
+    const Eigen::Vector2i cell = coordinates_of(grid, index);
     NeighbourIndices neighbours;
     const int steps[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     for (const auto& step : steps) {
-        const int neighbour_row = row + step[0];
-        const int neighbour_column = column + step[1];
+        const int neighbour_row = cell.y() + step[0];
+        const int neighbour_column = cell.x() + step[1];
         if (!is_in_grid(grid, neighbour_column, neighbour_row)) continue;
         neighbours.indices[neighbours.count++] = at(grid, neighbour_column, neighbour_row);
     }

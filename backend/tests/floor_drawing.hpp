@@ -74,9 +74,8 @@ inline Eigen::Vector2d middle_of(int row, int column, int row_count) {
 
 inline std::size_t FloorDrawing::cell_under(int row, int column) const {
     const Eigen::Vector2d middle = detail::middle_of(row, column, row_count);
-    int cell_x = 0, cell_y = 0;
-    cell_of(grid, middle.x(), middle.y(), cell_x, cell_y);
-    return at(grid, cell_x, cell_y);
+    const Eigen::Vector2i cell = cell_from_position(grid, middle.x(), middle.y());
+    return at(grid, cell.x(), cell.y());
 }
 
 inline FloorDrawing read_floor_drawing(const std::vector<std::string>& rows) {

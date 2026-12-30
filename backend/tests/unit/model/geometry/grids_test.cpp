@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdint>
+#include <queue>
 #include <vector>
 
 #include <Eigen/Core>
@@ -33,22 +34,20 @@ TEST_CASE("cells are found row by row, and only inside the grid") {
     CHECK(at(grid, 3, 2) == 23);
 }
 
-TEST_CASE("a point falls in the cell that holds it, and outside the grid it says so") {
+TEST_CASE("a position gives the cell that holds it, also outside the grid") {
     const GridShape grid = small_grid();
-    int column = 0, row = 0;
 
-    CHECK(cell_of(grid, 0.2, -0.9, column, row));
-    CHECK(column == 2);
-    CHECK(row == 0);
+    CHECK(cell_from_position(grid, 0.2, -0.9) == Eigen::Vector2i(2, 0));
     // left of the origin floors to -1, not 0
-    CHECK_FALSE(cell_of(grid, -1.2, 0.0, column, row));
-    CHECK(column == -1);
+    CHECK(cell_from_position(grid, -1.2, 0.0) == Eigen::Vector2i(-1, 2));
 }
 
-TEST_CASE("cell_index clamps a coordinate just past either end into the grid") {
-    CHECK(cell_index(0.7, 0.0, 0.5, 4) == 1);
-    CHECK(cell_index(2.0, 0.0, 0.5, 4) == 3);
-    CHECK(cell_index(-0.1, 0.0, 0.5, 4) == 0);
+TEST_CASE("a cell past either end is clamped to the edge, and one inside stays") {
+    const GridShape grid = small_grid();
+
+    CHECK(clamp_to_grid(grid, {3, 2}) == Eigen::Vector2i(3, 2));
+    CHECK(clamp_to_grid(grid, {10, 5}) == Eigen::Vector2i(9, 4));
+    CHECK(clamp_to_grid(grid, {-1, -1}) == Eigen::Vector2i(0, 0));
 }
 
 TEST_CASE("a length counts its nearest whole number of cells, never less than one") {
@@ -87,6 +86,34 @@ TEST_CASE("closing fills a one-cell hole and does not grow the outer edge") {
     CHECK(closed[at(grid, 2, 2)] == 1);
     CHECK(closed[at(grid, 1, 3)] == 0);
     CHECK(closed[at(grid, 1, 1)] == 0);
+}
+
+TEST_CASE("labels spread around blocked cells, and a tie goes to the label queued first") {
+    GridShape grid;
+    grid.width = 4;
+    grid.height = 3;
+    // 9 is blocked; the 3 cells on the diagonal between 1 and 2 are 2 steps from both
+    std::vector<int> labels = {
+        1, 0, 0, 9,  //
+        0, 0, 0, 9,  //
+        0, 0, 2, 0,  //
+    };
+    const std::vector<int> spread_labels = {
+        1, 1, 1, 9,  //
+        1, 1, 2, 9,  //
+        1, 2, 2, 2,  //
+    };
+    std::queue<std::size_t> to_visit;
+    to_visit.push(at(grid, 0, 0));
+    to_visit.push(at(grid, 2, 2));
+
+    bfs(grid, to_visit, [&](std::size_t from, std::size_t to) {
+        if (labels[to] != 0) return false;
+        labels[to] = labels[from];
+        return true;
+    });
+
+    CHECK(labels == spread_labels);
 }
 
 }  // namespace vcortex

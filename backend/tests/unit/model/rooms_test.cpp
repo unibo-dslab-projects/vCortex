@@ -10,26 +10,28 @@ namespace {
 
 constexpr double kWallThicknessMetres = 0.10;
 
-Wall wall_between(const std::string& id, double start_x, double start_y, double end_x,
-                  double end_y) {
-    Wall wall;
+/// A wall of constant x (Axis::X) or constant y (Axis::Y), at center.
+WallBox wall_at(const std::string& id, Axis axis, double center, double from, double to) {
+    WallBox wall;
     wall.id = id;
-    wall.start = {start_x, start_y};
-    wall.end = {end_x, end_y};
+    wall.axis = axis;
+    wall.center = center;
     wall.thickness = kWallThicknessMetres;
+    wall.from = from;
+    wall.to = to;
     return wall;
 }
 
 /// Two 3 x 4 m rooms side by side, x from 0 to 6 m; the middle wall at x = 3 m has a door
 /// from y = 1.5 m up to y = 1.5 m + door_width.
-std::vector<Wall> two_rooms_with_door(double door_width_metres) {
+std::vector<WallBox> two_rooms_with_door(double door_width_metres) {
     return {
-        wall_between("bottom", 0.0, 0.0, 6.0, 0.0),
-        wall_between("top", 0.0, 4.0, 6.0, 4.0),
-        wall_between("left", 0.0, 0.0, 0.0, 4.0),
-        wall_between("right", 6.0, 0.0, 6.0, 4.0),
-        wall_between("middle-low", 3.0, 0.0, 3.0, 1.5),
-        wall_between("middle-high", 3.0, 1.5 + door_width_metres, 3.0, 4.0),
+        wall_at("bottom", Axis::Y, 0.0, 0.0, 6.0),
+        wall_at("top", Axis::Y, 4.0, 0.0, 6.0),
+        wall_at("left", Axis::X, 0.0, 0.0, 4.0),
+        wall_at("right", Axis::X, 6.0, 0.0, 4.0),
+        wall_at("middle-low", Axis::X, 3.0, 0.0, 1.5),
+        wall_at("middle-high", Axis::X, 3.0, 1.5 + door_width_metres, 4.0),
     };
 }
 
@@ -52,7 +54,7 @@ Pose pose_at(double x, double y) {
 const Trajectory kWalkedBothRooms = {pose_at(1.5, 2.0), pose_at(4.5, 2.0)};
 constexpr double kDoorMaxMetres = 1.2;
 
-std::vector<Room> find_two_rooms(const std::vector<Wall>& walls, const Trajectory& poses,
+std::vector<Room> find_two_rooms(const std::vector<WallBox>& walls, const Trajectory& poses,
                                  const RoomParams& parameters = RoomParams{}) {
     return find_rooms(walls, grid_around_two_rooms(), poses, kDoorMaxMetres, parameters);
 }
@@ -91,7 +93,7 @@ TEST_CASE("an opening wider than door_max joins the two rooms into one") {
 }
 
 TEST_CASE("a room with a missing wall is open") {
-    std::vector<Wall> walls = two_rooms_with_door(0.9);
+    std::vector<WallBox> walls = two_rooms_with_door(0.9);
     walls.erase(walls.begin() + 3);  // the right wall
 
     const std::vector<Room> rooms = find_two_rooms(walls, kWalkedBothRooms);

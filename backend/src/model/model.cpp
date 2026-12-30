@@ -22,7 +22,7 @@ namespace vcortex {
 
 namespace {
 
-constexpr double kRadToDeg = 180.0 / 3.14159265358979323846;
+constexpr double kRadToDeg = 180.0 / static_cast<double>(EIGEN_PI);
 
 }  // namespace
 
@@ -83,7 +83,7 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     }
 
     // walls, then what is left in the band as objects, then the rooms the walls close
-    WallsAndFurniture wo =
+    const WallsAndFurniture wo =
         find_walls(room_outlines, aligned, aligned_floor, band_lo, band_hi, settings.walls);
     std::vector<Object> objects =
         find_objects(wo.furniture_points, aligned_floor, settings.objects);
@@ -101,9 +101,15 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     }
 
     // back to the map frame, so the building overlays the raw cloud as is
-    for (Wall& w : wo.walls) {
-        w.start = to_map * w.start;
-        w.end = to_map * w.end;
+    std::vector<Wall> walls;
+    walls.reserve(wo.walls.size());
+    for (const WallBox& box : wo.walls) {
+        const bool is_constant_x = box.axis == Axis::X;
+        const Eigen::Vector2d start = is_constant_x ? Eigen::Vector2d{box.center, box.from}
+                                                    : Eigen::Vector2d{box.from, box.center};
+        const Eigen::Vector2d end = is_constant_x ? Eigen::Vector2d{box.center, box.to}
+                                                  : Eigen::Vector2d{box.to, box.center};
+        walls.push_back({box.id, to_map * start, to_map * end, box.thickness, box.num_points});
     }
     for (Room& r : rooms) {
         for (Eigen::Vector2d& v : r.outline) v = to_map * v;
@@ -123,7 +129,7 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     level.floor_z = floor.a * mid.x() + floor.b * mid.y() + floor.c;
     level.wall_height = settings.wall_height;
     level.wall_height_source = settings.wall_height_source;
-    level.walls = std::move(wo.walls);
+    level.walls = std::move(walls);
     level.rooms = std::move(rooms);
     level.objects = std::move(objects);
 

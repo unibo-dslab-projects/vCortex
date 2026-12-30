@@ -9,14 +9,13 @@
 #include <utility>
 
 #include "vcortex/model/geometry/grids.hpp"
+#include "vcortex/model/geometry/vectors.hpp"
 #include "vcortex/model/median.hpp"
 #include "vcortex/model/wall/outline_detail.hpp"
 
 namespace vcortex {
 
 namespace {
-
-constexpr double kEpsilon = 1e-9;
 
 // the four ways out of a room, one per wall direction once the map is squared
 constexpr Direction kWaysOut[4] = {{Axis::X, 1}, {Axis::X, -1}, {Axis::Y, 1}, {Axis::Y, -1}};
@@ -60,7 +59,8 @@ int find_outermost_room_cell(const FreeSpace& space, std::uint32_t room, const G
 bool has_band_point(const Grid& band_grid, const Strip& strip, int walk_cell) {
     if (walk_cell < 0 || walk_cell >= strip.walk_cell_count) return false;
     for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
-        if (band_grid.column[cell_at(band_grid, strip, walk_cell, row)] > 0) return true;
+        if (band_grid.num_points_in_cell[cell_at(band_grid, strip, walk_cell, row)] > 0)
+            return true;
     }
     return false;
 }
@@ -98,7 +98,7 @@ std::optional<double> find_face(const Grid& band_grid, const Strip& strip, int w
         if (walk_cell < 0 || walk_cell >= strip.walk_cell_count) continue;
         for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
             const std::size_t cell = cell_at(band_grid, strip, walk_cell, row);
-            if (!band_grid.column[cell]) continue;
+            if (!band_grid.num_points_in_cell[cell]) continue;
             const Eigen::Vector2d& mean = band_grid.mean[cell];
             positions.push_back(strip.direction.axis == Axis::X ? mean.x() : mean.y());
         }
@@ -197,7 +197,7 @@ void bridge_dents(std::vector<Segment>& segments, int outward, const OutlinePara
         const int segment_count = static_cast<int>(segments.size());
         for (int dent_index = 0; dent_index < segment_count && !bridged_one; ++dent_index) {
             const Segment& dent = segments[static_cast<std::size_t>(dent_index)];
-            if (segment_length(dent) > parameters.dent_length + kEpsilon) continue;
+            if (segment_length(dent) > parameters.dent_length + kRoundingMargin) continue;
 
             // closer to the real-possible value
             const double dent_face = median(dent.faces);
@@ -208,7 +208,7 @@ void bridge_dents(std::vector<Segment>& segments, int outward, const OutlinePara
                 const double outward_offset = (median(neighbour.faces) - dent_face) * outward;
                 // the dent is already part of the allignment || the dent is too deep
                 if (outward_offset <= parameters.merge_distance ||
-                    outward_offset > parameters.dent_depth + kEpsilon) {
+                    outward_offset > parameters.dent_depth + kRoundingMargin) {
                     continue;
                 }
                 if (host_index < 0 ||
@@ -253,8 +253,8 @@ double find_corner(const OutlineSide& side, int end_heading, const std::vector<O
                    const OutlineParams& parameters) {
     // signed gap along the way an end heads: positive = stretch, negative = trim back
     const auto fits = [&](double gap) {
-        return gap >= -parameters.corner_overshoot - kEpsilon &&
-               gap <= parameters.corner_max_extension + kEpsilon;
+        return gap >= -parameters.corner_overshoot - kRoundingMargin &&
+               gap <= parameters.corner_max_extension + kRoundingMargin;
     };
     const double end = end_towards(side, end_heading);
     double corner = end, nearest_gap = std::numeric_limits<double>::max();

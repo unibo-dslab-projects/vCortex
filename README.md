@@ -13,11 +13,11 @@ bridge, which lives in the robot repository.
 ```
 compose.yaml            backend + frontend
 backend/                C++17, CMake, no ROS
-  CMakeLists.txt        targets: vcortex_core, vcortex_io, vcortex
+  CMakeLists.txt        targets: vcortex_core, vcortex_io, vcortex, vcortex_tests
   config/model.json     model parameters (start values)
-  schema/               twin.schema.json: the twin JSON contract
+  schema/               JSON contracts: the twin and the API answers
   include/vcortex/      entities/ model/ app/ io/
-  src/                  one .cpp per header that holds code, plus main.cpp
+  src/                  the .cpp files, same folders as include/, plus main.cpp
 frontend/               Vue 3 + TypeScript + Vite, TresJS (three.js)
   Caddyfile             serves the app, forwards /api and /ws to the backend
 data/                   saved maps for offline mode (not in git)
@@ -55,7 +55,7 @@ cmake --build pcl-build && cmake --install pcl-build
 cd backend
 cmake --preset dev              # writes build/compile_commands.json for clangd (Zed: .zed/)
 cmake --build --preset dev
-build/vcortex --port 9002
+VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --port 9002
 ```
 
 Frontend, with hot reload. Vite forwards `/api` and `/ws` to `localhost:9002`

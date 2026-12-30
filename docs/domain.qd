@@ -60,5 +60,5 @@ The domain above is the target. The software does not cover all of it yet:
 |---|---|
 | A building has many levels | One level per survey |
 | Wall height can be measured | Always typed in, or the default of 2.70 m |
-| Doors and windows are openings in walls | Not recorded; a gap only marks the room as open |
+| Doors and windows are openings in walls | Not recorded; a gap up to 1.2 m splits two rooms, a longer one joins them or marks the room as open |
 | An object has a kind (desk, wardrobe…) | Every object is "unknown" |

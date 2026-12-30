@@ -6,6 +6,9 @@
 
 namespace vcortex {
 
+/// Added to a limit so that rounding does not push an equal value past it
+inline constexpr double kRoundingMargin = 1e-9;
+
 enum class Axis { X, Y };
 
 /// Axis a is the wall's normal: X for a wall of constant x (it runs along y).

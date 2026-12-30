@@ -33,9 +33,10 @@ deployment's start value.
 
 ## How to read the tables
 
-- **Default** is the value of the built-in setting and of `model.json`; they are the same.
+- **Default** is the value of the built-in setting and of `model.json`; they are the same, except
+  `outline.min_intensity`.
 - **Rule** is checked on every load and every `PUT`. An error names the key:
-  `wall_height must be in (1.5, 6) (got 9)`.
+  `wall_height must be in [1.5, 6] (got 9)`.
 - "Above the floor" always means measured from the floor plane, not from the map's zero.
 - Distances are in **metres**.
 
@@ -44,7 +45,7 @@ deployment's start value.
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
 | `model_period_s` | 3.0 s | more than 0 | Pause after each run before the model looks at the map again. File only |
-| `wall_height` | 2.70 m | between 1.5 and 6, both excluded | Height of every wall of the level. The lidar does not see wall tops, so a person types it |
+| `wall_height` | 2.70 m | between 1.5 and 6, both included | Height of every wall of the level. The lidar does not see wall tops, so a person types it |
 
 ## `outliers`: drop stray dots
 
@@ -52,8 +53,8 @@ A dot whose average distance to its nearest neighbours is much bigger than usual
 
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
-| `mean_k` | 20 | at least 1 | How many neighbours each dot looks at |
-| `stddev_mul` | 2.0 | more than 0 | How far above the average a dot may be before it goes. Lower drops more |
+| `mean_k` | 20 | 1 to 200 | How many neighbours each dot looks at |
+| `stddev_mul` | 2.0 | more than 0, at most 10 | How far above the average a dot may be before it goes. Lower drops more |
 
 The usual values from the point-cloud library (50 and 1.0) cut too much on sparse 5 cm maps.
 
@@ -65,8 +66,8 @@ above it is ceiling.
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
 | `band_lo` | 0.30 m | at least 0, and below the band top | Bottom of the band, above the floor. Cuts floor noise and skirting |
-| `band_top_margin` | 0.10 m | at least 0 | Band top = `wall_height` − this |
-| `cell` | 0.05 m | more than 0 | Side of a square of the top view |
+| `band_top_margin` | 0.10 m | at least 0, at most `wall_height` | Band top = `wall_height` − this |
+| `cell` | 0.05 m | 0.02 to 0.5 m | Side of a square of the top view |
 | `min_column` | 2 | at least 1 | Cubes in a column over a square before it counts as filled |
 
 **Example.** With the defaults, the band runs from 0.30 m to 2.70 − 0.10 = **2.60 m**. A dot at
@@ -76,11 +77,11 @@ above it is ceiling.
 
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
-| `floor_band` | 0.08 m | more than 0 | Thickness of the floor layer, around the floor plane |
-| `low_lo` | 0.10 m | at least `floor_band` | Bottom of the "low" layer: wall and glass bases, which a low lidar sees under desks |
-| `low_hi` | 0.30 m | more than `low_lo` | Top of the low layer |
-| `min_points` | 2 | at least 1 | Dots needed to trust a square. One alone is noise |
-| `tall_from` | 0.90 m | at least `low_hi` | From this height up, a cell is "tall": desks stay below it, walls and wardrobes reach it |
+| `floor_band` | 0.08 m | more than 0, at most `wall_height` | Half the thickness of the floor layer: a dot closer than this to the floor plane, above or below, is floor |
+| `low_lo` | 0.10 m | at least `floor_band`, at most `wall_height` | Bottom of the "low" layer: wall and glass bases, which a low lidar sees under desks |
+| `low_hi` | 0.30 m | more than `low_lo`, at most `wall_height` | Top of the low layer |
+| `min_points` | 2 | at least 1 | Dots needed in the low layer to call a square blocked. One alone is noise |
+| `tall_from` | 0.90 m | at least `low_hi`, at most `wall_height` | From this height up, a cell is "tall": desks stay below it, walls and wardrobes reach it |
 
 ## `outline`: walking out from a room to its walls
 
@@ -89,29 +90,29 @@ From each room the model walks outward, strip by strip, until it hits wall dots.
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
 | `band_lo` | 0.10 m | at least 0, and below the band top | Bottom of the band for this step. Lower than `candidates.band_lo`, so wall and glass bases show under desks |
-| `strip` | 0.25 m | at least `candidates.cell` | Width of the rows walked together. They fill each other's holes |
-| `max_reach` | 1.5 m | more than `max_gap` | The walk goes past the free floor at most this far |
-| `max_gap` | 0.30 m | at least `candidates.cell` | That much empty floor ends the walk: what lies past it is outside |
-| `face_depth` | 0.10 m | at least `candidates.cell` | Dots this deep up to the last filled cell give the wall face |
-| `segment_jump` | 0.15 m | more than 0 | A face this far from its line starts a new piece |
+| `strip` | 0.25 m | at least `candidates.cell`, at most 2 m | Width of the rows walked together. They fill each other's holes |
+| `max_reach` | 1.5 m | more than `max_gap`, at most 10 m | The walk goes past the free floor at most this far |
+| `max_gap` | 0.30 m | at least `candidates.cell`, at most 5 m | That much empty floor ends the walk: what lies past it is outside |
+| `face_depth` | 0.10 m | at least `candidates.cell`, at most 1 m | Dots this deep up to the last filled cell give the wall face |
+| `segment_jump` | 0.15 m | more than 0, at most 1 m | A face this far from its line starts a new piece |
 | `min_strips_per_segment` | 2 | at least 1 | Shorter pieces are a chair leg or a bag, not a wall |
 | `merge_distance` | 0.14 m | at least 0, below `segment_jump` | Neighbour pieces this close are one line |
-| `dent_depth` | 0.50 m | more than `merge_distance` | A piece at most this far in… |
-| `dent_length` | 2.0 m | more than 0 | …and at most this long is furniture against the wall |
-| `corner_max_extension` | 8.0 m | at least 0 | How far a side may be stretched to meet a corner. Desks along a wall hide metres of it |
-| `corner_overshoot` | 0.5 m | at least 0 | A side may poke this far past a corner; it is trimmed back |
+| `dent_depth` | 0.50 m | more than `merge_distance`, at most 10 m | A piece at most this far in… |
+| `dent_length` | 2.0 m | more than 0, at most 20 m | …and at most this long is furniture against the wall |
+| `corner_max_extension` | 8.0 m | 0 to 20 m | How far a side may be stretched to meet a corner. Desks along a wall hide metres of it |
+| `corner_overshoot` | 0.5 m | 0 to 2 m | A side may poke this far past a corner; it is trimmed back |
 | `min_intensity` | 0 (90 in `model.json`) | 0 to 255 | A dot with a weaker return does not count as wall here. Glass sends weak returns from past the pane (26 to 65); walls, frames and furniture send 110 to 170. 0 = every dot counts |
 
 ## `walls`: from faces to walls
 
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
-| `collinear_tolerance` | 0.10 m | at least 0 | Pieces whose lines are this close are on one line |
-| `min_gap` | 0.30 m | at least 0 | Gaps shorter than this between pieces on one line are closed |
-| `door_max` | 1.2 m | at least `min_gap`, at most 1.9 m | The widest door. Gaps up to this are doors: they split two rooms, on the free floor and in the final rooms. Longer ones are not doors. A space narrower than this is a passage, not a room |
-| `corner_gap` | 0.5 m | at least 0 | A wall end this close to a perpendicular wall is joined to it |
-| `thickness` | 0.10 m | more than 0 | Thickness used when only **one** face was seen |
-| `object_clearance` | 0.10 m | at least 0 | Band dots closer than this to a wall face are wall, not furniture |
+| `collinear_tolerance` | 0.10 m | 0 to 1 m | Pieces whose lines are this close are on one line |
+| `min_gap` | 0.30 m | 0 to 5 m | Gaps shorter than this between pieces on one line are closed |
+| `door_max` | 1.2 m | at least `min_gap`, at most 1.9 m | The widest door. Gaps up to this are doors: they split two rooms, on the free floor and in the final rooms. Longer ones are not doors. A space narrower than this is a passage of the room next to it; alone, such as a lone corridor, it is a room |
+| `corner_gap` | 0.5 m | 0 to 5 m | A wall end this close to a perpendicular wall is joined to it |
+| `thickness` | 0.10 m | more than 0, at most 1 m | Thickness used when only **one** face was seen |
+| `object_clearance` | 0.10 m | 0 to 1 m | Band dots closer than this to a wall face are wall, not furniture |
 
 **Example.** A gap of 0.9 m between two wall pieces: `min_gap` 0.30 does not close it (0.9 is
 more), and `door_max` 1.2 keeps it as an opening, a door. A gap of 1.5 m is longer than
@@ -121,18 +122,18 @@ more), and `door_max` 1.2 keeps it as an opening, a door. A gap of 1.5 m is long
 
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
-| `min_area` | 1.0 m² | at least 0 | A closed floor smaller than this is a pocket, not a room |
-| `wall_touch_distance` | 0.15 m | at least 0 | A wall face this close to a room's outline belongs to that room |
+| `min_area` | 1.0 m² | 0 to 1000 m² | A closed floor smaller than this is a pocket, not a room |
+| `wall_touch_distance` | 0.15 m | 0 to 2 m | A wall face this close to a room's outline belongs to that room |
 
 ## `objects`: boxes from what is left
 
 | Key | Default | Rule | Meaning |
 |---|---|---|---|
-| `cell` | 0.05 m | more than 0 | Side of a square. The same as the map's cube, so one cube column per square |
+| `cell` | 0.05 m | 0.02 to 0.5 m | Side of a square. The same as the map's cube, so one cube column per square |
 | `cell_min_points` | 1 | at least 1 | Dots in a square to call it filled |
-| `close_radius` | 0.10 m | at least 0 | Gaps up to twice this are filled in |
-| `split_radius` | 0.10 m | at least 0 | Parts thinner than twice this stop sticking two objects together |
-| `min_box_side` | 0.20 m | at least 0 | A part thinner than this joins the nearest box of its own object |
+| `close_radius` | 0.10 m | at least 0, at most 20 × `objects.cell` (1.0 m) | Gaps up to twice this are filled in |
+| `split_radius` | 0.10 m | at least 0, at most 20 × `objects.cell` (1.0 m) | Parts thinner than twice this stop sticking two objects together |
+| `min_box_side` | 0.20 m | 0 to 10 m | A part thinner than this joins the nearest box of its own object |
 | `cluster_min_points` | 20 | at least 1 | An object needs at least this many dots, or it is dropped |
 
 ## Rules between settings

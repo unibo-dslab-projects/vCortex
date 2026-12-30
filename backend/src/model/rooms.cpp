@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <queue>
 #include <string>
-#include <tuple>
 #include <utility>
 
 #include <Eigen/Geometry>
@@ -397,18 +396,13 @@ std::vector<Room> find_rooms(const std::vector<WallBox>& walls, const Grid& grid
         Outline outline = trace_outline(tiles, room_of_tile, k);
         if (area_of(outline.corners) < room_params.min_area) continue;
         Room r;
+        // poses are only ever added, so a room found later does not renumber the others
+        r.id = "room-" + std::to_string(out.size() + 1);
         r.closed = outline.is_covered;
         r.outline = std::move(outline.corners);
         r.wall_ids = walls_around(r.outline, walls, room_params.wall_touch_distance);
         out.push_back(r);
     }
-    // ids by lower-left corner, not by pose order: the same map gives the same ids however
-    // the robot walked it
-    std::sort(out.begin(), out.end(), [](const Room& a, const Room& b) {
-        return std::tie(a.outline[0].x(), a.outline[0].y()) <
-               std::tie(b.outline[0].x(), b.outline[0].y());
-    });
-    for (std::size_t i = 0; i < out.size(); ++i) out[i].id = "room-" + std::to_string(i + 1);
     return out;
 }
 

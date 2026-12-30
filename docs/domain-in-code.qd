@@ -64,8 +64,10 @@ Parts point at each other by id, as text.
 | Room | `room-1`, `room-2`, … | its walls, in `wall_ids` |
 | Object | `object-1`, `object-2`, … | its room, in `room_id` (or `null`) |
 
-- Walls, rooms and objects are sorted by position first, then numbered.
-- Ids are **only good inside one twin**. Run the model again and `wall-1` may be another wall.
+- Walls and objects are sorted by position first, then numbered. Rooms are numbered in the order the
+  robot entered them.
+- Wall and object ids are **only good inside one twin**. Run the model again and `wall-1` may be
+  another wall. A room keeps its id as long as no rooms join or split (see [Rooms](rooms.qd)).
 - The JSON writer refuses a twin where an id is empty or repeated, where a `wall_ids` or
   `room_id` points at nothing, or where a room outline has fewer than 3 points. A reader can
   follow every link without checking it.

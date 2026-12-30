@@ -225,7 +225,7 @@ The tiles inside, joined where no wall parts them, are the rooms.
 
 ### B1. Cut along the walls
 
-**Code:** [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:98`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L98) `wall_lines` · [`rooms.cpp:111`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L111) `door rule` · [`rooms.cpp:128`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L128) `add_floor_ends` · [`rooms.cpp:143`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L143) `cut_plane`
+**Code:** [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L97) `wall_lines` · [`rooms.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L110) `door rule` · [`rooms.cpp:127`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L127) `add_floor_ends` · [`rooms.cpp:142`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L142) `cut_plane`
 
 Each wall gives a line through its centre. Walls whose thicknesses overlap share one line. On each
 line, the step notes which parts are **covered** by a wall. The rest is an **opening**.
@@ -246,7 +246,7 @@ becomes the line there.
 
 ### B2. Cut where the floor ends
 
-**Code:** [`rooms.cpp:196`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L196) `cut_at_floor_ends` · [`rooms.cpp:215`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L215) `furniture rule`
+**Code:** [`rooms.cpp:195`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L195) `cut_at_floor_ends` · [`rooms.cpp:214`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L214) `furniture rule`
 
 A wall can be missing in the middle of the map too. So, inside each tile, the step looks at the
 sides with an opening. If the floor ends more than `min_gap` before such a side, one more line is
@@ -261,7 +261,7 @@ most 1.5 m is hidden, the room goes on and no line is added.
 
 ### B3. Choose the tiles inside
 
-**Code:** [`rooms.cpp:238`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L238) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L58) `find_inside`
+**Code:** [`rooms.cpp:237`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L237) `choose_inside_tiles` · [`rooms.cpp:23`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L23) `costs` · [`min_cut.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L58) `find_inside`
 
 Each choice has a cost, and the step takes the choice with the lowest total:
 
@@ -288,7 +288,7 @@ The costs are fixed in the code.
 
 ### B4. The room
 
-**Code:** [`rooms.cpp:263`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L263) `join_tiles` · [`rooms.cpp:287`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L287) `trace_outline` · [`rooms.cpp:398`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L398) `min_area` · [`rooms.cpp:347`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L347) `touches` · [`rooms.cpp:405`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L405) `ids by corner`
+**Code:** [`rooms.cpp:262`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L262) `join_tiles` · [`rooms.cpp:286`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L286) `trace_outline` · [`rooms.cpp:397`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L397) `min_area` · [`rooms.cpp:346`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L346) `touches` · [`rooms.cpp:400`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L400) `ids by visit order`
 
 For each pose on a tile that is inside and has no room yet, a new room starts there. It takes in
 the inside tiles next to it, wherever the side between them has an opening. So a room is found only
@@ -302,8 +302,9 @@ if the robot stood in it.
 - **Too small:** an outline under `min_area` = 1.0 m² is a pocket, not a room: skip it.
 - **Walls around it:** a wall belongs to the room when its inner face is within
   `wall_touch_distance` = 15 cm of one side of the outline and runs along that side.
-- **Id:** the rooms are sorted by their lower-left corner (x first, then y), then numbered
-  `room-1`, `room-2`, … So the same map gives the same ids, however the robot walked.
+- **Id:** the rooms are numbered `room-1`, `room-2`, … in the order the robot entered them. So a
+  room keeps its id when the robot enters a new one. The numbers can change when two rooms join or
+  one splits, and when the backend starts again.
 
 ### B5. Objects join a room
 
@@ -380,10 +381,10 @@ Every link goes to the line in the repository.
 | A5 grow the rooms | [`free_space.cpp:101`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L101) `expand_zone_labels` · [`free_space.cpp:145`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L145) `call` |
 | A6 floor with no core | [`free_space.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L113) `number_floor_areas_without_zone` · [`free_space.cpp:146`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L146) `call` |
 | A7 area | [`free_space.cpp:151`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L151) `area` · [`free_space.cpp:128`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L128) `find_floor_zones` |
-| B1 cut along the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:98`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L98) `wall_lines` · [`rooms.cpp:111`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L111) `door rule` · [`rooms.cpp:128`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L128) `add_floor_ends` · [`rooms.cpp:143`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L143) `cut_plane` |
-| B2 cut where the floor ends | [`rooms.cpp:196`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L196) `cut_at_floor_ends` · [`rooms.cpp:215`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L215) `furniture rule` |
-| B3 choose the tiles inside | [`rooms.cpp:238`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L238) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L58) `find_inside` |
-| B4 the room | [`rooms.cpp:263`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L263) `join_tiles` · [`rooms.cpp:287`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L287) `trace_outline` · [`rooms.cpp:398`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L398) `min_area` · [`rooms.cpp:347`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L347) `touches` · [`rooms.cpp:405`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L405) `ids by corner` |
+| B1 cut along the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L97) `wall_lines` · [`rooms.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L110) `door rule` · [`rooms.cpp:127`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L127) `add_floor_ends` · [`rooms.cpp:142`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L142) `cut_plane` |
+| B2 cut where the floor ends | [`rooms.cpp:195`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L195) `cut_at_floor_ends` · [`rooms.cpp:214`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L214) `furniture rule` |
+| B3 choose the tiles inside | [`rooms.cpp:237`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L237) `choose_inside_tiles` · [`rooms.cpp:23`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L23) `costs` · [`min_cut.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L58) `find_inside` |
+| B4 the room | [`rooms.cpp:262`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L262) `join_tiles` · [`rooms.cpp:286`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L286) `trace_outline` · [`rooms.cpp:397`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L397) `min_area` · [`rooms.cpp:346`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L346) `touches` · [`rooms.cpp:400`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L400) `ids by visit order` |
 | B5 objects join a room | [`model.cpp:55`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L55) `room_id` |
 
 ## What the tests check
@@ -406,8 +407,8 @@ Step B has these cases in `rooms_test`:
 | A pose outside the walls, or no floor seen | No room |
 | A room under `min_area` | No room |
 
-The ids follow the lower-left corner, whichever room the robot walked first. `min_cut_test` checks
-the minimum cut on small cases worked out by hand.
+A room keeps its id when the robot enters another one. `min_cut_test` checks the minimum cut on
+small cases worked out by hand.
 
 `model_test` also runs whole drawn scenes through steps A and B and the walls in between, among them:
 

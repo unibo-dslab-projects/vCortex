@@ -67,20 +67,20 @@ Sizes in cells, from the settings: strip = 5 cells, `max_gap` = 6 cells, `max_re
 
 ## Stage A: the outline of one room
 
-**Code:** [`outline.cpp:292`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L292) `find_room_outlines` · [`outline.cpp:277`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L277) `find_room_outline`
+**Code:** [`outline.cpp:318`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L318) `find_room_outlines` · [`outline.cpp:271`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L271) `find_room_outline`
 
 Done for each room, and for each of the four ways out.
 
 ### A1. Cut the grid into strips
 
-**Code:** [`outline.cpp:100`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L100) `sample_wall_faces` · [`outline.cpp:107`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L107) `strip in cells`
+**Code:** [`outline.cpp:105`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L105) `sample_wall_faces` · [`outline.cpp:112`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L112) `strip in cells`
 
 The grid is cut into strips across the walls, 25 cm wide. Each strip that touches the room gives
 **one sample**: where along the wall the strip lies, and the face it found (or none).
 
 ### A2. Find the farthest room cell
 
-**Code:** [`outline.cpp:43`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L43) `find_outermost_room_cell`
+**Code:** [`outline.cpp:48`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L48) `find_outermost_room_cell`
 
 In a strip, look from the **outer edge of the grid inwards** for the first cell that belongs to the
 room. That is the farthest-out room cell. Looking from outside in means a hole in the floor (under
@@ -88,7 +88,7 @@ a table) never stops the search early.
 
 ### A3. Walk out until the wall
 
-**Code:** [`outline.cpp:64`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L64) `find_wall_cell` · [`outline.cpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L53) `has_band_point`
+**Code:** [`outline.cpp:69`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L69) `find_wall_cell` · [`outline.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L58) `has_band_point`
 
 From that cell, step outward one cell at a time, up to `max_reach` = 1.5 m. At each step, ask: does
 **any** of the 5 rows of the strip hold a dot of the band?
@@ -121,7 +121,7 @@ If the wall itself had not been seen, the walk would have stopped after the desk
 
 ### A4. Read the face
 
-**Code:** [`outline.cpp:83`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L83) `find_face`
+**Code:** [`outline.cpp:88`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L88) `find_face`
 
 The face is the **median** of the mean positions of the dots, over the **last 2 cells** up to the
 wall cell (`face_depth` = 10 cm), over all 5 rows. The lidar sees only the **inner** surface of a
@@ -133,7 +133,7 @@ one for an even count) is **2.40 m**. The face of this strip is x = 2.40.
 
 ### A5. From samples to sides
 
-**Code:** [`outline.cpp:245`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L245) `find_outline_sides` · [`outline.cpp:136`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L136) `split_into_segments` · [`outline.cpp:207`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L207) `drop_short_segments` · [`outline.cpp:152`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L152) `merge_close_segments` · [`outline.cpp:171`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L171) `bridge_dents`
+**Code:** [`outline.cpp:288`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L288) `find_outline_sides` · [`outline.cpp:141`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L141) `split_into_segments` · [`outline.cpp:212`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L212) `drop_short_segments` · [`outline.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L157) `merge_close_segments` · [`outline.cpp:176`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L176) `bridge_dents`
 
 A wall gives a whole row of strips with about the same face. The row of samples, in order along
 the wall, becomes sides in five steps:
@@ -172,9 +172,22 @@ Result: **one side**, face 4.0, from 0.00 to 2.75. The cupboard did not move the
 | 4.0 for 4, **no face** for 4, 4.0 for 4 | **1 side**: (4.0, 0–3.0). A door does not split a wall |
 | 4.0 for 4, 3.7 for **10**, 4.0 for 4 | **3 sides**: the thing is 2.5 m long, over `dent_length` = 2.0 m, so it counts as a wall of its own |
 
+**Low furniture is dropped.** The edge of a bed looks like a wall: dots, then nothing. So a side is
+dropped ([`outline.cpp:249`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L249) `is_low_furniture`) when it is both:
+
+- **short**: at most 3 m long;
+- **low**: less than 25% of its length has a `tall` cell ([Rooms](rooms.qd), A1) within 20 cm of the
+  face.
+
+The walls beside it then stretch to their own corner in A6, and the bed lies inside the room. The
+three numbers are fixed in the code, not settings.
+
+**Why the length counts too.** The lidar sees a glass wall at door height only at its frames, or not at
+all: one real glass wall, 8 m long, had tall cells along 9% of its length. No bed is that long.
+
 ### A6. Join the corners
 
-**Code:** [`outline.cpp:263`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L263) `join_outline_corners` · [`outline.cpp:223`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L223) `find_corner`
+**Code:** [`outline.cpp:306`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L306) `join_outline_corners` · [`outline.cpp:228`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L228) `find_corner`
 
 The seen part of a wall often stops short of its corners, because the view was blocked there. Each
 end of a side is moved to the **face of the first perpendicular side it meets**, whichever way that
@@ -328,13 +341,14 @@ Every link goes to the line in the repository.
 
 | Step | Code |
 |---|---|
-| A1 strips | [`outline.cpp:100`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L100) `sample_wall_faces` · [`outline.cpp:107`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L107) `strip in cells` |
-| A2 farthest room cell | [`outline.cpp:43`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L43) `find_outermost_room_cell` |
-| A3 walk out | [`outline.cpp:64`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L64) `find_wall_cell` · [`outline.cpp:53`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L53) `has_band_point` |
-| A4 face | [`outline.cpp:83`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L83) `find_face` |
-| A5 sides | [`outline.cpp:245`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L245) `find_outline_sides` · [`outline.cpp:136`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L136) `split_into_segments` · [`outline.cpp:207`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L207) `drop_short_segments` · [`outline.cpp:152`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L152) `merge_close_segments` · [`outline.cpp:171`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L171) `bridge_dents` |
-| A6 corners | [`outline.cpp:263`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L263) `join_outline_corners` · [`outline.cpp:223`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L223) `find_corner` |
-| A all | [`outline.cpp:292`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L292) `find_room_outlines` · [`outline.cpp:277`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L277) `find_room_outline` |
+| A1 strips | [`outline.cpp:105`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L105) `sample_wall_faces` · [`outline.cpp:112`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L112) `strip in cells` |
+| A2 farthest room cell | [`outline.cpp:48`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L48) `find_outermost_room_cell` |
+| A3 walk out | [`outline.cpp:69`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L69) `find_wall_cell` · [`outline.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L58) `has_band_point` |
+| A4 face | [`outline.cpp:88`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L88) `find_face` |
+| A5 sides | [`outline.cpp:288`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L288) `find_outline_sides` · [`outline.cpp:141`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L141) `split_into_segments` · [`outline.cpp:212`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L212) `drop_short_segments` · [`outline.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L157) `merge_close_segments` · [`outline.cpp:176`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L176) `bridge_dents` |
+| A5 low furniture | [`outline.cpp:249`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L249) `is_low_furniture` |
+| A6 corners | [`outline.cpp:306`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L306) `join_outline_corners` · [`outline.cpp:228`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L228) `find_corner` |
+| A all | [`outline.cpp:318`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L318) `find_room_outlines` · [`outline.cpp:271`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/outline.cpp#L271) `find_room_outline` |
 | B1 pair faces | [`walls.cpp:27`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L27) `find_other_face` · [`walls.cpp:49`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L49) `make_pieces` · [`walls.cpp:21`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L21) `kPairMin` · [`walls.cpp:22`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L22) `kPairMax` |
 | B2 join on a line | [`walls.cpp:104`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L104) `join_collinear` |
 | B3 snap corners | [`walls.cpp:143`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/wall/walls.cpp#L143) `close_corners` |
@@ -347,6 +361,9 @@ Every link goes to the line in the repository.
 |---|---|---|
 | `outline_test` | Each room gets its own outline, and the wall between them is in both | 2 rooms with a door, 4 sides each; both faces of the shared wall near x = 1.75 |
 | | A wall runs to the end of the map, also when the map is not a whole number of strips long | A1 |
+| | A bed in a corner is no side of the room | A5 |
+| | A glass wall is a side, seen at door height only at its frames | A5 |
+| | A side longer than any furniture is a wall, even with nothing tall | A5 |
 | `outline_detail_test` | An L-shaped room has two walls facing the same way | A5 |
 | | A door does not split the wall it is in | A5 |
 | | A short thing against the wall is covered | A5 |
@@ -375,8 +392,9 @@ The sort order of B4 has no test of its own.
 |---|---|
 | **Thickness is measured only for a wall shared by two rooms** (faces 5 to 35 cm apart). In a one-room map every wall gets the default 10 cm. The twin does not say which thickness is measured and which is assumed | `walls.cpp` |
 | **Right angles only.** A side is on the x or the y axis of the squared map | `outline.cpp` |
-| If the wall was not seen, the walk ends on the furniture in front of it, and the furniture becomes the "wall". Only the dent rules (short and shallow) undo this | `outline.cpp` |
-| Furniture longer than `dent_length` = 2.0 m within 50 cm of the wall counts as a wall | `outline.cpp` |
+| If the wall was not seen, the walk ends on the furniture in front of it, and the furniture becomes the "wall". Only the dent rules (short and shallow) and the low furniture rule undo this: a deep wardrobe stays a "wall" | `outline.cpp` |
+| Furniture longer than `dent_length` = 2.0 m within 50 cm of the wall counts as a wall, unless it is low and at most 3 m long | `outline.cpp` |
+| A glass wall of 3 m or less with nothing tall seen on it is dropped as furniture | `outline.cpp` |
 | A wall farther than `max_reach` = 1.5 m from the free floor is not found | `outline.cpp` |
 | The walk starts only from the **outermost** room cell of each strip. A wall hidden behind another part of the same rough room (a corridor wrapped round a room) is not found | `outline.cpp` |
 | The wall step uses **two bands**: `outline.band_lo` = 10 cm for the walk, `candidates.band_lo` = 30 cm for counting dots and picking out furniture | `model.cpp`, `walls.cpp` |

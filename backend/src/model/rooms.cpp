@@ -86,12 +86,24 @@ Side side_of(const Tiles& tiles, const Eigen::Vector2i& tile, Heading heading) {
     }
 }
 
-double uncovered_length(const Side& side) {
-    double opening = side.to - side.from;
-    for (const Interval& wall : side.line.covered) {
-        opening -= std::max(0.0, std::min(side.to, wall.to) - std::max(side.from, wall.from));
+std::vector<Interval> openings(const CutLine& line, double from, double to) {
+    std::vector<Interval> found;
+    for (const Interval& wall : line.covered) {
+        if (std::min(wall.from, to) - from > kRoundingMargin) {
+            found.push_back({from, std::min(wall.from, to)});
+        }
+        from = std::max(from, wall.to);
     }
-    return opening > kRoundingMargin ? opening : 0.0;
+    if (to - from > kRoundingMargin) found.push_back({from, to});
+    return found;
+}
+
+double uncovered_length(const Side& side) {
+    double length = 0.0;
+    for (const Interval& opening : openings(side.line, side.from, side.to)) {
+        length += opening.to - opening.from;
+    }
+    return length;
 }
 
 std::vector<CutLine> wall_lines(std::vector<WallBox> walls, Axis axis, const WallParams& p) {
@@ -278,12 +290,7 @@ void join_tiles(const Tiles& tiles, const std::vector<bool>& is_inside, std::siz
 }
 
 // on the room side of the walls, counter-clockwise from the lower-left corner; holes are left out
-struct Outline {
-    std::vector<Eigen::Vector2d> corners;
-    bool is_covered = true;  // walls and doors all the way round
-};
-
-Outline trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, int k) {
+Room trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, int k) {
     const auto is_in_room = [&](const Eigen::Vector2i& tile) {
         return is_in_grid(tiles.shape, tile.x(), tile.y()) &&
                room_of_tile[at(tiles.shape, tile.x(), tile.y())] == k;
@@ -302,12 +309,12 @@ Outline trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, 
         const bool is_room_past_line = heading == kEast || heading == kSouth;
         return line.position + (is_room_past_line ? line.half_thickness : -line.half_thickness);
     };
-    Outline outline;
+    Room room;
+    std::vector<const CutLine*> lines;  // under the side that ends at each corner
     Eigen::Vector2i tile = start;
     Heading heading = kEast;
     do {
         const Side side = side_of(tiles, tile, heading);
-        if (uncovered_length(side) > 0.0) outline.is_covered = false;
         const Eigen::Vector2i ahead = side_of(tiles, tile, left_of(heading)).neighbour;
         const Eigen::Vector2i ahead_right = ahead + (side.neighbour - tile);
         Heading next = heading;
@@ -324,13 +331,27 @@ Outline trace_outline(const Tiles& tiles, const std::vector<int>& room_of_tile, 
             const double this_face = face(side.line, heading);
             const double next_face = face(side_of(tiles, tile, next).line, next);
             const bool is_horizontal = heading == kEast || heading == kWest;
-            outline.corners.push_back(is_horizontal ? Eigen::Vector2d(next_face, this_face)
-                                                    : Eigen::Vector2d(this_face, next_face));
+            room.outline.push_back(is_horizontal ? Eigen::Vector2d(next_face, this_face)
+                                                 : Eigen::Vector2d(this_face, next_face));
+            lines.push_back(&side.line);
         }
         heading = next;
     } while (tile != start || heading != kEast);
-    std::rotate(outline.corners.rbegin(), outline.corners.rbegin() + 1, outline.corners.rend());
-    return outline;
+    std::rotate(room.outline.rbegin(), room.outline.rbegin() + 1, room.outline.rend());
+    // from corner to corner, not tile by tile: a gap across several tiles stays in one piece
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const Eigen::Vector2d& a = room.outline[i];
+        const Eigen::Vector2d& b = room.outline[(i + 1) % lines.size()];
+        const int along = a.x() == b.x() ? 1 : 0;
+        for (const Interval& opening :
+             openings(*lines[i], std::min(a[along], b[along]), std::max(a[along], b[along]))) {
+            Eigen::Vector2d from = a, to = a;
+            from[along] = opening.from;
+            to[along] = opening.to;
+            room.gaps.emplace_back(from, to);
+        }
+    }
+    return room;
 }
 
 double area_of(const std::vector<Eigen::Vector2d>& polygon) {
@@ -393,13 +414,10 @@ std::vector<Room> find_rooms(const std::vector<WallBox>& walls, const Grid& grid
         if (!is_inside[start_index] || room_of_tile[start_index] != 0) continue;
 
         join_tiles(tiles, is_inside, start_index, ++k, room_of_tile);
-        Outline outline = trace_outline(tiles, room_of_tile, k);
-        if (area_of(outline.corners) < room_params.min_area) continue;
-        Room r;
+        Room r = trace_outline(tiles, room_of_tile, k);
+        if (area_of(r.outline) < room_params.min_area) continue;
         // poses are only ever added, so a room found later does not renumber the others
         r.id = "room-" + std::to_string(out.size() + 1);
-        r.closed = outline.is_covered;
-        r.outline = std::move(outline.corners);
         r.wall_ids = walls_around(r.outline, walls, room_params.wall_touch_distance);
         out.push_back(r);
     }

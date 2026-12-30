@@ -147,7 +147,7 @@ So one **L-shaped** desk gives **two objects**.
 
 ## O7. Make the objects
 
-**Code:** [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:81`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L81) `yaw`
+**Code:** [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L85) `yaw`
 
 For each box:
 
@@ -222,7 +222,7 @@ Every link goes to the line in the repository.
 | O4 label | [`labels.cpp:14`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L14) `label_objects` |
 | O5 give back | [`labels.cpp:32`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/labels.cpp#L32) `assign_non_labelled_objects` |
 | O6 boxes | [`boxes.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L58) `split_into_boxes` · [`boxes.cpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L17) `find_largest_full_rectangle` · [`boxes.cpp:52`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/boxes.cpp#L52) `is_too_thin` |
-| O7 objects | [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:81`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L81) `yaw` |
+| O7 objects | [`objects.cpp:58`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L58) `find_objects` · [`objects.cpp:96`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L96) `drop rule` · [`objects.cpp:50`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/object/objects.cpp#L50) `bottom and top` · [`model.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L85) `yaw` |
 
 ## What the tests check
 

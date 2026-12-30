@@ -51,7 +51,7 @@ SquaredMap turn_square(std::vector<LidarPoint> points, Trajectory trajectory, Pl
 void put_objects_in_rooms(std::vector<Object>& objects, const std::vector<Room>& rooms) {
     for (Object& o : objects) {
         for (const Room& r : rooms) {
-            if (r.closed && inside(o.center, r.outline)) {
+            if (r.closed() && inside(o.center, r.outline)) {
                 o.room_id = r.id;
                 break;
             }
@@ -75,6 +75,10 @@ Level turn_back(const std::vector<WallBox>& walls, std::vector<Room> rooms,
     }
     for (Room& r : rooms) {
         for (Eigen::Vector2d& v : r.outline) v = to_map * v;
+        for (auto& [start, end] : r.gaps) {
+            start = to_map * start;
+            end = to_map * end;
+        }
     }
     for (Object& o : objects) {
         o.center = to_map * o.center;

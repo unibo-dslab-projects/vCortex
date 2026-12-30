@@ -111,7 +111,7 @@ Then give **the same value** to the robot (see section 4).
 - **No `.env` at all** stops compose, in offline mode too: `compose.yaml` requires the token. Only a
   backend started by hand with `--map` runs without one, because it takes no map from a source.
 - **Without compose, `.env` is not read.** When you run the backend by hand, set the variable
-  yourself: `env VCORTEX_INGEST_TOKEN=3f9c… build/vcortex`.
+  yourself: `env VCORTEX_INGEST_TOKEN=3f9c… build/vcortex --config config/model.jsonc`.
 - **Letters and digits only.** The robot's bridge writes the token into its hello as it is, so
   a quote `"` or a backslash `\` would break the message. The backend refuses such a token at
   start. A hex value like the one above is safe.
@@ -136,7 +136,7 @@ Steps:
 2. In `compose.yaml`, change the backend's `command` line:
 
    ```yaml
-   command: ["--port", "9002", "--config", "/app/config/model.json", "--map", "/data/2026-10-19_line_01/map.pcd"]
+   command: ["--port", "9002", "--config", "/app/config/model.jsonc", "--map", "/data/2026-10-19_line_01/map.pcd"]
    ```
 
 3. Run `docker compose up` again.

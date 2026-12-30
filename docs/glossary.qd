@@ -43,7 +43,7 @@ the program and its algorithm.
 | **Output writer** | format writer | Turns the building into one output format: twin JSON, DXF or PLY. |
 | **Format** | output format, `Format` | One way to write the twin out. Each has an id, such as `twin-json`. |
 | **Report** | | Numbers about the last model run: dots in, rooms, walls, how long it took. |
-| **Settings** | config | The numbers the model reads, such as the door width. See [Settings](settings.qd). |
+| **Settings** | config | The numbers the model reads from `config/model.jsonc`, such as the door width. See [Settings](settings.qd). |
 | **Period** | | How long the worker sleeps between two runs: 3 seconds. |
 | **Live mode** | | The backend receives the map while the robot walks, and rebuilds the twin every few seconds. |
 | **Offline mode** | | When the backend opens a map saved earlier, with no robot connected. |

@@ -5,6 +5,7 @@
 
 #include <Eigen/Geometry>
 
+#include "shipped_settings.hpp"
 #include "vcortex/model/geometry/grids.hpp"
 #include "vcortex/model/rooms.hpp"
 
@@ -80,15 +81,15 @@ constexpr double kDoorMaxMetres = 1.2;
 
 std::vector<Room> find_rooms_on(const std::vector<Eigen::AlignedBox2d>& floor,
                                 const std::vector<WallBox>& walls, const Trajectory& poses,
-                                const RoomParams& parameters = RoomParams{}) {
-    WallParams wall_parameters;
+                                const RoomParams& parameters = test::shipped_settings().rooms) {
+    WallParams wall_parameters = test::shipped_settings().walls;
     wall_parameters.door_max = kDoorMaxMetres;
     const Grid grid = grid_around_two_rooms();
     return find_rooms(walls, grid, seen_floor(grid, floor), poses, wall_parameters, parameters);
 }
 
 std::vector<Room> find_two_rooms(const std::vector<WallBox>& walls, const Trajectory& poses,
-                                 const RoomParams& parameters = RoomParams{}) {
+                                 const RoomParams& parameters = test::shipped_settings().rooms) {
     return find_rooms_on({floor_from(0.05, 0.05, 5.95, 3.95)}, walls, poses, parameters);
 }
 
@@ -252,7 +253,7 @@ TEST_CASE("a pose outside the walls, or no floor seen, gives no room") {
 }
 
 TEST_CASE("a room smaller than min_area is left out") {
-    RoomParams parameters;
+    RoomParams parameters = test::shipped_settings().rooms;
     parameters.min_area = 12.0;  // each room holds 2.9 x 3.9 = 11.31 m2
 
     CHECK(find_two_rooms(two_rooms_with_door(0.9), kWalkedBothRooms, parameters).empty());

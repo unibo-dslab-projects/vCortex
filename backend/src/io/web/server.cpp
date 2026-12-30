@@ -119,7 +119,7 @@ void WebServer::run(std::uint16_t port) {
 
             try {
                 const ModelSettings next = settings_.update([&req](const ModelSettings& current) {
-                    return apply_settings(current, req.body);
+                    return set_wall_height(current, req.body);
                 });
                 worker_.rerun();
                 return json_response(200, settings_json(next));

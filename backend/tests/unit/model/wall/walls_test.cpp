@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "shipped_settings.hpp"
 #include "vcortex/model/wall/walls.hpp"
 
 namespace vcortex {
@@ -16,7 +17,7 @@ const Plane kFlatFloor{0.0, 0.0, 0.0};
 
 // one room's faces, 0.10 m thick walls: each centerline is 5 cm behind its face
 WallsAndFurniture walls_behind(const std::vector<OutlineSide>& faces) {
-    WallParams parameters;
+    WallParams parameters = test::shipped_settings().walls;
     parameters.thickness = 0.10;
     return find_walls({faces}, {}, kFlatFloor, 0.3, 2.6, parameters);
 }
@@ -30,7 +31,7 @@ TEST_CASE("the faces of a wall seen from two rooms make one wall as thick as the
         {{kWest, 1.82, 0.0, 3.0}},
     };
     const WallsAndFurniture result =
-        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
+        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, test::shipped_settings().walls);
 
     REQUIRE(result.walls.size() == 1);
     CHECK(result.walls[0].id == "wall-1");
@@ -47,7 +48,7 @@ TEST_CASE("a corridor face paired with one of two rooms makes one wall, not two"
         {{kWest, 5.2, 0.0, 5.0}},
         {{kWest, 5.2, 6.0, 10.0}},
     };
-    WallParams parameters;
+    WallParams parameters = test::shipped_settings().walls;
     parameters.thickness = 0.10;
     const WallsAndFurniture result =
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, parameters);
@@ -58,7 +59,7 @@ TEST_CASE("a corridor face paired with one of two rooms makes one wall, not two"
 
 TEST_CASE("a face seen from one room only makes a wall of default thickness behind it") {
     const std::vector<std::vector<OutlineSide>> room_outlines = {{{kEast, 1.70, 0.0, 3.0}}};
-    WallParams parameters;
+    WallParams parameters = test::shipped_settings().walls;
     parameters.thickness = 0.10;
     const WallsAndFurniture result =
         find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, parameters);
@@ -73,7 +74,7 @@ TEST_CASE("two pieces on one line with a gap wider than min_gap stay two walls")
     const std::vector<std::vector<OutlineSide>> room_outlines = {
         {{kEast, 1.70, 0.0, 2.0}, {kEast, 1.70, 3.0, 5.0}}};
     const WallsAndFurniture result =
-        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, WallParams{});
+        find_walls(room_outlines, {}, kFlatFloor, 0.3, 2.6, test::shipped_settings().walls);
 
     REQUIRE(result.walls.size() == 2);
     CHECK(result.walls[0].to == doctest::Approx(2.0));
@@ -123,7 +124,7 @@ TEST_CASE("a point diagonally past a room corner is not furniture") {
                                             {kSouth, 0.0, 0.0, 10.0}};
     const std::vector<LidarPoint> aligned = {{{5.0F, 5.0F, 1.0F}}, {{10.5F, 10.5F, 1.0F}}};
     const WallsAndFurniture result =
-        find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, WallParams{});
+        find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, test::shipped_settings().walls);
 
     REQUIRE(result.furniture_points.size() == 1);
     CHECK(result.furniture_points[0].position.x() == doctest::Approx(5.0));
@@ -138,7 +139,7 @@ TEST_CASE("a band point near a later wall counts for that wall, not for a far on
                                             {kSouth, 0.0, 0.0, 4.0}};
     const std::vector<LidarPoint> aligned = {{{3.95F, 1.5F, 1.0F}}, {{2.0F, 1.5F, 1.0F}}};
     const WallsAndFurniture result =
-        find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, WallParams{});
+        find_walls({faces}, aligned, kFlatFloor, 0.3, 2.6, test::shipped_settings().walls);
 
     std::size_t east_wall_points = 0, other_walls_points = 0;
     for (const WallBox& wall : result.walls) {

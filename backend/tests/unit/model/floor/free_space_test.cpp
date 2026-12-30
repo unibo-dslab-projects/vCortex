@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "floor_drawing.hpp"
+#include "shipped_settings.hpp"
 #include "vcortex/model/floor/free_space.hpp"
 
 namespace vcortex {
@@ -13,7 +14,7 @@ constexpr double kDoorMaxMetres = 1.2;
 
 FreeSpace find_zones(const FloorDrawing& drawing) {
     return find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid, drawing.poses,
-                            FreeSpaceParams{}, kDoorMaxMetres);
+                            test::shipped_settings().free_space, kDoorMaxMetres);
 }
 
 std::uint32_t zone_under(const FreeSpace& space, const FloorDrawing& drawing, int row, int column) {

@@ -1,0 +1,111 @@
+// Every value the model reads, and the only place that holds them. The backend reads this file at
+// start (--config) and stops if a key is missing, unknown or out of range. Lengths are in metres,
+// heights are above the floor plane. Values are tuned for maps with one point per 5 cm cube.
+{
+  // seconds the model waits after a run before it looks at the map again
+  "model_period_s": 3.0,
+  // start value; the user can change it from the page, because the lidar barely sees wall tops
+  "wall_height": 2.7,
+
+  // stray points: those farther from their neighbours than usual are dropped
+  "outliers": {
+    // neighbours each point is compared with
+    "mean_k": 20,
+    // standard deviations above the mean distance a point may be; lower drops more
+    "stddev_mul": 2.0
+  },
+
+  // points that may be wall: those in a band of heights
+  "candidates": {
+    // bottom of the band; cuts floor noise and skirting
+    "band_lo": 0.3,
+    // the top of the band is wall_height minus this; cuts the ceiling
+    "band_top_margin": 0.1,
+    // side of a grid cell, for the whole model except the objects
+    "cell": 0.05,
+    // points a cell needs to count when the map is turned square
+    "min_column": 2
+  },
+
+  // the floor the robot could reach, cut into zones
+  "free_space": {
+    // a point this close to the floor plane is floor
+    "floor_band": 0.08,
+    // the low layer, from low_lo to low_hi: wall and glass bases, seen under desks by a low lidar
+    "low_lo": 0.1,
+    "low_hi": 0.3,
+    // points in the low layer that make a cell blocked; one alone is noise
+    "min_points": 2,
+    // a cell with points from here up is tall: desks stay below, walls and wardrobes reach it
+    "tall_from": 0.9
+  },
+
+  // walking out of each zone to find the inner faces of its walls
+  "outline": {
+    // bottom of the band read here; below candidates.band_lo, so wall bases show under desks
+    "band_lo": 0.1,
+    // points with a weaker return are not wall. Measured on our lidar: 26 to 65 past a glass pane,
+    // 110 to 170 on walls, frames and furniture. Measure it again for another lidar; 0 keeps all
+    "min_intensity": 90.0,
+    // width of the rows of cells walked together; they fill each other's holes
+    "strip": 0.25,
+    // the walk goes past the free floor at most this far
+    "max_reach": 1.5,
+    // this much empty floor ends the walk: what lies past it is outside
+    "max_gap": 0.3,
+    // points this deep up to the last occupied cell give the wall face
+    "face_depth": 0.1,
+    // a face this far from its segment starts a new one
+    "segment_jump": 0.15,
+    // a segment of fewer strips is a leg or a bag, not a wall
+    "min_strips_per_segment": 2,
+    // neighbour segments this close are one line
+    "merge_distance": 0.14,
+    // a segment at most this far in, and at most dent_length long, is furniture against the wall
+    "dent_depth": 0.5,
+    "dent_length": 2.0,
+    // a side may grow this much to meet a corner; desks along a wall hide metres of it
+    "corner_max_extension": 8.0,
+    // a side may poke this far past a corner; it is trimmed back
+    "corner_overshoot": 0.5
+  },
+
+  // from wall faces to walls
+  "walls": {
+    // pieces whose lines are this close are on one line
+    "collinear_tolerance": 0.1,
+    // gaps up to this between pieces on one line are closed
+    "min_gap": 0.3,
+    // widest door: gaps up to this split two rooms
+    "door_max": 1.2,
+    // a wall end this close to a perpendicular wall is joined to it
+    "corner_gap": 0.5,
+    // thickness of a wall seen from one side only
+    "thickness": 0.1,
+    // points closer than this to a wall are wall, not furniture
+    "object_clearance": 0.1
+  },
+
+  "rooms": {
+    // square metres; a smaller room is a pocket and is left out
+    "min_area": 1.0,
+    // a wall face this close to a room's outline belongs to the room
+    "wall_touch_distance": 0.15
+  },
+
+  // boxes around what is left
+  "objects": {
+    // side of a grid cell; the side of a map cube, so one column of cubes per cell
+    "cell": 0.05,
+    // points in a cell to call it occupied
+    "cell_min_points": 1,
+    // gaps up to twice this are filled
+    "close_radius": 0.1,
+    // parts thinner than twice this do not hold two objects together
+    "split_radius": 0.1,
+    // a thinner part of an object joins the nearest box of it
+    "min_box_side": 0.2,
+    // an object with fewer points is dropped
+    "cluster_min_points": 20
+  }
+}

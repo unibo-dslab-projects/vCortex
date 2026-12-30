@@ -18,7 +18,7 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 | **Web server** | `io/web/server` | Talks to the robot and the browsers; owns the worker |
 | **Byte budget** | `io/web/viewer_budget` | Decides when a slow raw viewer skips deltas and gets a whole map |
 | **Offline loader** | `io/files/offline` | Reads a saved map and path from files |
-| **Settings reader** | `io/files/config` | Reads `model.json` and checks every setting sent later |
+| **Settings reader** | `io/files/config` | Reads `model.jsonc`, and checks the wall height sent later |
 
 `main.cpp` only joins them.
 
@@ -32,8 +32,8 @@ the reasons. Words like **map**, **path**, **model** and **twin** are defined in
 
 ## Start and stop
 
-1. `main` reads the options: `--port` (default 9002), `--config <file>`, `--map <file.pcd>`.
-2. It reads the config file, if any. A wrong file stops the program with a message.
+1. `main` reads the options: `--config <file>` (required), `--port` (default 9002), `--map <file.pcd>`.
+2. It reads the config file. A wrong or incomplete file stops the program with a message.
 3. With `--map`, it loads the map into the store, once.
 4. It reads the **ingest token** from the environment variable `VCORTEX_INGEST_TOKEN`. The token
    is a shared password: a robot must send the same value before the backend takes its map, and a

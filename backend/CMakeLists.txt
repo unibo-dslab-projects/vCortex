@@ -172,16 +172,18 @@ if(BUILD_TESTING)
   target_compile_definitions(vcortex_tests PRIVATE
     VCORTEX_SCENES_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/scenes"
     VCORTEX_ANSWERS_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/io/web/answers"
-    VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.json")
+    VCORTEX_MODEL_CONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/config/model.jsonc")
   # vcortex_io for the io tests; it brings vcortex_core along
   target_link_libraries(vcortex_tests PRIVATE vcortex_io doctest::doctest vcortex_warnings)
   add_test(NAME vcortex_tests COMMAND vcortex_tests)
   # a port outside 1..65535 gets the usage message, not a wrapped port; the timeout catches a
   # server that starts instead
-  add_test(NAME vcortex_refuses_port_0 COMMAND vcortex --port 0)
-  add_test(NAME vcortex_refuses_port_70000 COMMAND vcortex --port 70000)
-  set_tests_properties(vcortex_refuses_port_0 vcortex_refuses_port_70000 PROPERTIES
-    PASS_REGULAR_EXPRESSION "usage" TIMEOUT 5)
+  set(_config --config ${CMAKE_CURRENT_SOURCE_DIR}/config/model.jsonc)
+  add_test(NAME vcortex_refuses_port_0 COMMAND vcortex ${_config} --port 0)
+  add_test(NAME vcortex_refuses_port_70000 COMMAND vcortex ${_config} --port 70000)
+  add_test(NAME vcortex_refuses_no_config COMMAND vcortex --port 9002)
+  set_tests_properties(vcortex_refuses_port_0 vcortex_refuses_port_70000 vcortex_refuses_no_config
+    PROPERTIES PASS_REGULAR_EXPRESSION "usage" TIMEOUT 5)
   # each folder includes only what Clean Architecture lets it; a script, so no build needed
   add_test(NAME vcortex_architecture
     COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_conformance.sh)

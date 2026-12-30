@@ -23,7 +23,7 @@ using namespace vcortex;
 constexpr double kOfflineVoxel = 0.0001;
 
 constexpr const char* kUsage =
-    "usage: vcortex [--port 9002] [--config model.json] [--map map.pcd]\n";
+    "usage: vcortex --config model.jsonc [--port 9002] [--map map.pcd]\n";
 
 void load_map(MapStore& store, const std::filesystem::path& file) {
     const Survey in = load_offline(file);
@@ -32,9 +32,9 @@ void load_map(MapStore& store, const std::filesystem::path& file) {
     store.put_poses(in.snapshot.run_id, in.trajectory);
 }
 
-int serve(std::uint16_t port, const std::optional<std::filesystem::path>& config_file,
+int serve(std::uint16_t port, const std::filesystem::path& config_file,
           const std::optional<std::filesystem::path>& map_file) {
-    const Config config = config_file ? load_config(*config_file) : Config{};
+    const Config config = load_config(config_file);
 
     MapStore store;
     if (map_file) load_map(store, *map_file);
@@ -80,7 +80,11 @@ int main(int argc, char** argv) {
                 return EXIT_FAILURE;
             }
         }
-        return serve(port, config_file, map_file);
+        if (!config_file) {
+            std::cerr << kUsage;
+            return EXIT_FAILURE;
+        }
+        return serve(port, *config_file, map_file);
     } catch (const std::exception& e) {
         std::cerr << "vcortex: " << e.what() << '\n';
         return EXIT_FAILURE;

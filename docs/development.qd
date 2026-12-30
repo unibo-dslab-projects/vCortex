@@ -22,16 +22,16 @@ README builds the few PCL modules needed, once, into `~/.local/opt/pcl`. The bac
 cd backend
 cmake --preset dev              # Debug, Ninja, PCL from ~/.local/opt/pcl
 cmake --build --preset dev
-VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --port 9002
+VCORTEX_INGEST_TOKEN=$(openssl rand -hex 16) build/vcortex --config config/model.jsonc
 ```
 
 | Option | Meaning |
 |---|---|
 | `--port <n>` | Port for every route. Default 9002 |
-| `--config <file>` | Start values for the model, for example `config/model.json` |
+| `--config <file>` | **Required.** The [settings](settings.qd) of the model: `config/model.jsonc` |
 | `--map <file.pcd>` | Offline mode: open a saved map, accept no robot |
 
-**Offline example.** `build/vcortex --map map.pcd --config config/model.json`. The file
+**Offline example.** `build/vcortex --map map.pcd --config config/model.jsonc`. The file
 `trajectory.tum` must sit next to `map.pcd`: it is the robot's path, and without it the
 program stops with an error.
 

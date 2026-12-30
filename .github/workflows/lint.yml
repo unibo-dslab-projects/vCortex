@@ -69,7 +69,7 @@ jobs:
           node-version: 24
 
       - name: Format of JSON, YAML and Markdown
-        run: git ls-files '*.json' '*.yml' '*.yaml' '*.md' | xargs npx --yes prettier@3.9.6 --check
+        run: git ls-files '*.json' '*.jsonc' '*.yml' '*.yaml' '*.md' | xargs npx --yes prettier@3.9.6 --check
 
       - name: Workflows
         run: >

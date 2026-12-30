@@ -16,7 +16,7 @@ frontend's web server on port 8081, which passes `/api` and `/ws` on.
 | `/ws/twin?format=<id>` | WebSocket | the browser | Streams the twin in one format |
 | `GET /api/formats` | HTTP | the browser | Lists the output formats |
 | `GET /api/settings` | HTTP | the browser | Reads the wall height |
-| `PUT /api/settings` | HTTP | the browser | Changes settings; the model runs again |
+| `PUT /api/settings` | HTTP | the browser | Changes the wall height; the model runs again |
 | `GET /api/status` | HTTP | the browser | Says what the backend is doing |
 | `GET /api/twin/<id>` | HTTP | the browser | Downloads the latest twin in one format |
 
@@ -202,9 +202,9 @@ connection opens.
 { "wall_height": 2.7, "wall_height_source": "default", "wall_height_min": 1.5, "wall_height_max": 6.0 }
 ```
 
-`PUT` takes a JSON object with **any of the settings** (see [Settings](settings.qd)). Keys you
-leave out keep their value. The reply always has the four fields above. The wall height must be between
-`wall_height_min` and `wall_height_max`, both included.
+`PUT` takes a JSON object with **only** `wall_height`, between `wall_height_min` and
+`wall_height_max`, both included. The reply has the four fields above. The other settings change
+only in the file read at start (see [Settings](settings.qd)).
 
 `PUT` needs the token in a header: `Authorization: Bearer <VCORTEX_INGEST_TOKEN>`. `GET` needs
 none. Offline mode with no token set accepts any `PUT`.
@@ -214,8 +214,8 @@ none. Offline mode with no token set accepts any `PUT`.
 | no header, or a wrong token | 401 `{"error":"bad token"}` |
 | `{"wall_height":3.1}` | 200 `{"wall_height":3.1,"wall_height_source":"user","wall_height_min":1.5,"wall_height_max":6.0}` |
 | `{"wall_height":9}` | 400 `{"error":"wall_height must be in [1.5, 6] (got 9)"}` |
-| `{"walls":{"colour":1}}` | 400 `{"error":"walls.colour is not a setting"}` |
-| `{"walls":{"door_max":"wide"}}` | 400 `{"error":"walls.door_max must be a number"}` |
+| `{"wall_height":"tall"}` | 400 `{"error":"wall_height must be a number"}` |
+| `{"walls":{"door_max":1.0}}` | 400 `{"error":"send only wall_height, such as {\"wall_height\": 2.7}"}` |
 | `{oops` | 400 `{"error":"not valid json: …"}` |
 
 (These answers are real: they come from a run of the backend.)
@@ -263,7 +263,5 @@ Downloads the latest twin as a file.
 
 | What | Where |
 |---|---|
-| `GET /api/settings` shows only the wall height. The other settings can be sent but not read back | `io/web/answers.cpp` |
-| `PUT /api/settings` answers with the wall height only, even when you changed another setting | `io/web/answers.cpp` |
 | Poses sent before the first map are dropped silently | `app/store.cpp` |
 | A site whose name is pointed at the backend (DNS rebinding) passes the `Origin` check | `io/web/messages/origin.cpp` |

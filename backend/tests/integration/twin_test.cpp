@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "floor_drawing.hpp"
+#include "shipped_settings.hpp"
 #include "vcortex/io/formats/json.hpp"
 #include "vcortex/model/model.hpp"
 
@@ -64,7 +65,7 @@ Json twin_of(const Scene& scene) {
         pose.yaw += scene.turn_radians;
     }
 
-    Json twin = Json::parse(to_json(run_model(snapshot, poses, ModelSettings{})));
+    Json twin = Json::parse(to_json(run_model(snapshot, poses, test::shipped_settings())));
     twin["report"]["duration_ms"] = 0;  // run time changes every run
     return twin;
 }

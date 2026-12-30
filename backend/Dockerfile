@@ -99,4 +99,4 @@ COPY --from=build /out/share/vcortex/config ./config
 EXPOSE 9002
 USER nonroot:nonroot
 ENTRYPOINT ["/usr/local/bin/vcortex"]
-CMD ["--port", "9002", "--config", "/app/config/model.json"]
+CMD ["--port", "9002", "--config", "/app/config/model.jsonc"]

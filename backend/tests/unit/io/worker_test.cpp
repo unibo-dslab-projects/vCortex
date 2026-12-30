@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "floor_drawing.hpp"
+#include "shipped_settings.hpp"
 #include "vcortex/io/worker.hpp"
 
 namespace {
@@ -37,7 +38,7 @@ TEST_CASE("the last twin is dropped once a new source begins") {
     store.reset(kVoxelMetres);
     store.put_map(1, 0, drawing.points);
     store.put_poses(1, drawing.poses);
-    const CurrentSettings settings{ModelSettings{}};
+    const CurrentSettings settings{test::shipped_settings()};
     AppState state(std::nullopt);
     std::promise<void> first_run;
     ModelWorker worker(store, settings, state, kPeriodSeconds,

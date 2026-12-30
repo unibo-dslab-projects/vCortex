@@ -354,18 +354,18 @@ Two simpler ways do not fit:
 
 ## The settings of this chapter
 
-| Setting | Default | Used in |
-|---|---|---|
-| `free_space.floor_band` | 0.08 m | A1 |
-| `free_space.low_lo`, `low_hi` | 0.10 m, 0.30 m | A1 |
-| `free_space.min_points` | 2 | A1 |
-| `free_space.tall_from` | 0.90 m | A1 |
-| `walls.door_max` | 1.2 m | A4, B1 |
-| `walls.min_gap` | 0.30 m | B1, B2 |
-| `rooms.min_area` | 1.0 m² | B4 |
-| `rooms.wall_touch_distance` | 0.15 m | B4 |
+| Setting | Used in |
+|---|---|
+| `free_space.floor_band` | A1 |
+| `free_space.low_lo`, `low_hi` | A1 |
+| `free_space.min_points` | A1 |
+| `free_space.tall_from` | A1 |
+| `walls.door_max` | A4, B1 |
+| `walls.min_gap` | B1, B2 |
+| `rooms.min_area` | B4 |
+| `rooms.wall_touch_distance` | B4 |
 
-All of them are explained in [Settings](settings.qd).
+Their values, each with a comment, are in the file described in [Settings](settings.qd).
 
 ## Where it is in the code
 

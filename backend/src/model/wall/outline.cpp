@@ -37,7 +37,7 @@ std::size_t cell_at(const Grid& grid, const Strip& strip, int walk_cell, int row
 bool has_room_cell(const FreeSpace& space, std::uint32_t room, const Grid& grid, const Strip& strip,
                    int walk_cell) {
     for (int row = strip.first_row; row < strip.first_row + strip.row_count; ++row) {
-        if (space.room_of_cell[cell_at(grid, strip, walk_cell, row)] == room) return true;
+        if (space.zone_of_cell[cell_at(grid, strip, walk_cell, row)] == room) return true;
     }
     return false;
 }
@@ -320,8 +320,8 @@ std::vector<OutlineSide> find_room_outline(const FreeSpace& space, std::uint32_t
 
 std::vector<std::vector<OutlineSide>> find_room_outlines(const FreeSpace& space, const Grid& grid,
                                                          const OutlineParams& parameters) {
-    std::vector<std::vector<OutlineSide>> outlines(space.room_count);
-    for (std::uint32_t room = 1; room <= space.room_count; ++room) {
+    std::vector<std::vector<OutlineSide>> outlines(space.zone_count);
+    for (std::uint32_t room = 1; room <= space.zone_count; ++room) {
         outlines[room - 1] = find_room_outline(space, room, grid, parameters);
     }
     return outlines;

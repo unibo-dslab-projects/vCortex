@@ -27,8 +27,9 @@ sits in some rough room, so its walls are looked for. The walls then cut the fin
 4. **No coin fits?** Floor where the coin never fits, like a corridor narrower than the coin walked
    on its own, becomes a rough room of its own. Without it, nobody would look for its walls.
 5. **Walls next.** The [Walls](walls.qd) step walks out from these rough rooms and finds the walls.
-6. **Final rooms.** Draw the walls on the grid, close the doors, and pour the water again. Where it
-   stops is the room. If it runs off the edge of the map, a wall is missing: the room is **open**.
+6. **Final rooms.** Extend the walls so they cut the map into rectangles. Keep the rectangles where
+   the floor was seen, and join those with no wall between them: that is the room, whatever its
+   shape. If its outline has a gap wider than a door, a wall is missing: the room is **open**.
 
 **Example, real:** the room of the [Overview](introduction.qd), 88 robot positions. The free floor
 is 34 m², about two thirds of the 49 m² room, because furniture hides the rest. That is enough: the
@@ -143,7 +144,7 @@ until the robot walks in.
 
 ### A5. Grow the rooms
 
-**Code:** [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_rooms_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
+**Code:** [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_zone_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call`
 
 The cores are smaller than the rooms: the disk keeps them away from walls and door frames. So all
 cores grow together, one cell at a time, over `floor_areas` that are not `blocked`. Two rooms meet
@@ -153,7 +154,7 @@ cores grow together, one cell at a time, over `floor_areas` that are not `blocke
 
 ### A6. Floor with no core is a room of its own
 
-**Code:** [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_room` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call`
+**Code:** [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_zone` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call`
 
 The disk never fits in a corridor narrower than the disk (1.35 m). When the robot walks such a
 corridor on its own, its piece of `floor_areas` gets no core, and A5 has nothing to grow there. With no room, the
@@ -162,7 +163,7 @@ corridor on its own, its piece of `floor_areas` gets no core, and A5 has nothing
 So every piece of `floor_areas` that A5 left without a room gets the next room number.
 
 - A5 spreads over the same cells as A3, so a piece is either all room or no room at all, never half.
-- Each such piece is one new room, numbered after the cores: `room_count` + 1, + 2, …
+- Each such piece is one new room, numbered after the cores: `zone_count` + 1, + 2, …
 
 **Example, a real test** (the `narrow_corridor` scene): a corridor of 4.0 × 0.9 m, walked on its
 own.
@@ -176,12 +177,12 @@ own.
 | Walls, then step B | 4 walls, 1 closed room |
 
 A corridor that opens into a wider room gets no room of its own here: the room's core grows into
-it in A5. That is fine. The walls found around the corridor cut it off in step B, where B2 closes
+it in A5. That is fine. The walls found around the corridor cut it off in step B, where B1 closes
 the way in like a door.
 
 ### A7. Area
 
-**Code:** [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_rooms`
+**Code:** [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_zones`
 
 Area = (cells with a room number) × 0.05 × 0.05.
 
@@ -212,57 +213,95 @@ to walk out from.
 
 ## Step B: the final rooms
 
-**In:** the walls, the grid, the poses, `door_max`, the room settings. **Out:** the list of rooms.
-Code: `model/rooms.cpp`. It runs after the [walls](walls.qd) are found.
+**In:** the walls, the free floor of step A, the grid, the poses, the wall and room settings.
+**Out:** the list of rooms. Code: `model/rooms.cpp` and `model/min_cut.cpp`. It runs after the
+[walls](walls.qd) are found.
 
-### B1. Draw the walls on the grid
+The idea: lay a sheet of paper over the map and extend every wall to the edge of the sheet. The
+lines cut the sheet into rectangles, the **tiles**. Then decide for each tile: inside or outside?
+The tiles inside, joined where no wall parts them, are the rooms.
 
-**Code:** [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:33`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L33) `Mask::block` · [`rooms.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L131) `call`
+![An L-shaped room cut into tiles, the choice, and its outline](images/rooms-cut-tiles.svg "The three moves of step B on an L-shaped room.")
 
-Each wall comes from the walls step as a box (`WallBox`): its centre line, plus half its thickness
-on each side. Every cell the box
-**touches** is set to blocked, not only the cells whose centre it covers. So a thin wall cannot
-slip between two cells and leave a hole.
+### B1. Cut along the walls
 
-### B2. Close the doors
+**Code:** [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:100`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L100) `wall_lines` · [`rooms.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L113) `door rule` · [`rooms.cpp:130`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L130) `add_floor_ends` · [`rooms.cpp:146`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L146) `cut_plane`
 
-**Code:** [`rooms.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L60) `close_doors` · [`rooms.cpp:64`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L64) `gap rule`
+Each wall gives a line through its centre. Walls whose thicknesses overlap share one line. On each
+line, the step notes which parts are **covered** by a wall. The rest is an **opening**.
 
-Two wall pieces on one line, with a gap between them, can be the two sides of a door. If the gap
-is **longer than 0 and at most `door_max` = 1.2 m**, a closing box is drawn in the gap, as thick as
-the thinner wall.
+Two walls on one line with a gap between them can be the two sides of a door:
 
-| Gap between two pieces of one wall | Result |
+| Gap between two walls on one line | Result |
 |---|---|
-| 0.9 m | Closed: it is a door, and the room stays shut |
-| 1.2 m | Closed (the limit counts) |
-| 1.5 m | Left open: the flood goes through |
+| 0.9 m | Covered: it is a door, and it splits the rooms |
+| 1.2 m (`door_max`) | Covered (the limit counts) |
+| 1.5 m | An opening: the rooms on its two sides are one |
 
-### B3. Flood from each pose
+A wall also covers `min_gap` = 30 cm past each of its ends, so a wall that stops just short of the
+next one leaves no opening at the corner.
 
-**Code:** [`rooms.cpp:87`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L87) `flood` · [`rooms.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L97) `leak` · [`rooms.cpp:145`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L145) `min_area`
+On a side of the map where no wall stands past the floor, a wall is missing. The end of the floor
+becomes the line there.
 
-For each pose whose cell is free and not labelled yet:
+### B2. Cut where the floor ends
 
-1. Flood from it, over cells that are not blocked, 4 sides only (a diagonal step would slip
-   between two wall cells that meet at a corner).
-2. Count the cells. Under `min_area` = 1.0 m² (400 cells) it is a pocket, not a room: skip it.
-3. If the flood **reached the edge of the grid**, a wall is missing: the room is **open**
-   (`closed` is false). Otherwise it is closed.
+**Code:** [`rooms.cpp:200`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L200) `cut_at_floor_ends` · [`rooms.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L219) `furniture rule`
 
-Cells never seen are not blocked, so a flood that gets through a gap runs on over unseen space to
-the edge. That is how a missing wall shows up.
+A wall can be missing in the middle of the map too. So, inside each tile, the step looks at the
+sides with an opening. If the floor ends more than `min_gap` before such a side, one more line is
+added where the floor ends.
 
-![A closed room and an open room after the flood](images/rooms-final-flood.svg "Same room, two gaps: 0.9 m is closed, 1.5 m leaks.")
+**Example, a real test:** a room 4 m deep, and next to it a room 2.5 m deep with no top wall. The
+line at 4 m comes from the first room. The floor of the second one ends at 2.5 m, so it gets a line
+there, and its outline does not grow to 4 m.
+
+One exception: furniture hides floor. When walls run on past the floor on **both** flanks, and at
+most 1.5 m is hidden, the room goes on and no line is added.
+
+### B3. Choose the tiles inside
+
+**Code:** [`rooms.cpp:242`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L242) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:59`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L59) `find_inside`
+
+Each choice has a cost, and the step takes the choice with the lowest total:
+
+| Choice | Cost | Why |
+|---|---|---|
+| A tile with seen floor is left outside | 1 per m² of that floor | The robot's floor is inside a room |
+| A tile with unseen floor is taken inside | 0.3 per m² of that floor | Less than 1: furniture hides floor in a room |
+| The border between inside and outside runs along an opening | 0.5 per metre of opening | The border should follow the walls |
+
+**Example, the L of the figure.** The upper right tile has 9 m² and no floor seen. Inside, it would
+cost 0.3 × 9 = 2.7. Outside, it costs 0, and the border runs along two walls, so it costs 0 too:
+outside. The upper left tile has 8.1 m² of floor seen: outside costs 8.1, inside costs
+0.3 × 0.9 = 0.27: inside.
+
+**Now take its top wall away.** The border has a 3 m opening: 0.5 × 3 = 1.5. Inside costs
+0.27 + 1.5 = 1.77, still less than 8.1. The tile stays inside, and the room keeps its shape.
+
+Trying every choice would take far too long: 30 tiles have a billion. This kind of problem has a
+fast and exact answer, the **minimum cut**. Picture water that runs from "inside" to "outside"
+through pipes between the tiles, each as wide as its cost. The pipes that fill up first are the
+cheapest border. The code finds them with the Edmonds-Karp algorithm [3].
+
+The costs are fixed in the code.
 
 ### B4. The room
 
-**Code:** [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `outline box` · [`rooms.cpp:114`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L114) `touches` · [`rooms.cpp:164`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L164) `ids by corner`
+**Code:** [`rooms.cpp:268`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L268) `join_tiles` · [`rooms.cpp:293`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L293) `trace_outline` · [`rooms.cpp:408`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L408) `min_area` · [`rooms.cpp:356`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L356) `touches` · [`rooms.cpp:415`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L415) `ids by corner`
 
-- **Outline:** the **box** around the cells the flood reached. It is turned back to the map's own
-  angle later, with everything else.
+For each pose on a tile that is inside and has no room yet, a new room starts there. It takes in
+the inside tiles next to it, wherever the side between them has an opening. So a room is found only
+if the robot stood in it.
+
+- **Outline:** a walk around the tiles of the room, on the **room side** of the walls. It has as
+  many corners as the room: 4 for a rectangle, 6 for an L. It is turned back to the map's own angle
+  later, with everything else.
+- **Closed or open:** the room is **closed** when walls and doors cover the whole outline. One
+  opening makes it **open**.
+- **Too small:** an outline under `min_area` = 1.0 m² is a pocket, not a room: skip it.
 - **Walls around it:** a wall belongs to the room when its inner face is within
-  `wall_touch_distance` = 15 cm of one side of the box and runs along that side.
+  `wall_touch_distance` = 15 cm of one side of the outline and runs along that side.
 - **Id:** the rooms are sorted by their lower-left corner (x first, then y), then numbered
   `room-1`, `room-2`, … So the same map gives the same ids, however the robot walked.
 
@@ -273,13 +312,43 @@ the edge. That is how a missing wall shows up.
 Back in the model, an object gets a `room_id` when its centre lies inside the outline of a
 **closed** room. The first closed room that holds it wins.
 
+### Why this method
+
+Cutting the space along the walls and labelling the tiles is a known way to rebuild buildings from
+laser dots.
+
+- **Oesau et al.** [1] cut a top view along the wall lines and split the tiles into inside and
+  outside with a minimum cut. Step B works the same way.
+- **Ochmann et al.** [2] do it in 3D, with one label per room and walls that have a thickness. That
+  needs a general solver, and takes from one to ten minutes per building.
+
+vCortex runs every 3 seconds, on one floor, with walls at right angles. The 2D version is enough,
+needs no extra library, and takes under a millisecond for a room.
+
+Two simpler ways do not fit:
+
+| Way | Why not |
+|---|---|
+| Build the outline from the sides that step A's rooms gave | A room and the corridor that opens into it are one rough room, so they would stay one |
+| Flood the grid between the walls and follow the edge of the flood | When a wall is missing, the flood runs out of the room, and so does its outline |
+
+1. S. Oesau, F. Lafarge, P. Alliez, *Indoor scene reconstruction using feature sensitive primitive
+   extraction and graph-cut*, ISPRS Journal of Photogrammetry and Remote Sensing 90, 2014.
+   [doi:10.1016/j.isprsjprs.2014.02.004](https://doi.org/10.1016/j.isprsjprs.2014.02.004)
+2. S. Ochmann, R. Vock, R. Klein, *Automatic reconstruction of fully volumetric 3D building models
+   from point clouds*, ISPRS Journal of Photogrammetry and Remote Sensing, 2019.
+   [arXiv:1907.00631](https://arxiv.org/abs/1907.00631)
+3. J. Edmonds, R. M. Karp, *Theoretical improvements in algorithmic efficiency for network flow
+   problems*, Journal of the ACM 19(2), 1972.
+   [doi:10.1145/321694.321699](https://doi.org/10.1145/321694.321699)
+
 ### Real numbers
 
 | | Value |
 |---|---|
 | Poses | 88 |
 | Rooms | 1 (`room-1`), closed |
-| Outline, squared map | x from −3.15 to 2.90, y from −1.50 to 6.45: **6.05 × 7.95 m** |
+| Outline, squared map | x from −3.18 to 2.93, y from −1.51 to 6.47: **6.11 × 7.98 m** |
 | Walls around it | all 4: `wall-1` to `wall-4` |
 | Objects in it | 38 of 38 |
 
@@ -291,8 +360,9 @@ Back in the model, an object gets a `room_id` when its centre lies inside the ou
 | `free_space.low_lo`, `low_hi` | 0.10 m, 0.30 m | A1 |
 | `free_space.min_points` | 2 | A1 |
 | `free_space.tall_from` | 0.90 m | A1 |
-| `walls.door_max` | 1.2 m | A4, B2 |
-| `rooms.min_area` | 1.0 m² | B3 |
+| `walls.door_max` | 1.2 m | A4, B1 |
+| `walls.min_gap` | 0.30 m | B1, B2 |
+| `rooms.min_area` | 1.0 m² | B4 |
 | `rooms.wall_touch_distance` | 0.15 m | B4 |
 
 All of them are explained in [Settings](settings.qd).
@@ -307,23 +377,37 @@ Every link goes to the line in the repository.
 | A2 fill one-cell holes | [`grids.cpp:42`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/geometry/grids.cpp#L42) `close_holes` · [`free_space.cpp:148`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L148) `call` |
 | A3 floor reached | [`free_space.cpp:85`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L85) `label_area_reached` · [`free_space.cpp:68`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L68) `spread_labels` · [`free_space.cpp:54`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L54) `disk_fits` · [`free_space.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L153) `call` |
 | A4 room cores | [`free_space.cpp:151`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L151) `door disk` · [`free_space.cpp:154`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L154) `call` |
-| A5 grow the rooms | [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_rooms_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
-| A6 floor with no core | [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_room` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call` |
-| A7 area | [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_rooms` |
-| B1 draw the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:33`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L33) `Mask::block` · [`rooms.cpp:131`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L131) `call` |
-| B2 close the doors | [`rooms.cpp:60`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L60) `close_doors` · [`rooms.cpp:64`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L64) `gap rule` |
-| B3 flood | [`rooms.cpp:87`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L87) `flood` · [`rooms.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L97) `leak` · [`rooms.cpp:145`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L145) `min_area` |
-| B4 the room | [`rooms.cpp:153`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L153) `outline box` · [`rooms.cpp:114`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L114) `touches` · [`rooms.cpp:164`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L164) `ids by corner` |
+| A5 grow the rooms | [`free_space.cpp:110`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L110) `expand_zone_labels` · [`free_space.cpp:156`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L156) `call` |
+| A6 floor with no core | [`free_space.cpp:124`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L124) `number_floor_areas_without_zone` · [`free_space.cpp:157`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L157) `call` |
+| A7 area | [`free_space.cpp:162`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L162) `area` · [`free_space.cpp:139`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/floor/free_space.cpp#L139) `find_floor_zones` |
+| B1 cut along the walls | [`walls.hpp:17`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/include/vcortex/model/wall/walls.hpp#L17) `WallBox` · [`rooms.cpp:100`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L100) `wall_lines` · [`rooms.cpp:113`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L113) `door rule` · [`rooms.cpp:130`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L130) `add_floor_ends` · [`rooms.cpp:146`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L146) `cut_plane` |
+| B2 cut where the floor ends | [`rooms.cpp:200`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L200) `cut_at_floor_ends` · [`rooms.cpp:219`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L219) `furniture rule` |
+| B3 choose the tiles inside | [`rooms.cpp:242`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L242) `choose_inside_tiles` · [`rooms.cpp:24`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L24) `costs` · [`min_cut.cpp:59`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/min_cut.cpp#L59) `find_inside` |
+| B4 the room | [`rooms.cpp:268`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L268) `join_tiles` · [`rooms.cpp:293`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L293) `trace_outline` · [`rooms.cpp:408`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L408) `min_area` · [`rooms.cpp:356`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L356) `touches` · [`rooms.cpp:415`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/rooms.cpp#L415) `ids by corner` |
 | B5 objects join a room | [`model.cpp:97`](https://github.com/unibo-dslab-projects/vCortex/blob/main/backend/src/model/model.cpp#L97) `room_id` |
 
 ## What the tests check
 
 Five cases in `free_space_test`: four listed in step A4, and the corridor of A6.
 
-Step B has seven cases in `rooms_test`: a 0.9 m door gives two closed rooms, a door of exactly
-`door_max` still splits, a wider opening joins the rooms, a missing wall leaves the room open, ids
-follow the lower-left corner, a pose on a wall or off the grid finds no room, and a flood under
-`min_area` is not a room.
+Step B has these cases in `rooms_test`:
+
+| Case | Result |
+|---|---|
+| Two rooms, a door of 0.9 m or of exactly `door_max` between them | 2 closed rooms |
+| The same, an opening of 1.5 m | 1 room |
+| A missing wall | The room is open, and ends where the floor ends |
+| An L-shaped room | 6 corners, 6 walls |
+| An L-shaped room with a missing wall | Open, still 6 corners |
+| An open room next to a deeper one | It ends with its own floor |
+| An open room with furniture against the missing wall, between two walls | It goes on to the end of the walls |
+| A closed room, two thirds of its floor hidden | The whole room |
+| A room seen through its door, never walked | Not found |
+| A pose outside the walls, or no floor seen | No room |
+| A room under `min_area` | No room |
+
+The ids follow the lower-left corner, whichever room the robot walked first. `min_cut_test` checks
+the minimum cut on small cases worked out by hand.
 
 `model_test` also runs whole drawn scenes through steps A and B and the walls in between, among them:
 
@@ -333,6 +417,7 @@ follow the lower-left corner, a pose on a wall or off the grid finds no room, an
 | A room of 3 × 3 m, a corridor of 2.5 × 0.9 m into its west wall | 2 closed rooms, 8 walls: the way in stays open |
 | The same room, a corridor on each side | 3 closed rooms, 12 walls |
 | Two corridors of 2.5 × 0.9 m in line, a 0.8 m door between them | 1 closed room |
+| An L-shaped room of 6 × 6 m, a 3 × 3 m corner missing | 1 closed room, 6 corners, 6 walls |
 | Two rooms of 4.0 × 4.0 m, a 1.1 m door between them, `door_max` 1.2 m | 2 rooms, 5 walls, no objects |
 | The same, with a door of exactly `door_max` | 2 rooms, 5 walls, no objects |
 
@@ -342,8 +427,9 @@ follow the lower-left corner, a pose on a wall or off the grid finds no room, an
 |---|---|
 | **A small room narrower than `door_max` is not a room.** A 1.2 m closet never holds the step A disk, so it joins the room next to it | `free_space.cpp` |
 | The [Domain](domain.qd) says a doorway can leave a room open. In the code a gap up to `door_max` is **closed**, so a door never makes a room open | `rooms.cpp` |
-| The room outline is the **box** around the flood, so an L-shaped room gets an outline that is too big (a TODO) | `rooms.cpp` |
+| A room that goes all the way around another space, such as a courtyard, gets an outline without the hole: the space counts as part of the room | `rooms.cpp` |
+| The costs of B3 were checked on drawn floor plans, not on real rooms measured by hand | `rooms.cpp` |
 | Step A has a TODO: it cannot tell a closed room from one still open toward floor not seen yet | `free_space.cpp` |
 | Step A starts over on every run, so the room numbers of the free floor can change between two runs on a growing map | `free_space.hpp` |
-| **Two corridors joined by a door are one room.** B2 finds no gap to close in the door, so the flood runs through. Accepted: a corridor cut by a door is still one corridor | `rooms.cpp` |
+| **Two corridors joined by a door are one room.** B1 finds no two walls on one line around the door, so nothing closes it. Accepted: a corridor cut by a door is still one corridor | `rooms.cpp` |
 | **No path, no room.** With no poses, step A returns nothing, so there are no walls either | `free_space.cpp` |

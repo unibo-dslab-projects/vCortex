@@ -33,7 +33,7 @@ std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
     rows[static_cast<std::size_t>(floor_rows / 2)][9] = 'P';
     rows.push_back(std::string(20, '#'));
     const FloorDrawing drawing = read_floor_drawing(rows);
-    const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
+    const FreeSpace space = find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid,
                                              drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
         find_room_outlines(space, drawing.grid, OutlineParams{});
@@ -57,7 +57,7 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
         "#................#................#", "#................#................#",
         "#................#................#", "###################################",
     });
-    const FreeSpace space = find_floor_rooms(drawing.points, test::kFlatFloor, drawing.grid,
+    const FreeSpace space = find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid,
                                              drawing.poses, FreeSpaceParams{}, kDoorMaxMetres);
     const std::vector<std::vector<OutlineSide>> outlines =
         find_room_outlines(space, drawing.grid, OutlineParams{});
@@ -65,7 +65,7 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
     REQUIRE(outlines.size() == 2);
     CHECK(outlines[0].size() == 4);
     CHECK(outlines[1].size() == 4);
-    const std::uint32_t left_room = space.room_of_cell[drawing.cell_under(10, 9)];
+    const std::uint32_t left_room = space.zone_of_cell[drawing.cell_under(10, 9)];
     const std::vector<OutlineSide>& left = outlines[left_room - 1];
     const std::vector<OutlineSide>& right = outlines[left_room == 1 ? 1 : 0];
     const std::optional<OutlineSide> left_east = side_facing(left, Axis::X, 1);

@@ -36,7 +36,7 @@ struct WallParams {
 };
 
 struct RoomParams {
-    double min_area = 1.0;              // square metres; smaller fills are pockets
+    double min_area = 1.0;              // square metres; smaller rooms are pockets
     double wall_touch_distance = 0.15;  // wall faces this close to the outline belong to the room
 };
 

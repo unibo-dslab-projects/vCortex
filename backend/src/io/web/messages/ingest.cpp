@@ -99,4 +99,23 @@ IngestFrame decode_frame(const std::string& bytes) {
     return frame;
 }
 
+std::string encode_rooms(const Building& building) {
+    using Json = nlohmann::ordered_json;
+    const auto xy = [](const Eigen::Vector2d& v) { return Json::array({v.x(), v.y()}); };
+    Json rooms = Json::array();
+    for (const Level& level : building.levels) {
+        for (const Room& room : level.rooms) {
+            Json outline = Json::array(), gaps = Json::array();
+            for (const Eigen::Vector2d& corner : room.outline) outline.push_back(xy(corner));
+            for (const auto& [start, end] : room.gaps) {
+                gaps.push_back(Json::array({xy(start), xy(end)}));
+            }
+            rooms.push_back({{"id", room.id}, {"outline", outline}, {"gaps", gaps}});
+        }
+    }
+    return Json{
+        {"type", "rooms"}, {"run_id", building.run_id}, {"seq", building.seq}, {"rooms", rooms}}
+        .dump();
+}
+
 }  // namespace vcortex

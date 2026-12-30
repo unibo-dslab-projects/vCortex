@@ -137,6 +137,7 @@ falls behind for good.
         participant MO as Model
         participant C as Format writers
         participant B as Browser (twin view)
+        participant R as Robot bridge
         loop every 3 s, or at once after new settings
             W->>M: take a copy, if the map changed
             M-->>W: dots and path
@@ -145,6 +146,7 @@ falls behind for good.
             W->>C: write JSON, DXF and PLY
             C-->>W: one file per format
             W-->>B: the twin JSON
+            W-->>R: the rooms, and where walls are missing
         end
 
 The worker copies the map and runs on the copy, so new map pieces keep arriving while the model

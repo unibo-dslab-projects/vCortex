@@ -22,6 +22,7 @@ struct ModelOutput {
     std::uint64_t source_number = 0;  // the source it was computed for
     ModelReport report;
     std::map<std::string, std::string> by_format;  // format id -> bytes
+    std::string rooms_message;                     // for the source, see encode_rooms
 };
 
 /// Wakes on period, not per delta: a burst costs one run. New settings wake it at once.

@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <string>
 
+#include <nlohmann/json.hpp>
+
 #include "vcortex/io/web/messages/ingest.hpp"
 
 namespace vcortex {
@@ -67,6 +69,26 @@ TEST_CASE("a message that is not a hello of this protocol is refused") {
 TEST_CASE("a hello with a bad voxel size is refused") {
     CHECK_THROWS_WITH(decode_hello(R"({"type":"hello","protocol":2,"voxel_size":2.0})"),
                       "bad voxel_size");
+}
+
+TEST_CASE("the rooms message gives each room its outline and its gaps") {
+    Room open_room;
+    open_room.id = "room-1";
+    open_room.outline = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}, {0.0, 3.0}};
+    open_room.gaps = {{{4.0, 0.5}, {4.0, 3.0}}};
+    Room closed_room;
+    closed_room.id = "room-2";
+    closed_room.outline = {{4.5, 0.0}, {7.0, 0.0}, {7.0, 3.0}, {4.5, 3.0}};
+    Level level;
+    level.rooms = {open_room, closed_room};
+    const Building building{7, 412, {level}};
+
+    CHECK(nlohmann::json::parse(encode_rooms(building)) == nlohmann::json::parse(R"({
+        "type": "rooms", "run_id": 7, "seq": 412, "rooms": [
+            {"id": "room-1", "outline": [[0.0, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]],
+             "gaps": [[[4.0, 0.5], [4.0, 3.0]]]},
+            {"id": "room-2", "outline": [[4.5, 0.0], [7.0, 0.0], [7.0, 3.0], [4.5, 3.0]],
+             "gaps": []}]})"));
 }
 
 TEST_CASE("a token needs 32 or more letters and digits") {

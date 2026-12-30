@@ -303,7 +303,7 @@ if the robot stood in it.
 - **Closed or open:** a room with no gap is **closed**. One gap makes it **open**.
 
 **Example.** The right side of a room is 4 m long and its wall was seen for the first 1.5 m. The gap
-goes from 1.8 m to the corner. The twin says only `"closed": false`: the gaps stay inside the backend.
+goes from 1.8 m to the corner. The twin says only `"closed": false`. The robot gets the gaps in the [rooms message](protocol.qd).
 
 - **Too small:** an outline under `min_area` = 1.0 m² is a pocket, not a room: skip it.
 - **Walls around it:** a wall belongs to the room when its inner face is within

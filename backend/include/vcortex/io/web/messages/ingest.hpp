@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "vcortex/entities/building.hpp"
 #include "vcortex/entities/lidar_point.hpp"
 #include "vcortex/entities/snapshot.hpp"
 
@@ -78,5 +79,8 @@ Hello decode_hello(const std::string& text);
 /// Throws std::invalid_argument on a short frame, an unknown kind, a wrong size, or a point or
 /// pose that is not finite.
 IngestFrame decode_frame(const std::string& bytes);
+
+/// The rooms message, the only one that tells the source about the model.
+std::string encode_rooms(const Building& building);
 
 }  // namespace vcortex

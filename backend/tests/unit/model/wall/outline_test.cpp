@@ -43,10 +43,21 @@ std::optional<OutlineSide> east_side_of_open_top_room(int floor_rows) {
     return side_facing(outlines[0], Axis::X, 1);
 }
 
+std::vector<OutlineSide> only_outline(const std::vector<std::string>& rows) {
+    const FloorDrawing drawing = read_floor_drawing(rows);
+    const FreeSpace space =
+        find_floor_zones(drawing.points, test::kFlatFloor, drawing.grid, drawing.poses,
+                         test::shipped_settings().free_space, kDoorMaxMetres);
+    const std::vector<std::vector<OutlineSide>> outlines =
+        find_room_outlines(space, drawing.grid, test::shipped_settings().outline);
+    REQUIRE(outlines.size() == 1);
+    return outlines[0];
+}
+
 }  // namespace
 
 TEST_CASE("each room gets its own outline, and the wall between them is in both") {
-    // 1.6 x 1.8 m rooms, 0.9 m door in the wall between them, whose middle is at x = 1.75 m
+    // the middle of the wall between the rooms is at x = 1.75 m
     const FloorDrawing drawing = read_floor_drawing({
         "###################################", "#................#................#",
         "#................#................#", "#................#................#",
@@ -77,6 +88,62 @@ TEST_CASE("each room gets its own outline, and the wall between them is in both"
     REQUIRE(right_west);
     CHECK(std::abs(left_east->face - 1.75) < 0.05);
     CHECK(std::abs(right_west->face - 1.75) < 0.05);
+}
+
+TEST_CASE("a bed in a corner is no side of the room") {
+    // the lidar sees the edge of the bed and the wall over it, not what is in between
+    const std::vector<OutlineSide> outline = only_outline({
+        "########################",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#        d.............#",
+        "#ddddddddd.............#",
+        "#......................#",
+        "#......................#",
+        "#......................#",
+        "#..............P.......#",
+        "#......................#",
+        "#......................#",
+        "#......................#",
+        "########################",
+    });
+
+    CHECK(outline.size() == 4);
+}
+
+TEST_CASE("a glass wall is a side of the room, seen at door height only at its frames") {
+    const std::vector<OutlineSide> outline = only_outline({
+        "####################",
+        "#..................g",
+        "#..................g",
+        "#..................g",
+        "#..................#",
+        "#..................g",
+        "#..................g",
+        "#.........P........g",
+        "#..................g",
+        "#..................#",
+        "#..................g",
+        "#..................g",
+        "#..................g",
+        "#..................g",
+        "####################",
+    });
+
+    CHECK(side_facing(outline, Axis::X, 1));
+}
+
+TEST_CASE("a side longer than any furniture is a wall, even with nothing at door height") {
+    std::vector<std::string> rows(36, "#" + std::string(18, '.') + "g");
+    rows.front() = rows.back() = std::string(20, '#');
+    rows[18][9] = 'P';
+
+    CHECK(side_facing(only_outline(rows), Axis::X, 1));
 }
 
 TEST_CASE("a wall runs to the end of the map when the map is a whole number of strips long") {

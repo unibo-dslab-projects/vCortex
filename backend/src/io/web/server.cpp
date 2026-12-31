@@ -58,7 +58,7 @@ std::optional<crow::response> foreign_page_refusal(const crow::request& req) {
     return crow::response(403);
 }
 
-// refuse a browser request for the bridge
+// only a browser sends Origin, and the bridge is not one
 std::optional<crow::response> browser_refusal(const crow::request& req) {
     if (req.get_header_value("Origin").empty()) return std::nullopt;
 
@@ -193,6 +193,7 @@ void WebServer::publish(const std::shared_ptr<const ModelOutput>& output) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     // a new source came after this run ended: the output shows the old map
     if (!state_.is_current(output->source_number)) return;
+    if (ingest_ != nullptr) ingest_->send_text(output->rooms_message);
     for (const Format& format : formats()) {
         const auto bytes = output->by_format.find(format.id);
         const auto subscribers = twin_.find(format.id);
@@ -275,7 +276,6 @@ void WebServer::ingest_close(Connection& conn) {
     state_.end_source();
 }
 
-// a connection becomes the source only with a valid hello
 void WebServer::ingest_message(Connection& conn, const std::string& data, bool is_binary) {
     const std::lock_guard<std::mutex> lock(clients_mutex_);
     if (&conn == ingest_) {

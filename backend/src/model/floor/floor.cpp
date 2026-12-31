@@ -31,7 +31,6 @@ struct Tile {
     std::vector<float> z;
 };
 
-/// Returns a vector containing the coordinates that better approximate/represent the floor tiles.
 std::vector<Eigen::Vector3d> find_tiles_centroids(const std::vector<LidarPoint>& input_points) {
     std::map<std::pair<long long, long long>, Tile> tiles;
 
@@ -52,7 +51,6 @@ std::vector<Eigen::Vector3d> find_tiles_centroids(const std::vector<LidarPoint>&
         const Eigen::Vector2d average = t.total / static_cast<double>(len);
         const auto z_index_percentile =
             static_cast<size_t>(static_cast<double>(len - 1) * kSeedPercentile);
-        // z is in arrival order; a percentile needs it partly sorted
         std::nth_element(t.z.begin(), t.z.begin() + static_cast<std::ptrdiff_t>(z_index_percentile),
                          t.z.end());
         coordinates.emplace_back(average.x(), average.y(), t.z[z_index_percentile]);
@@ -61,43 +59,36 @@ std::vector<Eigen::Vector3d> find_tiles_centroids(const std::vector<LidarPoint>&
     return coordinates;
 }
 
-/// Fits a plane from the given coordinates.
 Plane fit_plane_from_coordinates(const std::vector<Eigen::Vector3d>& input_coordinates) {
     if (input_coordinates.size() < 3) {
         throw std::runtime_error("fit_plane_from_coordinates: fewer than 3 points");
     }
     const double n = static_cast<double>(input_coordinates.size());
 
-    // finding the center of the plane
     Eigen::Vector3d mean = Eigen::Vector3d::Zero();
     for (const Eigen::Vector3d& s : input_coordinates) mean += s;
     mean /= n;
     const double mx = mean.x(), my = mean.y(), mz = mean.z();
 
-    // ax + by + c = z
-    // a = sxz / sxx
-    // b = syz / syy
+    // least squares: the normal equations, solved with Cramer's rule
     double sxx = 0.0, sxy = 0.0, syy = 0.0, sxz = 0.0, syz = 0.0;
     for (const Eigen::Vector3d& s : input_coordinates) {
         const double dx = s.x() - mx;
         const double dy = s.y() - my;
         const double dz = s.z() - mz;
-        sxy += dx * dy;  // how much x and y are correlated
-        sxx += dx * dx;  // how many seeds are sparse in x
-        syy += dy * dy;  // how many seeds are sparse in y
-        sxz += dx * dz;  // how much the quota change with the x
-        syz += dy * dz;  // how much the quota change with the y
+        sxy += dx * dy;
+        sxx += dx * dx;
+        syy += dy * dy;
+        sxz += dx * dz;
+        syz += dy * dz;
     }
 
-    // det = sxx·syy − sxy²
     const double det = sxx * syy - sxy * sxy;
     if (!(det > 1e-9 * sxx * syy)) {
         throw std::runtime_error(
             "fit_plane_from_coordinates: points lie on a line, the plane is undefined");
     }
 
-    // a = (sxz·syy − syz·sxy) / det
-    // b = (syz·sxx − sxz·sxy) / det
     Plane plane;
     plane.a = (sxz * syy - syz * sxy) / det;
     plane.b = (syz * sxx - sxz * sxy) / det;
@@ -105,7 +96,6 @@ Plane fit_plane_from_coordinates(const std::vector<Eigen::Vector3d>& input_coord
     return plane;
 }
 
-/// Returns the peak shift between the given points and the given plane.
 double find_peak_shift_between(const std::vector<LidarPoint>& input_points, const Plane& plane) {
     const auto bins = static_cast<std::size_t>(std::lround(2.0 * kPeakRange / kPeakBin));
     std::vector<std::size_t> hist(bins, 0);
@@ -133,16 +123,15 @@ Plane find_floor(const std::vector<LidarPoint>& in) {
     std::vector<Eigen::Vector3d> centroids = find_tiles_centroids(in);
     Plane floor = fit_plane_from_coordinates(centroids);
 
-    // removing the last centroids in order to avoid to fails due to the outliers
     for (int round = 0; round < kFitRounds; ++round) {
         const auto is_too_far = [&](const Eigen::Vector3d& s) {
             return std::abs(s.z() - (floor.a * s.x() + floor.b * s.y() + floor.c)) > kSeedResidual;
         };
 
         const auto last = std::remove_if(centroids.begin(), centroids.end(), is_too_far);
-        if (last == centroids.end()) break;  // nothing dropped -> converged
+        if (last == centroids.end()) break;
         centroids.erase(last, centroids.end());
-        floor = fit_plane_from_coordinates(centroids);  // throws if too few centroids are left
+        floor = fit_plane_from_coordinates(centroids);
     }
 
     floor.c += find_peak_shift_between(in, floor);

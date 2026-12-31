@@ -4,18 +4,18 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Eigen/Core>
 
 namespace vcortex {
 
-/// Who set a level's wall height: the default value, or a person.
 enum class HeightSource { Default, User };
 
-// mirrors schema/twin.schema.json; ifc (open bim standard) names
+// mirrors schema/twin.schema.json; the names follow ifc, the open bim standard: IfcWall, IfcSpace,
+// IfcBuildingElementProxy
 
-// IfcWall
 struct Wall {
     std::string id;
     Eigen::Vector2d start = Eigen::Vector2d::Zero();
@@ -24,16 +24,17 @@ struct Wall {
     std::size_t num_points = 0;
 };
 
-// IfcSpace
 struct Room {
     std::string id;
     std::optional<std::string> name;
     std::vector<Eigen::Vector2d> outline;
     std::vector<std::string> wall_ids;
-    bool closed = false;
+    // start and end of each part of the outline with no wall or door on it; not in the twin
+    std::vector<std::pair<Eigen::Vector2d, Eigen::Vector2d>> gaps;
+
+    bool closed() const { return gaps.empty(); }
 };
 
-// IfcBuildingElementProxy
 struct Object {
     std::string id;
     std::string kind = "unknown";

@@ -51,7 +51,7 @@ SquaredMap turn_square(std::vector<LidarPoint> points, Trajectory trajectory, Pl
 void put_objects_in_rooms(std::vector<Object>& objects, const std::vector<Room>& rooms) {
     for (Object& o : objects) {
         for (const Room& r : rooms) {
-            if (r.closed && inside(o.center, r.outline)) {
+            if (r.closed() && inside(o.center, r.outline)) {
                 o.room_id = r.id;
                 break;
             }
@@ -59,7 +59,6 @@ void put_objects_in_rooms(std::vector<Object>& objects, const std::vector<Room>&
     }
 }
 
-// back to the map frame, so the building overlays the raw cloud as is
 Level turn_back(const std::vector<WallBox>& walls, std::vector<Room> rooms,
                 std::vector<Object> objects, double yaw) {
     const Eigen::Rotation2Dd to_map(yaw);
@@ -76,6 +75,10 @@ Level turn_back(const std::vector<WallBox>& walls, std::vector<Room> rooms,
     }
     for (Room& r : rooms) {
         for (Eigen::Vector2d& v : r.outline) v = to_map * v;
+        for (auto& [start, end] : r.gaps) {
+            start = to_map * start;
+            end = to_map * end;
+        }
     }
     for (Object& o : objects) {
         o.center = to_map * o.center;
@@ -112,7 +115,6 @@ ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelS
     const double yaw = dominant_yaw(wall_cells);
     const SquaredMap squared = turn_square(res.cleaned, traj, floor, yaw);
 
-    // zones of the floor, then the outline of each: the wall faces met walking out of it
     // from outline.band_lo, not band_lo: wall and glass bases under it bound the rooms too
     const Grid grid = build_grid(squared.points, squared.floor, settings.outline.band_lo, band_hi,
                                  cp.cell, settings.outline.min_intensity);

@@ -13,15 +13,13 @@ namespace vcortex {
 
 // json bodies of the http answers; backend/schema/<name>.schema.json describes each one
 
-/// GET /api/formats: id, label and binary flag of every output format, in the viewer's order.
+/// GET /api/formats
 nlohmann::ordered_json formats_json();
 
-/// GET and PUT /api/settings: the wall height in metres, whether the default or the user
-/// set it, and the limits it must stay strictly between, so the page needs no copy of them.
+/// GET and PUT /api/settings; holds the limits of the height, so the page needs no copy of them.
 nlohmann::ordered_json settings_json(const ModelSettings& settings);
 
-/// GET /api/status: where the map comes from, its run, seq and size, the last model run's
-/// report (null when report is null, before the first run) and how many viewers are open.
+/// GET /api/status; report is null before the first run.
 nlohmann::ordered_json status_json(const SourceStatus& source, const StoreStatus& store,
                                    const ModelReport* report, std::size_t raw_clients,
                                    std::size_t twin_clients);

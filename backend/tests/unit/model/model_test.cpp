@@ -16,7 +16,6 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-// 3.0 x 2.0 m room with a 0.8 x 0.6 m desk
 const std::vector<std::string> kRoomWithDesk = {
     "##############################", "#............................#",
     "#............................#", "#....dddddddd................#",
@@ -40,7 +39,6 @@ const std::vector<std::string> kNarrowCorridor = {
     "##########################################",
 };
 
-// 3.0 x 3.0 m room with a 2.5 x 0.9 m corridor entering each side wall
 const std::vector<std::string> kCorridorRoomCorridor = {
     "                          ################################",
     "                          #..............................#",
@@ -76,7 +74,6 @@ const std::vector<std::string> kCorridorRoomCorridor = {
     "                          ################################",
 };
 
-// two 2.5 x 0.9 m corridors in line, a 0.8 m door between them
 const std::vector<std::string> kCorridorDoorCorridor = {
     "#####################################################",
     "#...................................................#",
@@ -91,7 +88,6 @@ const std::vector<std::string> kCorridorDoorCorridor = {
     "#####################################################",
 };
 
-// 3.0 x 3.0 m room with a 2.5 x 0.9 m corridor entering its west wall only
 const std::vector<std::string> kCorridorRoom = {
     "                          ################################",
     "                          #..............................#",
@@ -135,15 +131,14 @@ Snapshot snapshot_of(const std::vector<LidarPoint>& points) {
     return snapshot;
 }
 
-/// Whether the room's outline is 3.0 x 3.0 m, give or take a cell; the map may come out turned.
+// one side after the other, not x and y: the map may come out turned
 bool is_three_by_three(const Room& room) {
     const double first_side_metres = (room.outline[1] - room.outline[0]).norm();
     const double second_side_metres = (room.outline[2] - room.outline[1]).norm();
     return std::abs(first_side_metres - 3.0) < 0.15 && std::abs(second_side_metres - 3.0) < 0.15;
 }
 
-/// Two 4.0 x 4.0 m rooms side by side, a pose in each, and a door door_rows cells high (0.1 m
-/// each) in the middle of the wall between them: the two_rooms scene with a door to choose.
+// the two_rooms scene with a door to choose, in rows of 0.1 m
 std::vector<std::string> two_rooms_with_door(int door_rows) {
     constexpr int kColumns = 83;
     constexpr int kRows = 42;
@@ -166,7 +161,6 @@ std::vector<std::string> two_rooms_with_door(int door_rows) {
     return rows;
 }
 
-/// A 6.0 x 6.0 m room with its upper right 3.0 x 3.0 m corner cut out, a pose in the lower left.
 std::vector<std::string> l_shaped_room() {
     const std::string upper_row = "#" + std::string(30, '.') + "#";
     const std::string lower_row = "#" + std::string(60, '.') + "#";
@@ -180,7 +174,7 @@ std::vector<std::string> l_shaped_room() {
     return rows;
 }
 
-/// The angle of a wall in degrees, folded into [0, 90).
+// folded into [0, 90), as a wall has no front
 double wall_angle_degrees(const Wall& wall) {
     const Eigen::Vector2d direction = wall.end - wall.start;
     const double degrees = std::atan2(direction.y(), direction.x()) * 180.0 / kPi;
@@ -203,7 +197,7 @@ TEST_CASE("a run finds the room, its walls and the desk in it, and reports each 
     CHECK(level.wall_height == doctest::Approx(test::shipped_settings().wall_height));
     CHECK(level.walls.size() == 4);
     REQUIRE(level.rooms.size() == 1);
-    CHECK(level.rooms[0].closed);
+    CHECK(level.rooms[0].closed());
     REQUIRE(level.objects.size() == 1);
     CHECK(level.objects[0].room_id == level.rooms[0].id);
 
@@ -229,7 +223,7 @@ TEST_CASE("a narrow corridor gets its four walls and is a closed room") {
     const Level& level = result.building.levels[0];
     CHECK(level.walls.size() == 4);
     REQUIRE(level.rooms.size() == 1);
-    CHECK(level.rooms[0].closed);
+    CHECK(level.rooms[0].closed());
 }
 
 TEST_CASE("two corridors on either side of a room stay apart from it") {
@@ -241,7 +235,7 @@ TEST_CASE("two corridors on either side of a room stay apart from it") {
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 3);
-    for (const Room& room : rooms) CHECK(room.closed);
+    for (const Room& room : rooms) CHECK(room.closed());
     // 3 per corridor; the room's west and east walls each in two pieces, so the ways in stay open
     CHECK(result.building.levels[0].walls.size() == 12);
     // no wall may cut through the room
@@ -257,7 +251,7 @@ TEST_CASE("one corridor on the side of a room stays apart from it") {
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 2);
-    for (const Room& room : rooms) CHECK(room.closed);
+    for (const Room& room : rooms) CHECK(room.closed());
     // no wall may cut through the room
     CHECK(std::count_if(rooms.begin(), rooms.end(), is_three_by_three) == 1);
     // 3 for the corridor; the room's west wall in two pieces, so the way in stays open
@@ -273,7 +267,7 @@ TEST_CASE("two corridors joined by a door are one room") {
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 1);
-    CHECK(rooms[0].closed);
+    CHECK(rooms[0].closed());
 }
 
 TEST_CASE("an l-shaped room keeps its 6 corners and lists its 6 walls") {
@@ -285,7 +279,7 @@ TEST_CASE("an l-shaped room keeps its 6 corners and lists its 6 walls") {
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
     REQUIRE(rooms.size() == 1);
-    CHECK(rooms[0].closed);
+    CHECK(rooms[0].closed());
     CHECK(rooms[0].outline.size() == 6);
     CHECK(rooms[0].wall_ids.size() == 6);
 }
@@ -334,6 +328,29 @@ TEST_CASE("a turned map gives its building back turned the same way") {
     for (const Wall& wall : level.walls) CHECK(std::abs(wall_angle_degrees(wall) - 30.0) <= 0.5);
     REQUIRE(level.objects.size() == 1);
     CHECK(std::abs(level.objects[0].yaw - result.report.yaw_deg * kPi / 180.0) <= 1e-9);
+}
+
+TEST_CASE("a turned room without its right wall has a gap along that side") {
+    std::vector<std::string> rows = kRoomWithDesk;
+    for (std::size_t row = 1; row + 1 < rows.size(); ++row) rows[row].back() = '.';
+    const test::FloorDrawing drawing = test::read_floor_drawing(rows);
+    const Eigen::Rotation2Dd turn(30.0 * kPi / 180.0);
+    std::vector<LidarPoint> points = drawing.points;
+    for (LidarPoint& point : points) {
+        point.position.head<2>() = (turn * point.position.head<2>().cast<double>()).cast<float>();
+    }
+    Trajectory poses = drawing.poses;
+    for (Pose& pose : poses) pose.position.head<2>() = turn * pose.position.head<2>();
+
+    const ModelResult result = run_model(snapshot_of(points), poses, test::shipped_settings());
+
+    const Level& level = result.building.levels.at(0);
+    REQUIRE(level.rooms.size() == 1);
+    const Room& room = level.rooms[0];
+    REQUIRE(room.gaps.size() == 1);
+    // the outline starts at the lower-left corner, so its second side is the right one
+    CHECK((room.gaps[0].first - room.outline[1]).norm() < 1e-9);
+    CHECK((room.gaps[0].second - room.outline[2]).norm() < 1e-9);
 }
 
 TEST_CASE(

@@ -15,8 +15,7 @@ struct ObjectGrid : GridShape {
     std::vector<std::size_t> cell_of_point;
 };
 
-/// Build the map of furniture points onto a grid, for object detection. Throws when the points
-/// would need more than kMaxGridCells cells, padding included.
+/// Throws when the points, padding included, need more than kMaxGridCells cells.
 ObjectGrid build_object_grid(const std::vector<LidarPoint>& furniture_points, double cell,
                              int padding_cells, int cell_min_points);
 

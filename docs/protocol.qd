@@ -11,7 +11,7 @@ frontend's web server on port 8081, which passes `/api` and `/ws` on.
 
 | Route | Kind | Who uses it | What it does |
 |---|---|---|---|
-| `/ingest` | WebSocket | the robot's bridge | The source sends its map and path |
+| `/ingest` | WebSocket | the robot's bridge | The source sends its map and path, and gets the rooms found |
 | `/ws/raw` | WebSocket | the browser | Streams the raw dots |
 | `/ws/twin?format=<id>` | WebSocket | the browser | Streams the twin in one format |
 | `GET /api/formats` | HTTP | the browser | Lists the output formats |
@@ -44,7 +44,7 @@ too, as long as `/ws` has no `changeOrigin`.
 
 A source talks in two kinds of message:
 
-- **Text** messages are JSON: the hello, and the answers.
+- **Text** messages are JSON: the hello, and what the backend sends back.
 - **Binary** messages are map pieces and poses.
 
 .mermaid caption:{A source's life on /ingest.}
@@ -57,6 +57,7 @@ A source talks in two kinds of message:
         loop while it walks
             S->>B: delta (binary): new and changed cubes
             S->>B: poses (binary)
+            B-->>S: rooms (text), after each model run
         end
         B-->>S: resync (text), if a delta went missing
         S->>B: map (binary) again
@@ -129,6 +130,31 @@ are the **average** of everything the laser saw there; that is why `intensity` i
 
 **Send the map first, then deltas and poses.** The model needs poses: with none, it finds no room
 and so no walls.
+
+### The rooms message
+
+After each model run the backend tells the source which rooms it found, and where their walls are
+missing. The robot can use it to choose where to look again.
+
+```json
+{ "type": "rooms", "run_id": 7, "seq": 412, "rooms": [
+  { "id": "room-1", "outline": [[0, 0], [4, 0], [4, 3], [0, 3]], "gaps": [[[4, 0.8], [4, 3]]] },
+  { "id": "room-2", "outline": [[4.1, 0], [7, 0], [7, 3], [4.1, 3]], "gaps": [] } ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `run_id`, `seq` | The map the model ran on. A `seq` lower than the last delta sent means the answer does not know the newest cubes |
+| `id` | See [Rooms](rooms.qd) for when it can change |
+| `outline` | The corners of the room, in metres, in the source's own map frame |
+| `gaps` | Start and end of each part of the outline with no wall or door. Empty: the room is **closed** |
+
+- Each message holds **all** the rooms, so it replaces the one before. A lost message does no harm.
+- An empty `rooms` list means that no room was found yet, for example before the first poses.
+- A source that does not need the message can ignore it.
+
+**A gap may never close:** the lidar does not see glass, and an open space has no wall to find. The
+source decides when to stop looking.
 
 ### Who may talk
 

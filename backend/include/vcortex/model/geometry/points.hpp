@@ -8,7 +8,7 @@
 
 namespace vcortex {
 
-/// Returns the bounding box of the given points
+/// Throws when points is empty.
 Eigen::AlignedBox3f get_points_bounding_box(const std::vector<LidarPoint>& points);
 
 }  // namespace vcortex

@@ -9,7 +9,7 @@ How to build, test and ship vCortex. To only **run** it, see [Usage](usage.qd).
 |---|---|
 | Backend | A C++17 compiler, CMake 3.25+, Ninja, PCL, Eigen, nlohmann/json, Asio |
 | Frontend | Node 22.18+ or 24.12+ |
-| Docs | Quarkdown 2.7.0 |
+| Docs | Quarkdown 2.8.0 |
 | Containers | Docker or Podman |
 
 PCL is the heavy one. On Fedora the packaged PCL pulls in VTK and Qt (about 2 GiB), so the

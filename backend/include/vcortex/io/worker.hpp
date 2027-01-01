@@ -59,6 +59,7 @@ private:
     const AppState& state_;
     const std::chrono::duration<double> period_;
     const Listener on_output_;
+    OutlierFilter outlier_filter_;  // only the worker thread uses it, so no lock
 
     mutable std::mutex mutex_;
     std::condition_variable wake_cv_;

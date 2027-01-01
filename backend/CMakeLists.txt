@@ -167,6 +167,7 @@ if(BUILD_TESTING)
     tests/unit/model/object/boxes_test.cpp
     tests/unit/model/object/grid_test.cpp
     tests/integration/twin_test.cpp
+    tests/integration/growing_building_test.cpp
   )
   target_include_directories(vcortex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_compile_definitions(vcortex_tests PRIVATE

@@ -74,7 +74,7 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 
 | Path | What it does |
 |---|---|
-| `clean` | Drops stray dots. |
+| `clean` | Drops stray dots. Remembers the distances between dots, so the next run is faster. |
 | `floor/floor` | Finds the floor plane, so heights are measured from it. |
 | `floor/free_space` | Finds the floor the robot could reach, and splits it into rooms at doors. |
 | `align` | Finds how the map is turned, so walls can run along the axes. |
@@ -94,7 +94,7 @@ The model follows the steps of the [Algorithm](algorithm.qd), and its folders fo
 |---|---|
 | `config/model.jsonc` | Every [setting](settings.qd) of the model, with a comment on each: wall height, grid size, distances. |
 | `schema/` | The exact shape of the twin JSON file and of the answers of `/api/formats`, `/api/settings` and `/api/status`. The frontend builds its types from them. |
-| `tests/` | `unit/` mirrors the folders of `src/`. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. Rooms are drawn as text, so a test reads like a small map. |
+| `tests/` | `unit/` mirrors the folders of `src/`. `integration/` runs the whole model on drawn scenes and compares the twin with a saved file; `VCORTEX_UPDATE_EXPECTED=1 ctest` saves today's twins as the new expected files. It also grows random buildings room by room, and checks that what a run remembers never changes the twin. Rooms are drawn as text, so a test reads like a small map. |
 | `CMakeLists.txt` | Builds two libraries and the program: `vcortex_core` (everything that needs no web server, file or thread), `vcortex_io` (the outside world) and `vcortex`. |
 | `Dockerfile` | Builds the backend image: one program, no shell, run as a normal user. |
 

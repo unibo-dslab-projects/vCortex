@@ -128,14 +128,15 @@ One thread. It holds the model and every **output writer**, one after the other.
 ### New dots and old dots
 
 Only the **dots** are merged, in the map store. The **twin** is not: every run builds it again from
-all the dots, old and new together. The model never sees "the new part" alone, and it remembers
-nothing from the run before.
+all the dots, old and new together. The model never sees "the new part" alone. It remembers one
+thing from the run before, only to go faster: how far each dot is from its neighbours.
 
 | Step | New and old together? | How |
 |---|---|---|
 | A delta arrives | **Merged** | A dot in a new cube is added. A dot in a known cube takes the place of the old one: the two are not averaged |
 | The worker copies the map | One list | Old and new dots look the same in the copy |
-| The model runs | **From zero** | Floor, walls, rooms and objects are all found again |
+| The model drops stray dots | Result **from zero**, work **only near the new dots** | See [What a run remembers](#what-a-run-remembers) |
+| The model does the rest | **From zero** | Floor, walls, rooms and objects are all found again |
 | The twin is sent | **Replaced** | The new twin takes the place of the old one |
 
 **Example.** The robot has seen half a desk: the map holds 400 dots of it, and the twin has an object
@@ -146,9 +147,46 @@ ones. The map now holds 400 + 400 = 800 dots of the desk. The next run finds **o
 - **Why:** the result depends only on the dots, the path and the settings, so a mistake made on a
   half-seen map does not stay. New dots can also change things far away: the floor plane and the
   angle of the walls come from the whole map.
-- **The price:** a run takes longer as the map grows, even when only a few dots are new.
+- **The price:** a run takes longer as the map grows, even when only a few dots are new. The one
+  step that would cost most, dropping stray dots, is the one that remembers.
 - **Ids can change.** Objects and rooms are numbered again on every run, so `object-3` can be another
   object in the next twin.
+
+### What a run remembers
+
+A **stray dot** is far from all the others. To find them, the model measures how far each dot is
+from its 20 nearest neighbours, then drops the dots with an unusual distance. Looking for neighbours
+is slow: on a big map it takes about 90% of a run when every dot is searched.
+
+So the worker keeps one `OutlierFilter` (in `model/clean`) for all its runs. It remembers the
+distance of every dot, and searches again only where the answer may be different:
+
+1. **Compare.** A dot that is new, moved or gone counts as a **change**.
+2. **Search again** the dots near a change, and the few whose neighbours are more than about 50 cm
+   away.
+3. **Keep** the remembered distance of all the others.
+4. **Draw the line again.** What is "unusual" comes from the distances of **all** the dots, so a dot
+   far from every change can still be dropped, or come back.
+
+**Example.** The robot has mapped 16 rooms and walks in the last one. The lidar moves the dots of
+that room by a few millimetres. The filter searches those dots and keeps the distances of the other
+15 rooms.
+
+The result is the **same** as with no memory: the tests compare the two after every step of a
+growing map. Only the time changes. One real room, repeated to make a bigger building, with every
+dot of the last room moved (Release build, i7-1255U):
+
+| Rooms | Dots | Run with nothing remembered | Next run |
+|---|---|---|---|
+| 1 | 111,950 | 0.3 s | 0.3 s |
+| 4 | 447,800 | 1.0 s | 0.5 s |
+| 16 | 1,791,200 | 4.5 s | 1.0 s |
+| 36 | 4,030,200 | 14.5 s | 2.0 s |
+
+- **The first run is not faster**, so offline mode is not either.
+- **A new source needs no reset.** Its dots are in other places, so they all count as changes.
+- **A run that fails forgets everything**, and the next one searches every dot.
+- **Memory:** 20 bytes per dot, about 80 MB for the 36 rooms.
 
 ### What can fail, and what then
 

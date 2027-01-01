@@ -61,7 +61,9 @@ The model sits with the entities: its rules hold for any building, whatever app 
 use, and which source is current. None of them needs a network, so unit tests reach them all.
 
 The model is **pure**: it gets a map, a path and settings, and returns a building. It never reads
-a file or the network. So the live robot, a saved map and the tests all run the very same code.
+a file or the network. Between two runs it keeps only what makes the next one faster, and that never
+changes the building (see [Backend runtime](backend-runtime.qd)). So the live robot, a saved map
+and the tests all run the very same code.
 
 ## A live session, step by step
 

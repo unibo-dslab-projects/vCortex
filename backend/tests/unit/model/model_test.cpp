@@ -7,6 +7,7 @@
 
 #include <Eigen/Geometry>
 
+#include "first_run.hpp"
 #include "floor_drawing.hpp"
 #include "shipped_settings.hpp"
 #include "vcortex/model/model.hpp"
@@ -187,7 +188,7 @@ TEST_CASE("a run finds the room, its walls and the desk in it, and reports each 
     const test::FloorDrawing drawing = test::read_floor_drawing(kRoomWithDesk);
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const Level& level = result.building.levels[0];
@@ -217,7 +218,7 @@ TEST_CASE("a narrow corridor gets its four walls and is a closed room") {
     const test::FloorDrawing drawing = test::read_floor_drawing(kNarrowCorridor);
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const Level& level = result.building.levels[0];
@@ -230,7 +231,7 @@ TEST_CASE("two corridors on either side of a room stay apart from it") {
     const test::FloorDrawing drawing = test::read_floor_drawing(kCorridorRoomCorridor);
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
@@ -246,7 +247,7 @@ TEST_CASE("one corridor on the side of a room stays apart from it") {
     const test::FloorDrawing drawing = test::read_floor_drawing(kCorridorRoom);
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
@@ -262,7 +263,7 @@ TEST_CASE("two corridors joined by a door are one room") {
     const test::FloorDrawing drawing = test::read_floor_drawing(kCorridorDoorCorridor);
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
@@ -274,7 +275,7 @@ TEST_CASE("an l-shaped room keeps its 6 corners and lists its 6 walls") {
     const test::FloorDrawing drawing = test::read_floor_drawing(l_shaped_room());
 
     const ModelResult result =
-        run_model(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
+        test::first_run(snapshot_of(drawing.points), drawing.poses, test::shipped_settings());
 
     REQUIRE(result.building.levels.size() == 1);
     const std::vector<Room>& rooms = result.building.levels[0].rooms;
@@ -289,7 +290,8 @@ TEST_CASE("two rooms with a 1.1 m door give 2 rooms, 5 walls and no objects") {
     settings.walls.door_max = 1.2;
     const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(11));
 
-    const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);
+    const ModelResult result =
+        test::first_run(snapshot_of(drawing.points), drawing.poses, settings);
 
     const Level& level = result.building.levels.at(0);
     CHECK(level.rooms.size() == 2);
@@ -302,7 +304,8 @@ TEST_CASE("a door exactly walls.door_max wide still splits the rooms") {
     settings.walls.door_max = 1.2;
     const test::FloorDrawing drawing = test::read_floor_drawing(two_rooms_with_door(12));
 
-    const ModelResult result = run_model(snapshot_of(drawing.points), drawing.poses, settings);
+    const ModelResult result =
+        test::first_run(snapshot_of(drawing.points), drawing.poses, settings);
 
     const Level& level = result.building.levels.at(0);
     CHECK(level.rooms.size() == 2);
@@ -320,7 +323,8 @@ TEST_CASE("a turned map gives its building back turned the same way") {
     Trajectory poses = drawing.poses;
     for (Pose& pose : poses) pose.position.head<2>() = turn * pose.position.head<2>();
 
-    const ModelResult result = run_model(snapshot_of(points), poses, test::shipped_settings());
+    const ModelResult result =
+        test::first_run(snapshot_of(points), poses, test::shipped_settings());
 
     CHECK(std::abs(result.report.yaw_deg - 30.0) <= 0.5);
     const Level& level = result.building.levels.at(0);
@@ -342,7 +346,8 @@ TEST_CASE("a turned room without its right wall has a gap along that side") {
     Trajectory poses = drawing.poses;
     for (Pose& pose : poses) pose.position.head<2>() = turn * pose.position.head<2>();
 
-    const ModelResult result = run_model(snapshot_of(points), poses, test::shipped_settings());
+    const ModelResult result =
+        test::first_run(snapshot_of(points), poses, test::shipped_settings());
 
     const Level& level = result.building.levels.at(0);
     REQUIRE(level.rooms.size() == 1);
@@ -366,7 +371,8 @@ TEST_CASE(
     Trajectory poses = drawing.poses;
     for (Pose& pose : poses) pose.position.x() += 50.0;
 
-    const ModelResult result = run_model(snapshot_of(points), poses, test::shipped_settings());
+    const ModelResult result =
+        test::first_run(snapshot_of(points), poses, test::shipped_settings());
 
     CHECK(result.report.floor_tilt_deg ==
           doctest::Approx(std::atan(0.01) * 180.0 / kPi).epsilon(0.05));

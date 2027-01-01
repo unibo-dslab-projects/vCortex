@@ -5,6 +5,7 @@
 
 #include "vcortex/entities/building.hpp"
 #include "vcortex/entities/snapshot.hpp"
+#include "vcortex/model/clean.hpp"
 #include "vcortex/model/settings.hpp"
 
 namespace vcortex {
@@ -32,7 +33,9 @@ struct ModelResult {
 };
 
 /// Pure, no i/o: live, offline and tests run the same code. The building is in the source's map
-/// frame, not aligned, so it overlays the raw cloud as is.
-ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelSettings& settings);
+/// frame, not aligned, so it overlays the raw cloud as is. Keep outlier_filter between two runs: it
+/// makes the next one faster and never changes the result.
+ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelSettings& settings,
+                      OutlierFilter& outlier_filter);
 
 }  // namespace vcortex

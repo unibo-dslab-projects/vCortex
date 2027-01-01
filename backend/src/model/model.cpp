@@ -8,7 +8,6 @@
 #include <Eigen/Geometry>
 
 #include "vcortex/model/align.hpp"
-#include "vcortex/model/clean.hpp"
 #include "vcortex/model/floor/floor.hpp"
 #include "vcortex/model/floor/free_space.hpp"
 #include "vcortex/model/geometry/vectors.hpp"
@@ -100,14 +99,16 @@ double floor_height_under(const std::vector<Eigen::Vector2d>& wall_cells, const 
 
 }  // namespace
 
-ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelSettings& settings) {
+ModelResult run_model(const Snapshot& snap, const Trajectory& traj, const ModelSettings& settings,
+                      OutlierFilter& outlier_filter) {
     const auto t0 = std::chrono::steady_clock::now();
     const CandidateParams& cp = settings.candidates;
     // walls are read in a band above the floor and below the ceiling, where neither shows up
     const double band_hi = settings.wall_height - cp.band_top_margin;
 
     ModelResult res;
-    res.cleaned = drop_outliers(snap.points, settings.outlier_mean_k, settings.outlier_stddev_mul);
+    res.cleaned = outlier_filter.drop_outliers(snap.points, settings.outlier_mean_k,
+                                               settings.outlier_stddev_mul);
     // heights are taken above the plane, so the cloud is never levelled
     const Plane floor = find_floor(res.cleaned);
     const std::vector<Eigen::Vector2d> wall_cells =

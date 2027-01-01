@@ -78,6 +78,25 @@ ctest --test-dir build          # build/vcortex_tests runs only the C++ cases
 | `wall/walls_test` | Two faces make one wall as thick as their distance; one face makes a default-thickness wall |
 | `object/boxes_test` | A step, an L, a U, a ring: how many boxes each shape gives; two pieces that touch keep their own boxes |
 
+### Many buildings, many rooms
+
+`integration/growing_building_test` plays a robot that finds a building room by room. After each step
+it runs the model twice, once with the memory of the runs before and once with none, and the two twins
+must be **identical**. `ctest` checks one random building of 4 rooms. Two longer checks run only on
+request, and also print the time of the last run:
+
+```sh
+cd backend                      # use a Release build: a Debug one is many times slower
+build/vcortex_tests --no-skip -tc="run time on many buildings"   # 15 random buildings, 1 to 64 rooms
+VCORTEX_MAPS=~/replays build/vcortex_tests --no-skip -tc="run time on recorded maps"
+```
+
+- **Random buildings** have rooms of random size, a door between neighbours, two desks and some
+  stray dots per room. The seed in the output gives the same building again.
+- **Recorded maps** are all the `map.pcd` files under `VCORTEX_MAPS`, each with its
+  `trajectory.tum`. Each map is cut in 5 parts along the robot's path, and the parts arrive one by
+  one.
+
 ### Rooms drawn as text
 
 A test draws its room in the file, and the helper turns the drawing into dots, as a lidar would.

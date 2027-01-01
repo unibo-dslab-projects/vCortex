@@ -76,7 +76,7 @@ ctest --test-dir build          # build/vcortex_tests runs only the C++ cases
 | `wall/outline_test` | Each room has its own outline; a shared wall is in both |
 | `wall/outline_detail_test` | L-shaped rooms, doors, furniture against a wall, corners |
 | `wall/walls_test` | Two faces make one wall as thick as their distance; one face makes a default-thickness wall |
-| `object/boxes_test` | A step, an L, a U, a ring: how many boxes each shape gives |
+| `object/boxes_test` | A step, an L, a U, a ring: how many boxes each shape gives; two pieces that touch keep their own boxes |
 
 ### Rooms drawn as text
 

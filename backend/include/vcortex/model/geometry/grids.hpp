@@ -18,7 +18,7 @@ struct GridShape {
 };
 
 /// Most cells one grid may hold: 2048 x 2048, a 100 m square at 5 cm. Measured on a floor of
-/// desks, an object grid this size takes 2.5 s and 0.1 GB; the cost grows faster than the area.
+/// desks, an object grid this size takes 0.1 GB and 0.2 s, or 1.7 s when all the desks touch.
 inline constexpr std::size_t kMaxGridCells = std::size_t{1} << 22;
 
 inline bool is_in_grid(const GridShape& grid, int x, int y) {

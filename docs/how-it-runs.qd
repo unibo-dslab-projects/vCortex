@@ -13,7 +13,7 @@ Three places take part: the **robot**, the **backend** on a laptop, and the **br
         subgraph Robot
             direction LR
             L[Lidar and IMU] --> SLAM[Point-LIO<br/>builds the map]
-            SLAM --> MB[map_builder<br/>one dot per 5 cm cube]
+            SLAM --> MB[accumulator<br/>one dot per 5 cm cube]
             MB --> BR[bridge]
         end
         subgraph Backend

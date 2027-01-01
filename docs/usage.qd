@@ -155,7 +155,7 @@ and sends it to the laptop.
 .mermaid caption:{Where the robot meets vCortex. The bold arrow is the only link.}
     flowchart LR
         subgraph Robot
-            ML[map_builder<br/>one dot per 5 cm cube] -- "map_builder/get_map<br/>map_builder/delta<br/>map_builder/pose" --> BR[vcortex_bridge]
+            ML[accumulator<br/>one dot per 5 cm cube] -- "accumulator/get_map<br/>accumulator/delta" --> BR[vcortex_bridge]
         end
         subgraph Laptop
             BE[vCortex backend<br/>port 9002]
@@ -198,7 +198,7 @@ robot's value.
 4. **Start the mapping on the robot**, with the address and the token:
 
    ```sh
-   ros2 launch go2_mapping_bringup mapping.launch.py \
+   ros2 launch stack_bringup stack.launch.py \
        calibration_file:=/abs/path/go2_calibration.yaml \
        backend_host:=192.168.1.42 \
        ingest_token:=3f9c2a7e5b1d48e6a0c4f7b2d9e1a835
@@ -210,11 +210,6 @@ robot's value.
      variable. If that is not set either, the backend answers `bad token`.
 
 5. **Walk.** The dots appear on the left within a second or so; the twin follows every 3 seconds.
-
-**The other layout.** If `map_builder` runs on the laptop instead (`map_builder_host:=laptop`),
-the bridge runs there too. Then pass `backend_host:=localhost` to `laptop.launch.py`. The
-bridge always runs next to `map_builder`, so the whole map never crosses the Wi-Fi as ROS
-messages.
 
 ### Check that it works
 

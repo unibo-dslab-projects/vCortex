@@ -113,7 +113,7 @@ the program and its algorithm.
 | **Docker compose** | Starts the backend and the frontend together, each in its own container. |
 | **Point-LIO** | The program on the robot that builds the map from the lidar while it walks (SLAM). |
 | **SLAM** | Building a map and finding your place in it at the same time. |
-| **map_builder** | The program on the robot that keeps one dot per cube and sends new cubes out. |
+| **accumulator** | The program on the robot that keeps one dot per cube and sends new cubes out. |
 | **Clean Architecture** | A way to arrange code in rings: the core logic in the middle knows nothing about files or the network. |
 
 ## Words with two meanings

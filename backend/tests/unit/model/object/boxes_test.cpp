@@ -121,6 +121,18 @@ TEST_CASE("a U gives three boxes") {
     CHECK(box_sizes(pieces) == std::vector<std::tuple<int, int>>{{2, 3}, {2, 3}, {8, 2}});
 }
 
+TEST_CASE("a piece in the hollow of a U stays out of the boxes of the U") {
+    const DrawnPiece drawn = draw_piece({
+        "1122211",
+        "1122211",
+        "1111111",
+        "1111111",
+    });
+    const BoxPieces pieces = split_into_boxes(drawn.grid, drawn.labels, 2);
+
+    CHECK(box_sizes(pieces) == std::vector<std::tuple<int, int>>{{2, 2}, {2, 2}, {3, 2}, {7, 2}});
+}
+
 TEST_CASE("a ring gives four boxes and its hole stays empty") {
     const DrawnPiece drawn = draw_piece({
         "##########",

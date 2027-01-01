@@ -125,6 +125,31 @@ One thread. It holds the model and every **output writer**, one after the other.
 - The **listener** (the server's `publish`) runs on the worker's thread. A slow listener delays
   the next run.
 
+### New dots and old dots
+
+Only the **dots** are merged, in the map store. The **twin** is not: every run builds it again from
+all the dots, old and new together. The model never sees "the new part" alone, and it remembers
+nothing from the run before.
+
+| Step | New and old together? | How |
+|---|---|---|
+| A delta arrives | **Merged** | A dot in a new cube is added. A dot in a known cube takes the place of the old one: the two are not averaged |
+| The worker copies the map | One list | Old and new dots look the same in the copy |
+| The model runs | **From zero** | Floor, walls, rooms and objects are all found again |
+| The twin is sent | **Replaced** | The new twin takes the place of the old one |
+
+**Example.** The robot has seen half a desk: the map holds 400 dots of it, and the twin has an object
+0.80 m long. The robot walks on, and a delta brings 450 dots: 50 in cubes already known, 400 in new
+ones. The map now holds 400 + 400 = 800 dots of the desk. The next run finds **one** object,
+1.60 m long. It did not join a new half to the old object: it saw 800 dots and found one desk.
+
+- **Why:** the result depends only on the dots, the path and the settings, so a mistake made on a
+  half-seen map does not stay. New dots can also change things far away: the floor plane and the
+  angle of the walls come from the whole map.
+- **The price:** a run takes longer as the map grows, even when only a few dots are new.
+- **Ids can change.** Objects and rooms are numbered again on every run, so `object-3` can be another
+  object in the next twin.
+
 ### What can fail, and what then
 
 | Failure | Result |

@@ -4,8 +4,16 @@
 Everything that crosses the network, in one place. Anyone who wants to write a new **source**
 (a program that sends a map) or a new **viewer** (a program that shows it) needs only this page.
 
-All routes live on **one port**, 9002. In the Docker setup the browser reaches them through the
-frontend's web server on port 8081, which passes `/api` and `/ws` on.
+All routes live on **one port**, 9002. In the Docker setup that port is closed to the network, and
+the frontend's web server stands in front:
+
+| From | Address | Passes on |
+|---|---|---|
+| The browser | `http://laptop:8081` | `/api` and `/ws` |
+| A source | `wss://laptop:8443/ingest` | `/ingest` only |
+
+The certificate on 8443 is self-signed. A source should remember its SHA-256 fingerprint the first
+time, and send no hello when it changes.
 
 ## The routes
 

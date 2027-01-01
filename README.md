@@ -19,7 +19,7 @@ backend/                C++17, CMake, no ROS
   include/vcortex/      entities/ model/ app/ io/
   src/                  the .cpp files, same folders as include/, plus main.cpp
 frontend/               Vue 3 + TypeScript + Vite, TresJS (three.js)
-  Caddyfile             serves the app, forwards /api and /ws to the backend
+  Caddyfile             serves the app, forwards /api, /ws and (over TLS) /ingest to the backend
 data/                   saved maps for offline mode (not in git)
 ```
 
@@ -35,7 +35,7 @@ cp .env.example .env            # then set VCORTEX_INGEST_TOKEN (required)
 docker compose up --build       # or: podman compose up --build
 ```
 
-Open <http://localhost:8081>. The robot bridge connects to port 9002 (`/ingest`).
+Open <http://localhost:8081>. The robot bridge connects to port 8443 (`/ingest`, over TLS).
 
 ## Develop
 
@@ -74,13 +74,14 @@ The rule for comments is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Images
 
-| Image              | Base                                        | Contents                                                          |
-| ------------------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| `vcortex-backend`  | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
-| `vcortex-frontend` | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app                                  |
+| Image                 | Base                                        | Contents                                                          |
+| --------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| `vcortex-backend`     | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
+| `vcortex-frontend`    | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app                                  |
+| `vcortex-certificate` | `caddy:2-alpine`                            | `openssl`; runs once to make the certificate of port 8443         |
 
-Both run as a non-root user, with no shell, a read-only root file system and every Linux
-capability dropped (see `compose.yaml`).
+All run as a non-root user, with a read-only root file system and every Linux capability dropped
+(see `compose.yaml`). The first two have no shell.
 
 ## License
 

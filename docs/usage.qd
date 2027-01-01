@@ -30,7 +30,7 @@ Then open **<http://localhost:8081>**.
 | Service | Port on the laptop | Who connects to it |
 |---|---|---|
 | `frontend` | **8081** | You, from the browser |
-| `backend` | **9002** | The robot, on `/ingest` |
+| `frontend` | **8443** | The robot, on `/ingest`, over TLS |
 
 - The first build takes a while: the backend image builds PCL from source. Later starts are quick.
 - Stop with `Ctrl+C`, or `docker compose down`.
@@ -60,7 +60,7 @@ VCORTEX_INGEST_TOKEN=
 
 ### Why it exists
 
-- The backend takes a map from **anyone** who connects to port 9002 and speaks the
+- The backend takes a map from **anyone** who connects to port 8443 and speaks the
   [protocol](protocol.qd).
 - Only **one source** feeds it at a time, and a newer one **replaces** the old one.
 - So on a shared Wi-Fi, a second robot or a forgotten test script could take over the survey.
@@ -115,8 +115,8 @@ Then give **the same value** to the robot (see section 4).
 - **Letters and digits only.** The robot's bridge writes the token into its hello as it is, so
   a quote `"` or a backslash `\` would break the message. The backend refuses such a token at
   start. A hex value like the one above is safe.
-- **It is a lock against mistakes, not strong security.** The token travels as plain text over
-  the network (`ws://`, not encrypted). Anyone who can read the Wi-Fi traffic can read it.
+- **From the robot it travels encrypted** (`wss://`, port 8443). **From the browser it does not**
+  (`http://`, port 8081): change settings from the laptop itself, at `localhost`.
 - The token guards `/ingest` and **changing a setting** (`PUT /api/settings`). The first time you
   change a setting, the browser asks for the token and keeps it (in `localStorage`). Looking at the
   map and the twin needs no token.
@@ -158,27 +158,43 @@ and sends it to the laptop.
             ML[accumulator<br/>one dot per 5 cm cube] -- "accumulator/get_map<br/>accumulator/delta" --> BR[vcortex_bridge]
         end
         subgraph Laptop
-            BE[vCortex backend<br/>port 9002]
-            FE[frontend<br/>port 8081]
+            FE[frontend<br/>ports 8443 and 8081]
+            BE[vCortex backend]
         end
-        BR == "ws://LAPTOP_IP:9002/ingest<br/>hello with token, then map, deltas, poses" ==> BE
-        BE --> FE
+        BR == "wss://LAPTOP_IP:8443/ingest<br/>hello with token, then map, deltas, poses" ==> FE
+        FE <--> BE
 
 ### The connection points
 
-Five things must match between the robot and the laptop. If one is wrong, nothing arrives.
+Six things must match between the robot and the laptop. If one is wrong, nothing arrives.
 
 | # | Point | Robot side | Laptop side | Must be |
 |---|---|---|---|---|
 | 1 | **Address** | launch argument `backend_host` | the laptop's IP address | The laptop's IP, as the robot sees it |
-| 2 | **Port** | bridge parameter `backend_port`, default 9002 | `"9002:9002"` in `compose.yaml` | The same number. Leave both at 9002 |
+| 2 | **Port** | bridge parameter `backend_port`, default 8443 | `"8443:8443"` in `compose.yaml` | The same number. Leave both at 8443 |
 | 3 | **Token** | launch argument `ingest_token` | `VCORTEX_INGEST_TOKEN` in `.env` | Equal |
 | 4 | **Protocol version** | built into the bridge | built into the backend | Both `2` |
 | 5 | **Mode** | | backend started **without** `--map` | Live mode |
+| 6 | **Certificate** | fingerprint in `~/.vcortex/backend.sha256`, saved at the first connection | the `certificate` volume, made at the first start | The same certificate |
 
 Points 4 and 5 need nothing from you, as long as both sides are up to date and `compose.yaml` has
 no `--map`. The cube size (5 cm) is sent by the bridge in its hello, so the backend always uses the
 robot's value.
+
+### The certificate
+
+The link is encrypted with a self-signed certificate, made once by `docker compose up`. The robot trusts
+it the way SSH trusts a new host: it saves the fingerprint the first time, and later refuses any other.
+Make the first connection on a network you trust.
+
+To see the laptop's fingerprint and compare it with the robot's log:
+
+```sh
+openssl s_client -connect localhost:8443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256
+```
+
+`docker compose down` keeps the certificate. `docker compose down -v` deletes it: the next start makes a
+new one, and you must delete `~/.vcortex/backend.sha256` on the robot.
 
 ### Step by step
 
@@ -215,11 +231,12 @@ robot's value.
 
 | Where | What you should see |
 |---|---|
-| Bridge log, on the robot | `backend 192.168.1.42:9002, voxel size 0.050 m, poses every 0.50 s, token on` |
-| | `connected to 192.168.1.42:9002` |
+| Bridge log, on the robot | `backend 192.168.1.42:8443, poses every 0.50 s, token on` |
+| | `first connection: trusting certificate …`, only the first time |
+| | `connected to 192.168.1.42:8443` |
 | | `sent map: 45195 voxels, run_id …, seq …` |
 | Browser header | "Live · unitree_go2", with the run and `seq` going up |
-| `curl http://localhost:9002/api/status` | `"connected": true`, `"source": "unitree_go2"`, `points` growing |
+| `curl http://localhost:8081/api/status` | `"connected": true`, `"source": "unitree_go2"`, `points` growing |
 
 The bridge waits for the robot's first scan before it connects: it needs the map frame for its
 hello. So "connected" comes only once the lidar is running.
@@ -231,8 +248,10 @@ every 10 s. Its log says why, in brackets.
 
 | Bridge log | Cause | Fix |
 |---|---|---|
-| `connect failed: … , retry in …` | The robot cannot reach the laptop | Check `backend_host`, the network, a firewall on port 9002, and that vCortex runs |
-| `read failed: … (bad token)` | Tokens differ | Make `ingest_token` equal to `VCORTEX_INGEST_TOKEN` in `.env`, then restart |
+| `connect failed: … , retry in …` | The robot cannot reach the laptop | Check `backend_host`, the network, a firewall on port 8443, and that vCortex runs |
+| `REFUSED: the backend's certificate changed …` | The laptop has a new certificate, or another machine answers in its place | If you made a new one or changed laptop, delete `~/.vcortex/backend.sha256` on the robot |
+| `tls handshake failed: …` | Something on that port does not speak TLS | Update vCortex, check `backend_port` |
+| `welcome failed: … (bad token)` | Tokens differ | Make `ingest_token` equal to `VCORTEX_INGEST_TOKEN` in `.env`, then restart |
 | `read failed: … (offline mode)` | The backend was started with `--map` | Remove `--map` from `compose.yaml`, then `docker compose up` |
 | `read failed: … (unsupported protocol)` | The bridge and the backend are from different versions | Update the older side |
 | `read failed: … (replaced by a newer source)` | Another source connected after this one | Stop the other source |
@@ -244,4 +263,4 @@ every 10 s. Its log says why, in brackets.
 | What | Where |
 |---|---|
 | The bridge does not escape the token in its hello: a quote or a backslash breaks it | `unitree_go2: vcortex_bridge/src/node.cpp` |
-| The token travels unencrypted (`ws://`) | `/ingest` |
+| The browser sends the token unencrypted (`http://`) when it changes a setting | `PUT /api/settings` |

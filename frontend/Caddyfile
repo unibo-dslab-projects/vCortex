@@ -1,9 +1,22 @@
-# serves the built vue app, forwards /api and /ws (websocket too) to the backend: one origin,
-# no cors; non-root on :8080
+# :8080 serves the built vue app, forwards /api and /ws (websocket too) to the backend: one origin,
+# no cors; :8443 is the robot's way in, over tls; non-root
 {
 	admin off
 	auto_https off
 	persist_config off
+}
+
+# the bridge remembers this certificate's fingerprint, so it must stay the same: a file, not
+# `tls internal`, which makes a new one every few hours
+:8443 {
+	tls /certificate/cert.pem /certificate/key.pem
+
+	handle /ingest {
+		reverse_proxy {$VCORTEX_BACKEND:backend:9002}
+	}
+	handle {
+		respond 404
+	}
 }
 
 :8080 {

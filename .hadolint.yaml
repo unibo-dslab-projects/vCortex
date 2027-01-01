@@ -1,3 +1,4 @@
 ignored:
   - DL3008 # apt packages follow the pinned debian release
+  - DL3018 # apk packages follow the alpine release of the caddy image
   - DL3066 # "nonroot" is the user of the distroless image

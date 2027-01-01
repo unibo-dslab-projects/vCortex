@@ -111,5 +111,5 @@ For what each domain type is in the code, see [Domain in code](domain-in-code.qd
 | `src/services/` | Talking to the backend: the settings API and the two live connections (raw dots and twin). |
 | `src/types/` | The types of the twin and of the API answers, generated from the backend's schemas. |
 | `tests/` | Unit tests of the point cloud, and the saved backend answers checked against the schemas. |
-| `Caddyfile` | The small web server in the container: it serves the page and passes `/api` and `/ws` on to the backend. |
+| `Caddyfile` | The small web server in the container: it serves the page and passes `/api`, `/ws` and, over TLS, `/ingest` on to the backend. |
 | `Dockerfile` | Builds the frontend image. |

@@ -161,10 +161,15 @@ After a change to a schema in `backend/schema/`, run `npm run generate-types`.
 
 | Service | Port | Notes |
 |---|---|---|
-| `backend` | 9002 | The robot's bridge connects to `/ingest` here. `./data` is mounted read-only at `/data` |
+| `backend` | none (9002 inside) | Reached only through `frontend`. `./data` is mounted read-only at `/data` |
 | `frontend` | 8081 (8080 inside) | Open this in the browser |
+| | 8443 | The robot's bridge connects to `/ingest` here, over TLS |
+| `certificate` | none | Runs once: makes the self-signed certificate of port 8443, if the `certificate` volume holds none |
 
-Both run with a **read-only file system**, **no Linux capabilities**, `no-new-privileges` and
+A backend started by hand speaks plain `ws://` on 9002, and the robot's bridge speaks only TLS: to
+connect the bridge, use compose.
+
+They run with a **read-only file system**, **no Linux capabilities**, `no-new-privileges` and
 `restart: unless-stopped`. The token comes from `.env` (copy `.env.example`):
 `VCORTEX_INGEST_TOKEN`. It is required: compose stops without it.
 

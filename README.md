@@ -19,7 +19,7 @@ backend/                C++17, CMake, no ROS
   include/vcortex/      entities/ model/ app/ io/
   src/                  the .cpp files, same folders as include/, plus main.cpp
 frontend/               Vue 3 + TypeScript + Vite, TresJS (three.js)
-  Caddyfile             serves the app, forwards /api and /ws to the backend
+  Caddyfile             serves the app, forwards /api, /ws and (over TLS) /ingest to the backend
 data/                   saved maps for offline mode (not in git)
 ```
 
@@ -35,7 +35,7 @@ cp .env.example .env            # then set VCORTEX_INGEST_TOKEN (required)
 docker compose up --build       # or: podman compose up --build
 ```
 
-Open <http://localhost:8081>. The robot bridge connects to port 9002 (`/ingest`).
+Open <http://localhost:8081>. The robot bridge connects to port 8443 (`/ingest`, over TLS).
 
 ## Develop
 

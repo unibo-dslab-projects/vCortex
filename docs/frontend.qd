@@ -118,7 +118,7 @@ What it shows, from the twin's own fields:
 
 **In the container**, Caddy serves the built page on port 8080 and passes `/api` and `/ws` to the
 backend. So the browser sees **one address**, and there is nothing to configure for cross-site
-requests.
+requests. On port 8443 it takes the robot's `/ingest` over TLS, and nothing else.
 
 | Path | Cache |
 |---|---|

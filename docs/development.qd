@@ -150,8 +150,9 @@ After a change to a schema in `backend/schema/`, run `npm run generate-types`.
 |---|---|---|
 | `vcortex-backend` | `distroless/static-debian13:nonroot` | One static program, plus `config/` |
 | `vcortex-frontend` | the same | The Caddy program and the built page |
+| `vcortex-certificate` | `caddy:2-alpine` | `openssl`. It runs once, with no network, to make the certificate |
 
-- **Distroless** means the image has no shell and no tools. There is little to attack.
+- **Distroless** (the first two) means the image has no shell and no tools. There is little to attack.
 - PCL is built from source, static, and without VTK and Qt: the image stays small.
 - The program is linked as `-static-pie`: one file, with address randomisation kept.
 - CMake downloads nothing in the last build stage: Crow's source comes from an earlier stage, and
@@ -169,8 +170,8 @@ After a change to a schema in `backend/schema/`, run `npm run generate-types`.
 A backend started by hand speaks plain `ws://` on 9002, and the robot's bridge speaks only TLS: to
 connect the bridge, use compose.
 
-They run with a **read-only file system**, **no Linux capabilities**, `no-new-privileges` and
-`restart: unless-stopped`. The token comes from `.env` (copy `.env.example`):
+All run with a **read-only file system**, **no Linux capabilities**, `no-new-privileges`;
+`backend` and `frontend` also with `restart: unless-stopped`. The token comes from `.env` (copy `.env.example`):
 `VCORTEX_INGEST_TOKEN`. It is required: compose stops without it.
 
 ```sh

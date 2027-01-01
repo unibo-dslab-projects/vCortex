@@ -74,13 +74,14 @@ The rule for comments is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Images
 
-| Image              | Base                                        | Contents                                                          |
-| ------------------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| `vcortex-backend`  | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
-| `vcortex-frontend` | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app                                  |
+| Image                 | Base                                        | Contents                                                          |
+| --------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| `vcortex-backend`     | `gcr.io/distroless/static-debian13:nonroot` | one static binary (PCL built from source without VTK) + `config/` |
+| `vcortex-frontend`    | `gcr.io/distroless/static-debian13:nonroot` | the Caddy binary + the built app                                  |
+| `vcortex-certificate` | `caddy:2-alpine`                            | `openssl`; runs once to make the certificate of port 8443         |
 
-Both run as a non-root user, with no shell, a read-only root file system and every Linux
-capability dropped (see `compose.yaml`).
+All run as a non-root user, with a read-only root file system and every Linux capability dropped
+(see `compose.yaml`). The first two have no shell.
 
 ## License
 
